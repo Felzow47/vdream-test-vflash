@@ -86,6 +86,8 @@ class SettingsManager
 	/* Look for a newer version when the window opens. */
 	bool DownloadCovers() const;
 	void SetDownloadCovers(bool enabled);
+	bool ShowCovers() const;
+	void SetShowCovers(bool enabled);
 	bool CheckUpdatesOnStartup() const;
 	void SetCheckUpdatesOnStartup(bool enabled);
 

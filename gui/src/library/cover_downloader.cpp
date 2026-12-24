@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "cover_downloader.h"
+#include "settings/settings_manager.h"
 #include <QBuffer>
 #include <QImageReader>
 #include <QJsonArray>
@@ -169,6 +170,14 @@ void CoverDownloader::Request(const QVector<GameEntry>& games)
 		Next();
 }
 
+void CoverDownloader::Stop()
+{
+	m_queue.clear();
+	m_asked.clear();
+	for (QNetworkReply* reply : m_net->findChildren<QNetworkReply*>())
+		reply->abort();
+}
+
 void CoverDownloader::Next()
 {
 	m_busy = !m_queue.isEmpty();
@@ -291,6 +300,11 @@ void CoverDownloader::Store(const GameEntry& game, const QByteArray& data)
 				{
 					CoverStore& store = CoverStore::Instance();
 
+					if (!SettingsManager::Instance().DownloadCovers()) /* turned off while it was being drawn */
+					{
+						Next();
+						return;
+					}
 					/* checked again: the user may have set one meanwhile */
 					if (!vertical.isEmpty() && store.FindFile(game, CoverStore::Vertical).isEmpty())
 						store.SetCover(game, CoverStore::Vertical, vertical, nullptr);

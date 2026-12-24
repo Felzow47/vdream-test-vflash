@@ -3359,6 +3359,14 @@ Volumes dans /storage : %5</translation>
         <source>V.Smile: the boxes of the libretro-thumbnails project. V.Flash: the disc scans of the Internet Archive. Your own covers are never replaced.</source>
         <translation>V.Smile : les boîtes du projet libretro-thumbnails. V.Flash : les photos de disques d'Internet Archive. Vos propres jaquettes ne sont jamais remplacées.</translation>
     </message>
+    <message>
+        <source>Show the cover pictures</source>
+        <translation>Afficher les images des jaquettes</translation>
+    </message>
+    <message>
+        <source>When off, every game shows the icon of its console. The pictures are kept.</source>
+        <translation>Si l'option est désactivée, chaque jeu affiche l'icône de sa console. Les images sont conservées.</translation>
+    </message>
 </context>
 <context>
     <name>SystemSelectorBar</name>

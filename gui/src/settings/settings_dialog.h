@@ -125,6 +125,7 @@ class SettingsDialog : public QDialog
 	QComboBox* m_region		  = nullptr;
 	QCheckBox* m_checkUpdates = nullptr;
 	QCheckBox* m_downloadCovers = nullptr;
+	QCheckBox* m_showCovers = nullptr;
 	QComboBox* m_touchVisibility = nullptr;
 	QSlider* m_touchOpacity		 = nullptr;
 	QComboBox* m_touchDirection	 = nullptr;

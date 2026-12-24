@@ -4,6 +4,7 @@
 #include "app_paths.h"
 #include "cover_store.h"
 #include "library_model.h"
+#include "settings/settings_manager.h"
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -188,6 +189,9 @@ QString CoverStore::FindFile(const GameEntry& game, Shape shape) const
 
 QImage CoverStore::Cover(const GameEntry& game, Shape shape)
 {
+	if (!SettingsManager::Instance().ShowCovers())
+		return QImage();
+
 	const QString file = FindFile(game, shape);
 
 	if (file.isEmpty())

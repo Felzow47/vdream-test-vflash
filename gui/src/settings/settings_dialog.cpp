@@ -693,6 +693,10 @@ QWidget* SettingsDialog::BuildGeneralTab()
 									"Internet Archive. Your own covers are never replaced."));
 	m_downloadCovers->setChecked(settings.DownloadCovers());
 	romsForm->addRow(QString(), m_downloadCovers);
+	m_showCovers = new QCheckBox(tr("Show the cover pictures"), roms);
+	m_showCovers->setToolTip(tr("When off, every game shows the icon of its console. The pictures are kept."));
+	m_showCovers->setChecked(settings.ShowCovers());
+	romsForm->addRow(QString(), m_showCovers);
 	layout->addWidget(roms);
 
 	QGroupBox* bios		  = new QGroupBox(tr("BIOS"), page);
@@ -1827,6 +1831,7 @@ void SettingsDialog::OnApply()
 	settings.SetShowBinNextToCue(m_showBin->isChecked());
 	settings.SetShowAllGames(m_showAll->isChecked());
 	settings.SetDownloadCovers(m_downloadCovers->isChecked());
+	settings.SetShowCovers(m_showCovers->isChecked());
 	settings.SetThemeMode(m_theme->currentData().toString());
 	settings.SetLanguage(m_language->currentData().toString());
 	if (m_orientation)

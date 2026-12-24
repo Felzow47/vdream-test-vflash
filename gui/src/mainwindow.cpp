@@ -5,6 +5,7 @@
 #include "app_paths.h"
 #include "mainwindow.h"
 #include "launch_options.h"
+#include "library/cover_downloader.h"
 #include "library/system_selector_bar.h"
 #include "library/library_view.h"
 #include "tools/log_hwinfo_panel.h"
@@ -653,7 +654,14 @@ void MainWindow::OnOpenSettings()
 	connect(&dialog, &SettingsDialog::DeadZoneChanged, this, &MainWindow::PreviewDeadZone);
 #endif
 	/* OK and Apply both: a game that is running picks the changes up now */
-	connect(&dialog, &SettingsDialog::SettingsApplied, this, [this]() { m_coreBridge->ApplySettings(); });
+	connect(&dialog, &SettingsDialog::SettingsApplied, this,
+			[this]()
+			{
+				m_coreBridge->ApplySettings();
+				if (!SettingsManager::Instance().DownloadCovers())
+					CoverDownloader::Instance().Stop();
+				emit CoverStore::Instance().CoversChanged();
+			});
 	if (Dialogs::Exec(&dialog) == QDialog::Accepted)
 		RescanAll();
 #ifdef VDREAM_MOBILE_UI

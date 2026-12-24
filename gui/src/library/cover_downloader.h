@@ -34,6 +34,8 @@ class CoverDownloader : public QObject
 	static CoverDownloader& Instance();
 
 	void Request(const QVector<GameEntry>& games);
+	/* Drops what is waiting and the transfer under way; a later Request() starts over. */
+	void Stop();
 
 	/* The scan for a V.Flash game, or an empty string. */
 	static QString DiscScan(const QString& title);

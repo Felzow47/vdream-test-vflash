@@ -212,6 +212,16 @@ void SettingsManager::SetDownloadCovers(bool enabled)
 	m_settings.setValue("Library/DownloadCovers", enabled);
 }
 
+bool SettingsManager::ShowCovers() const
+{
+	return (m_settings.value("Library/ShowCovers", true).toBool());
+}
+
+void SettingsManager::SetShowCovers(bool enabled)
+{
+	m_settings.setValue("Library/ShowCovers", enabled);
+}
+
 bool SettingsManager::CheckUpdatesOnStartup() const
 {
 	return (m_settings.value("Updates/CheckOnStartup", false).toBool());
@@ -310,6 +320,7 @@ void SettingsManager::WriteMissingDefaults()
 	SetLibraryViewMode(LibraryViewMode());
 	SetCoverShape(CoverShape());
 	SetDownloadCovers(DownloadCovers());
+	SetShowCovers(ShowCovers());
 	SetCoverSize(CoverSize());
 	SetCoverRadius(CoverRadius());
 	SetThemeMode(ThemeMode());

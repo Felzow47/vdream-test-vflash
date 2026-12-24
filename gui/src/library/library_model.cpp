@@ -67,6 +67,17 @@ bool IsListed(Console console, const QFileInfo& info)
 	return (listed);
 }
 
+/* V.Smile Baby cartridges are often kept among the V.Smile ones: such a file is shown as what it is. */
+bool Recognise(GameEntry& entry, const QFileInfo& info)
+{
+	if (IsListed(entry.console, info))
+		return (true);
+	if (entry.console != CONSOLE_VSMILE || !IsListed(CONSOLE_VSMILEBABY, info))
+		return (false);
+	entry.console = CONSOLE_VSMILEBABY;
+	return (true);
+}
+
 bool IsArchive(const QFileInfo& info)
 {
 	return (Media_IsArchive(info.absoluteFilePath().toUtf8().constData()));
@@ -163,7 +174,7 @@ void ScanFolders(Console console, const ScanParams& params, const std::atomic_bo
 				out.archives.append(entry);
 				continue;
 			}
-			if (check && !IsListed(console, info))
+			if (check && !Recognise(entry, info))
 			{
 				tick(0);
 				continue;
@@ -354,7 +365,7 @@ void LibraryModel::Rescan()
 			bool shown = false;
 
 			waited.start();
-			for (const GameEntry& entry : std::as_const(result.archives))
+			for (GameEntry entry : std::as_const(result.archives))
 			{
 				if (*cancel)
 					return;
@@ -364,7 +375,7 @@ void LibraryModel::Rescan()
 					shown = true;
 				}
 
-				const bool listed = IsListed(entry.console, QFileInfo(entry.filePath));
+				const bool listed = Recognise(entry, QFileInfo(entry.filePath));
 
 				if (listed && !shown)
 					result.found.append(entry);

@@ -1707,6 +1707,21 @@ static void CdTimers(HW* hw, uint64_t now)
 	}
 }
 
+/* True when the game takes sectors as fast as they come, as it does while loading a level: hardly
+ * a slot is waiting. A streaming driver (+0x84 bit 0) also keeps +0x80 one sector behind the one it
+ * reads next; it gets the drive's own rate as soon as half of its ring is waiting. */
+static int CdHungry(HW* hw)
+{
+	const uint32_t* s = hw->ser;
+	uint32_t size	  = s[0x2C >> 2] + 4 - s[0x28 >> 2];
+
+	if (!hw->cd_xfer || (s[0x40 >> 2] >> 3 & 3) != 3 || (s[0x70 >> 2] >> 2 & 7) > 1 || size < 8 * 2048 || size > RAM_SIZE)
+		return 0;
+	if (!(s[0x84 >> 2] & 1))
+		return 1;
+	return (s[0x24 >> 2] + size - s[0x80 >> 2]) % size <= size / 2;
+}
+
 static void CdTick(HW* hw)
 {
 	uint64_t now = Hw_Us(hw);
@@ -1714,8 +1729,12 @@ static void CdTick(HW* hw)
 	CdTimers(hw, now);
 	if (now < hw->cd_next_us)
 		return;
-	hw->cd_next_us = now + (uint64_t)(1000000.0 / (75.0 * cdsp_speed(&hw->dsp)));
+	/* time is only looked at between slices, so the pickup gets a sector ahead now and then */
+	if (hw->cd_xfer && (hw->ser[0x70 >> 2] >> 2 & 7) < 4 && Cdsp_Lba(&hw->dsp) == (int32_t)hw->cd_last_lba + 2)
+		hw->dsp.lba -= 1.0;
 	CdSector(hw);
+	Cdsp_SetHurry(CdHungry(hw));
+	hw->cd_next_us = now + (uint64_t)(1000000.0 / (75.0 * cdsp_speed(&hw->dsp)));
 }
 
 /* ---------------------------------------------------------------- DMA controller */

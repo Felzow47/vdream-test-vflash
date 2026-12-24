@@ -127,7 +127,7 @@ int main(int argc, char** argv)
 {
 	const char *bios = NULL, *disc = NULL, *data = "", *input = NULL, *shots = NULL, *load = NULL, *save = NULL;
 	const char* renderer = "software";
-	int frames = 1800, threads = 0, every = 300, res = 1;
+	int frames = 1800, threads = 0, every = 300, res = 1, discSpeed = 4;
 	bool interpreter = false, detect = false;
 	static double ms[MAX_FRAMES];
 	static int16_t sound[4096 * 2];
@@ -147,6 +147,7 @@ int main(int argc, char** argv)
 		else if (!strcmp(k, "-threads")) threads = atoi(v);
 		else if (!strcmp(k, "-renderer")) renderer = v;
 		else if (!strcmp(k, "-res")) res = atoi(v);
+		else if (!strcmp(k, "-discspeed")) discSpeed = atoi(v);
 		else if (!strcmp(k, "-input")) input = v;
 		else if (!strcmp(k, "-shots")) shots = v;
 		else if (!strcmp(k, "-every")) every = atoi(v);
@@ -159,7 +160,7 @@ int main(int argc, char** argv)
 	if (!bios || !disc)
 	{
 		fprintf(stderr, "vflash_bench -bios 70004.bin -disc game [-data dir/] [-frames n] [-threads n]\n"
-						"  [-renderer name] [-res n] [-input from-to:mask,...] [-shots prefix] [-every n]\n"
+						"  [-renderer name] [-res n] [-discspeed n] [-input from-to:mask,...] [-shots prefix] [-every n]\n"
 						"  [-load state] [-save state] [-interpreter 1] [-trace mask] [-detect 1]\n");
 		return 2;
 	}
@@ -176,6 +177,7 @@ int main(int argc, char** argv)
 		Rasterizer_FromName(renderer, RASTERIZER_SOFTWARE))
 		fprintf(stderr, "renderer %s is not available\n", renderer);
 	Core_SetInternalResolution((uint32_t)res);
+	Core_SetDiscSpeed(discSpeed);
 	t0 = Now();
 	{
 		CoreStatus status;

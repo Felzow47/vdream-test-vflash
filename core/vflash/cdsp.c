@@ -67,8 +67,19 @@ static int Tracking(CDSP* d)
  * a clock profile that is not modelled the inference can come out at 1x or 2x, when the retail
  * drivers run the disc at 4x. A drive that is too slow starves full-motion video of data and the
  * game itself stutters, so the rate is never allowed to fall below this floor (in 75-sector/s units).
- * vdcore.ini [Emulation] DiscSpeed: 4 by default; 0 = exactly what the game programmed. */
-static double s_minSpeed = 4.0;
+ * Above that floor the drivers can no longer land on a sector (they give the pickup a few sectors
+ * of run-up, and Cars searched for ever at 8x), so more than that only counts while a transfer is
+ * running and the game takes sectors as they come, see Cdsp_SetHurry. Then the rate is at least
+ * LOAD_SPEED: a level of Cars loads in 11 s instead of 16, and gains nothing beyond. */
+#define SEARCH_SPEED 4.0
+#define LOAD_SPEED 8.0
+static double s_minSpeed = SEARCH_SPEED;
+static int s_hurry;
+
+void Cdsp_SetHurry(int on)
+{
+	s_hurry = on;
+}
 
 void Cdsp_SetMinSpeed(double x)
 {
@@ -94,7 +105,11 @@ double cdsp_speed(CDSP* d)
 {
 	double r = cdsp_speed_model(d);
 
-	return (r < s_minSpeed && !OnAudioTrack(d)) ? s_minSpeed : r;
+	double least = s_minSpeed;
+
+	if (least >= SEARCH_SPEED)
+		least = !s_hurry ? SEARCH_SPEED : least > LOAD_SPEED ? least : LOAD_SPEED;
+	return (r < least && !OnAudioTrack(d)) ? least : r;
 }
 
 static double cdsp_speed_model(CDSP* d)

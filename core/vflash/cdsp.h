@@ -56,6 +56,8 @@ void Cdsp_Advance(CDSP* d, uint64_t now_us);
 int cdsp_reading(CDSP* d);
 int32_t Cdsp_Lba(CDSP* d);
 double cdsp_speed(CDSP* d);
+/* On while sectors are being taken faster than they come: lets the data rate go up to DiscSpeed. */
+void Cdsp_SetHurry(int on);
 void Cdsp_SetMinSpeed(double x);
 /* Q channel for a sector, 10 bytes BCD: control/ADR, track, index, relative
  * M:S:F, 0, absolute M:S:F (lead-in: point and its M:S:F instead). */

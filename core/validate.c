@@ -13,9 +13,47 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#ifdef _WIN32
+#	include <direct.h>
+#	define MKDIR(p) _mkdir(p)
+#else
+#	define MKDIR(p) mkdir(p, 0700)
+#endif
+
+static char s_portableTemp[1100]; /* "" = not a portable copy */
+
 void Validate_SetDataDir(const char* dir)
 {
-	(void)dir;
+	char marker[1100];
+	struct stat st;
+
+	s_portableTemp[0] = 0;
+	if (!dir || !*dir || strlen(dir) > 1000)
+		return;
+	snprintf(marker, sizeof(marker), "%s/portable.txt", dir);
+	if (stat(marker, &st) == 0)
+		snprintf(s_portableTemp, sizeof(s_portableTemp), "%s/temp", dir);
+}
+
+void Validate_TempDir(char* out, size_t size)
+{
+	const char* t = getenv("TMPDIR");
+	struct stat st;
+
+	if (*s_portableTemp)
+	{
+		MKDIR(s_portableTemp);
+		if (stat(s_portableTemp, &st) == 0) /* a read-only copy falls back on the system's folder */
+		{
+			snprintf(out, size, "%s", s_portableTemp);
+			return;
+		}
+	}
+	if (!t)
+		t = getenv("TEMP");
+	if (!t)
+		t = getenv("TMP");
+	snprintf(out, size, "%s", t && *t ? t : "/tmp");
 }
 
 static const KnownGame* FindCrc(const KnownSet* set, uint32_t crc)
@@ -122,17 +160,15 @@ const char* Validate_GameName(Console console, const char* sha1Hex, bool haveCrc
 
 static void CachePath(char* out, size_t n)
 {
-	const char* t = getenv("TMPDIR");
-	if (!t)
-		t = getenv("TEMP");
-	if (!t)
-		t = getenv("TMP");
-	snprintf(out, n, "%s/vdream_hashcache.txt", t && *t ? t : "/tmp");
+	char dir[1100];
+
+	Validate_TempDir(dir, sizeof(dir));
+	snprintf(out, n, "%s/vdream_hashcache.txt", dir);
 }
 
 static bool CacheLookup(const char* path, long long size, long long mtime, char* sha1, uint32_t* crc)
 {
-	char  file[600], line[1400];
+	char  file[1200], line[1400];
 	FILE* f;
 	bool  found = false;
 
@@ -164,7 +200,7 @@ static bool CacheLookup(const char* path, long long size, long long mtime, char*
 
 static void CacheStore(const char* path, long long size, long long mtime, const char* sha1, uint32_t crc)
 {
-	char  file[600];
+	char  file[1200];
 	FILE* f;
 
 	CachePath(file, sizeof file);

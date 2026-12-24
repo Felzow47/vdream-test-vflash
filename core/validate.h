@@ -20,8 +20,12 @@ typedef enum
 	VALIDATE_UNREADABLE	  /* the file could not be read to be hashed */
 } ValidateResult;
 
-/* The lists are compiled in; kept so hosts written for the old utils/ folder still link. */
+/* The lists are compiled in; the folder only matters to Validate_TempDir. */
 void Validate_SetDataDir(const char* dir);
+
+/* Where temporary files go, without a trailing slash: <data folder>/temp for a portable copy (it holds
+ * portable.txt), so that nothing is written elsewhere, and the system's folder otherwise. */
+void Validate_TempDir(char* out, size_t size);
 
 /* Number of games listed for the console, 0 if its list is empty. */
 int Validate_ListSize(Console console);

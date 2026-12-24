@@ -148,28 +148,20 @@ void Media_Cleanup(void)
 
 static bool MakeRoot(void)
 {
-	const char* t;
-	char		base[700];
+	char base[1100];
 
 	if (*s_root)
 		return true;
+	Validate_TempDir(base, sizeof base);
+	if (strlen(base) > sizeof s_root - 32)
+		return false;
+	for (char* p = base; *p; p++)
+		if (*p == '\\')
+			*p = '/';
 #ifdef _WIN32
-	{
-		char buf[MAX_PATH];
-		DWORD n = GetTempPathA(sizeof buf, buf);
-		if (!n || n >= sizeof buf)
-			return false;
-		for (DWORD i = 0; i < n; i++)
-			if (buf[i] == '\\')
-				buf[i] = '/';
-		snprintf(base, sizeof base, "%s", buf);
-		t = base;
-	}
-	snprintf(s_root, sizeof s_root, "%svdream-%lu", t, (unsigned long)GetCurrentProcessId());
+	snprintf(s_root, sizeof s_root, "%s/vdream-%lu", base, (unsigned long)GetCurrentProcessId());
 #else
-	t = getenv("TMPDIR");
-	snprintf(base, sizeof base, "%s/", t && *t ? t : "/tmp");
-	snprintf(s_root, sizeof s_root, "%svdream-%ld", base, (long)getpid());
+	snprintf(s_root, sizeof s_root, "%s/vdream-%ld", base, (long)getpid());
 #endif
 	MakeDirs(s_root);
 	return IsDir(s_root);

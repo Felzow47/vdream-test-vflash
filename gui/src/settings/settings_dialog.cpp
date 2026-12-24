@@ -714,6 +714,10 @@ QWidget* SettingsDialog::BuildGeneralTab()
 			m_useBios[c]->setEnabled(false);
 			m_useBios[c]->setToolTip(tr("V.Flash cannot run without its boot ROM (70004.bin)."));
 		}
+		else
+			/* Choosing a file means wanting it: half the V.Smile games crash without their BIOS. */
+			connect(m_biosPath[c], &QLineEdit::textChanged, m_useBios[c],
+					[box = m_useBios[c]](const QString& path) { box->setChecked(!path.trimmed().isEmpty()); });
 		QPushButton* browse = new QPushButton(tr("Browse..."), bios);
 		connect(browse, &QPushButton::clicked, this,
 				[this, c]()

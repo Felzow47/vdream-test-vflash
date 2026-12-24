@@ -79,11 +79,8 @@ void Misc_Reset()
 void Misc_Update(int32_t cycles)
 {
 	Alarm_Tick(this.watchdogTimer, cycles);
-	for (int32_t i = 0; i < cycles; i++)
-	{
-		Misc_UpdatePRNG(0);
-		Misc_UpdatePRNG(1);
-	}
+	Misc_UpdatePRNG(0, cycles);
+	Misc_UpdatePRNG(1, cycles);
 	Alarm_Tick(this.adcTimers[0], cycles);
 	Alarm_Tick(this.adcTimers[1], cycles);
 	Alarm_Tick(this.adcTimers[2], cycles);
@@ -187,11 +184,21 @@ void Misc_SetIRQFlags(uint16_t addr, uint16_t data)
 		PPU_SetIRQFlags(data);
 }
 
-void Misc_UpdatePRNG(uint8_t index)
+/* 15-bit shift register, one step a cycle: the new bit is bit 14 ^ bit 13. The next 14 new bits only
+ * depend on the bits already there, so that many steps are done at once. */
+void Misc_UpdatePRNG(uint8_t index, int32_t cycles)
 {
-	uint16_t a		 = (this.prng[index] >> 14) & 1;
-	uint16_t b		 = (this.prng[index] >> 13) & 1;
-	this.prng[index] = ((this.prng[index] << 1) | (a ^ b)) & 0x7fff;
+	uint32_t v = this.prng[index];
+
+	while (cycles > 0)
+	{
+		int32_t n = cycles < 14 ? cycles : 14;
+
+		v &= 0x7fff;
+		v = ((v << n) | (((v ^ (v >> 1)) >> (14 - n)) & ((1u << n) - 1))) & 0x7fff;
+		cycles -= n;
+	}
+	this.prng[index] = (uint16_t)v;
 }
 
 void Misc_SetExtMemoryCtrl(uint16_t data)

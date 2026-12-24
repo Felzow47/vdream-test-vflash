@@ -37,7 +37,7 @@ void Misc_Update(int32_t cycles);
 uint16_t Misc_Read(uint16_t addr);
 void Misc_Write(uint16_t addr, uint16_t write);
 void Misc_SetIRQFlags(uint16_t addr, uint16_t data);
-void Misc_UpdatePRNG(uint8_t index);
+void Misc_UpdatePRNG(uint8_t index, int32_t cycles);
 void Misc_SetExtMemoryCtrl(uint16_t data);
 void Misc_ClearWatchdog(uint16_t data);
 void Misc_WatchdogWakeup(int32_t index);

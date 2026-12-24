@@ -19,6 +19,7 @@
 #include <QPolygonF>
 #include <QPalette>
 #include <QResizeEvent>
+#include <iterator>
 
 namespace
 {
@@ -60,11 +61,8 @@ QSize ControllerView::minimumSizeHint() const
 
 QString ControllerView::ImagePath(Console console)
 {
-	/* The V.Smile Baby picture is not drawn yet: its page shows a dash. */
-	if (console == CONSOLE_VSMILEBABY)
-		return QString();
 	return AppPaths::AssetDir() + "/img/controllers/" +
-		   (console == CONSOLE_VFLASH ? "vflash.png" : "vsmile.png");
+		   (console == CONSOLE_VFLASH ? "vflash.png" : console == CONSOLE_VSMILEBABY ? "vsmilebaby.png" : "vsmile.png");
 }
 
 QString ControllerView::PadLabel(const QString& name)
@@ -160,6 +158,16 @@ const Target kSmileTargets[] = {
 	{"Help", GroupBottom, 570, 435},  {"Exit", GroupBottom, 615, 508}, {"ABC", GroupBottom, 775, 570},
 };
 const QSizeF kSmileSize(1129, 690);
+
+/* vsmilebaby.png, 1008 x 713: the five shapes, the cloud, the ball, EXIT and the three positions of
+ * the function switch. */
+const Target kBabyTargets[] = {
+	{"Mode1", GroupTop, 428, 80},	 {"Exit", GroupTop, 517, 28},	   {"Mode2", GroupTop, 535, 95},
+	{"Mode3", GroupTop, 610, 82},	 {"Yellow", GroupLeft, 100, 170}, {"Cloud", GroupLeft, 145, 415},
+	{"Red", GroupRight, 925, 180},	 {"Ball", GroupRight, 860, 430},  {"Blue", GroupBottom, 318, 250},
+	{"Orange", GroupBottom, 508, 310}, {"Green", GroupBottom, 696, 260},
+};
+const QSizeF kBabySize(1008, 713);
 } // namespace
 
 void ControllerView::BuildSlots()
@@ -167,53 +175,40 @@ void ControllerView::BuildSlots()
 	QVector<bool> used(m_bindings.size(), false);
 
 	m_slots.clear();
-	if (m_console == CONSOLE_VSMILEBABY)
+	const Target* targets = kSmileTargets;
+	int targetCount		  = int(std::size(kSmileTargets));
+	QSizeF size			  = kSmileSize;
+
+	if (m_console == CONSOLE_VFLASH)
 	{
-		/* No picture yet, so no arrows: the buttons are listed by colour and then by name. */
-		const QStringList top	 = {"Yellow", "Blue", "Orange", "Green", "Red"};
-		const QStringList bottom = {"Cloud", "Ball", "Mode1", "Mode2", "Mode3", "Exit"};
-
-		for (int g = 0; g < 2; g++)
-			for (const QString& name : g == 0 ? top : bottom)
-				for (int i = 0; i < m_bindings.size(); i++)
-				{
-					if (m_bindings[i].name != name || used[i])
-						continue;
-					Slot slot;
-
-					slot.binding = i;
-					slot.group	 = g == 0 ? GroupTop : GroupBottom;
-					slot.target	 = QPointF(-1, -1);
-					m_slots.append(slot);
-					used[i] = true;
-				}
+		targets		= kFlashTargets;
+		targetCount = int(std::size(kFlashTargets));
+		size		= kFlashSize;
 	}
-	else
+	else if (m_console == CONSOLE_VSMILEBABY)
 	{
-		const bool flash		= m_console == CONSOLE_VFLASH;
-		const Target* targets	= flash ? kFlashTargets : kSmileTargets;
-		const int targetCount	= flash ? int(sizeof(kFlashTargets) / sizeof(Target)) : int(sizeof(kSmileTargets) / sizeof(Target));
-		const QSizeF size		= flash ? kFlashSize : kSmileSize;
-
-		for (int g = 0; g < GroupCount; g++)
-			for (int t = 0; t < targetCount; t++)
+		targets		= kBabyTargets;
+		targetCount = int(std::size(kBabyTargets));
+		size		= kBabySize;
+	}
+	for (int g = 0; g < GroupCount; g++)
+		for (int t = 0; t < targetCount; t++)
+		{
+			if (targets[t].group != g)
+				continue;
+			for (int i = 0; i < m_bindings.size(); i++)
 			{
-				if (targets[t].group != g)
+				if (m_bindings[i].name != targets[t].name || used[i])
 					continue;
-				for (int i = 0; i < m_bindings.size(); i++)
-				{
-					if (m_bindings[i].name != targets[t].name || used[i])
-						continue;
-					Slot slot;
+				Slot slot;
 
-					slot.binding = i;
-					slot.group	 = g;
-					slot.target	 = QPointF(targets[t].x / size.width(), targets[t].y / size.height());
-					m_slots.append(slot);
-					used[i] = true;
-				}
+				slot.binding = i;
+				slot.group	 = g;
+				slot.target	 = QPointF(targets[t].x / size.width(), targets[t].y / size.height());
+				m_slots.append(slot);
+				used[i] = true;
 			}
-	}
+		}
 	/* A binding the picture has no button for still gets its place, without an arrow. */
 	for (int i = 0; i < m_bindings.size(); i++)
 	{
@@ -605,7 +600,7 @@ void ControllerView::paintEvent(QPaintEvent*)
 		p.drawPixmap(m_imageRect, m_image, QRectF(m_image.rect()));
 	else
 	{
-		/* No picture for this system yet */
+		/* The picture file is missing */
 		QFont big = font();
 
 		big.setPixelSize(qRound(qMin(m_imageRect.width(), m_imageRect.height()) * 0.3));

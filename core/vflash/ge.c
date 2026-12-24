@@ -576,12 +576,17 @@ static int argb_order = -1;
 static int filter_on  = -1;
 static void WarmOptions(void);
 
+/* Triangles drawn with blending off (0x88 bits 1-0) ignore the alpha of a 4444 texture: the
+ * rear doors of Cars' question trucks and the numbers on them hold the door frame seen when
+ * open in their alpha, and only that frame was drawn. Sprites are left as they were. */
+static int argb_solid;
+
 static uint32_t Argb4444(uint16_t v)
 {
 	if (argb_order < 0)
 		WarmOptions();
 	int order = argb_order;
-	int a	  = v >> 12;
+	int a	  = argb_solid ? 15 : v >> 12;
 	if (!a)
 		return 0;
 	/* Not inverted under 0x88 bit 6: that bit is set on nearly every draw (0x40 is
@@ -2908,7 +2913,7 @@ static uint64_t GpuTexKey(GE* g, int* wo, int* ho)
 	int w	= 8 << (g->tex_fmt & 7), h = 8 << (g->tex_fmt >> 3 & 7);
 	int bpp = g->tex_bpp == 4 || g->tex_bpp == 8 ? g->tex_bpp : 16;
 	int sw	= bpp == 4 ? w >> 2 : bpp == 8 ? w >> 1 : w;
-	uint64_t k = HashMix(0x5EED, (uint64_t)(g->tex_fmt & 0xFFF) | (uint64_t)bpp << 16);
+	uint64_t k = HashMix(0x5EED, (uint64_t)(g->tex_fmt & 0xFFF) | (uint64_t)bpp << 16 | (uint64_t)argb_solid << 24);
 	int n	= bpp == 4 ? 16 : bpp == 8 ? 256 : 0;
 
 	k = HashMix(k, (uint64_t)(uint32_t)g->tex_x | (uint64_t)(uint32_t)g->tex_y << 32);
@@ -4056,7 +4061,9 @@ static void Run(GE* g, uint32_t pc, uint32_t end, int depth)
 			case 0x6F:
 				watch_what = "triangle";
 				watch_pc   = pc - 4;
+				argb_solid = (blend & 3) != 2;
 				pc		   = Prim(g, pc - 4, w);
+				argb_solid = 0;
 				break;
 			case 0x00: /* padding in the USA-revision kernels' lists (millions a Run) */
 				break;

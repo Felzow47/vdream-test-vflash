@@ -115,9 +115,12 @@ def emit_table(out, ident, entries):
 
 
 def main():
+    # The No-Intro DAT also holds V.Smile Baby cartridges, told apart only by their name.
+    smile = parse_clrmame(os.path.join(DATA, SMILE_DAT))
+    baby = [g for g in smile if "(V.Smile Baby)" in g[0]]
     sets = [
-        ("vsmile", unique(parse_clrmame(os.path.join(DATA, SMILE_DAT)))),
-        ("vsmilebaby", unique(parse_mame(os.path.join(DATA, BABY_XML)))),
+        ("vsmile", unique([g for g in smile if g not in baby])),
+        ("vsmilebaby", unique(parse_mame(os.path.join(DATA, BABY_XML)) + baby)),
         ("vflash", unique(parse_redump(os.path.join(DATA, FLASH_DAT)))),
     ]
     out = []

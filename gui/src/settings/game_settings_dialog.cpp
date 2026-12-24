@@ -229,7 +229,7 @@ QWidget* GameSettingsDialog::BuildGraphicsTab()
 	AddCombo(form, "Graphics", "Aspect", tr("Aspect ratio:"), {{"4:3", "4:3"}, {"frame", "frame"}, {"stretch", "stretch"}},
 			 "4:3");
 	AddCheck(form, "Graphics", "IntegerScale", tr("Integer scaling:"), false);
-	AddCheck(form, "Graphics", "VSync", tr("VSync:"), false);
+	AddCheck(form, "Graphics", "VSync", tr("VSync (separate window only):"), false);
 	return (page);
 }
 

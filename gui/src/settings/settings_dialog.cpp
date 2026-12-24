@@ -777,7 +777,7 @@ QWidget* SettingsDialog::BuildGraphicsGroup(int g)
 		w.backend->setToolTip(tr("Graphics API of the separate-window core (vdcore); a change needs a restart of that "
 								 "window. If one is not available the core falls back to the default. Null draws and "
 								 "shows nothing, and also works while a game runs."));
-		form->addRow(tr("Graphics API:"), w.backend);
+		form->addRow(tr("Graphics API (separate window only):"), w.backend);
 	}
 
 	w.filter = new QComboBox(page);
@@ -886,7 +886,7 @@ QWidget* SettingsDialog::BuildGraphicsGroup(int g)
 	w.fullscreen->setChecked(GroupValue("Graphics", g, "Fullscreen", "false") == "true");
 	w.integer = new QCheckBox(tr("Integer scaling (sharp pixels, may leave borders)"), page);
 	w.integer->setChecked(GroupValue("Graphics", g, "IntegerScale", "false") == "true");
-	w.vsync = new QCheckBox(tr("VSync"), page);
+	w.vsync = new QCheckBox(tr("VSync (separate window only)"), page);
 	w.vsync->setChecked(GroupValue("Graphics", g, "VSync", "false") == "true");
 	w.showFps = new QCheckBox(tr("Show timing details in the status bar (the FPS is always shown there)"), page);
 	w.showFps->setChecked(GroupValue("Graphics", g, "ShowFps", "false") == "true");
@@ -944,7 +944,8 @@ void SettingsDialog::UpdateScaleLimit(int g)
 		gpu ? tr("Internal resolution of V.Flash: the picture is drawn x-times larger than the console's own "
 				 "(Native x1, up to x%1), so edges and textures are sharper; it is not just stretched. Changes apply "
 				 "while a game runs.")
-					.arg(SCALE_MAX_VFLASH)
+						.arg(SCALE_MAX_VFLASH) +
+					" " + tr("At Native x1 the CPU draws everything, whichever renderer is chosen.")
 			: renderer == "null"
 				? tr("Null: nothing is drawn or shown. The game runs with no video work at all, which is useful for "
 					 "tests and benchmarks.")
@@ -1171,9 +1172,9 @@ QWidget* SettingsDialog::BuildEmulationGroup(int g)
 		w.discSpeed->setSuffix("x");
 		w.discSpeed->setValue(qBound(1, GroupValue("Emulation", g, "DiscSpeed", "4").toInt(), 16));
 		w.discSpeed->setToolTip(tr("Slowest speed at which the virtual drive reads data, in multiples of a 1x drive "
-								   "(75 sectors a second). Higher speeds shorten loading, but the BIOS expects "
-								   "the real drive's timing: above 4x some discs stop booting, so lower it if a "
-								   "game does not start. Applies at once."));
+								   "(75 sectors a second). From 4x on, loading runs at 8x or more whenever the game "
+								   "can follow; more than that hardly shortens it. Lower it to 1x if a game does not "
+								   "start. Applies at once."));
 		form->addRow(tr("Disc read speed:"), w.discSpeed);
 
 		w.preloadDisc = new QCheckBox(tr("Load the whole disc image into memory (starts slower, no loading stutter; "

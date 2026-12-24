@@ -233,6 +233,8 @@ void EmbeddedGameWidget::LoadConsoleSettings(Console console, bool atStart)
 			emit ConsoleChanged(console);
 		}
 	}
+	if (atStart && m_cfg.fullscreen && window())
+		window()->showFullScreen();
 	if (!atStart)
 	{
 		if (before.fullscreen != m_cfg.fullscreen && window())

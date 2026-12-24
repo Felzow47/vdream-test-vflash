@@ -1099,6 +1099,9 @@ void MainWindow::OnGameStopped()
 	/* the system bars come back with the library */
 	showMaximized();
 	Mobile::SystemBars();
+#else
+	if (isFullScreen())
+		showNormal();
 #endif
 }
 

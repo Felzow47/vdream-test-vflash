@@ -112,6 +112,8 @@ Frame Video_GetFrame(void)
 
 void Video_SetFrameSkip(uint32_t skip)
 {
+	if (skip == s_skip)
+		return; /* hosts set it before every frame: starting over each time never skipped any */
 	s_skip	  = skip;
 	s_counter = 0;
 }

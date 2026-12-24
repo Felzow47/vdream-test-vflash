@@ -875,6 +875,46 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
         <source>Total: %1</source>
         <translation>Total: %1</translation>
     </message>
+    <message>
+        <source>Free camera on: drag to look around, pinch to move forward and back</source>
+        <translation>Cámara libre activada: arrastre para mirar alrededor, pellizque para avanzar y retroceder</translation>
+    </message>
+    <message>
+        <source>Free camera on: drag to move the picture</source>
+        <translation>Cámara libre activada: arrastre para mover la imagen</translation>
+    </message>
+    <message>
+        <source>Free Camera</source>
+        <translation>Cámara libre</translation>
+    </message>
+    <message>
+        <source>Reset Camera</source>
+        <translation>Restablecer la cámara</translation>
+    </message>
+    <message>
+        <source>Debugger</source>
+        <translation>Depurador</translation>
+    </message>
+    <message>
+        <source>Change Selection</source>
+        <translation>Cambiar selección</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Seleccionar</translation>
+    </message>
+    <message>
+        <source>Esc</source>
+        <translation>Esc</translation>
+    </message>
+    <message>
+        <source>Back to Game</source>
+        <translation>Volver al juego</translation>
+    </message>
 </context>
 <context>
     <name>Entry</name>
@@ -1248,6 +1288,82 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
     <message>
         <source>The game's settings could not be saved.</source>
         <translation>No se pudieron guardar los ajustes del juego.</translation>
+    </message>
+    <message>
+        <source>Software (CPU, native x1 only)</source>
+        <translation>Software (CPU, solo nativa x1)</translation>
+    </message>
+    <message>
+        <source>OpenGL (GPU)</source>
+        <translation>OpenGL (GPU)</translation>
+    </message>
+    <message>
+        <source>OpenGL ES (GPU)</source>
+        <translation>OpenGL ES (GPU)</translation>
+    </message>
+    <message>
+        <source>Vulkan (GPU)</source>
+        <translation>Vulkan (GPU)</translation>
+    </message>
+    <message>
+        <source>Direct3D 11 (GPU)</source>
+        <translation>Direct3D 11 (GPU)</translation>
+    </message>
+    <message>
+        <source>Direct3D 12 (GPU)</source>
+        <translation>Direct3D 12 (GPU)</translation>
+    </message>
+    <message>
+        <source>Null (no video output)</source>
+        <translation>Null (sin salida de vídeo)</translation>
+    </message>
+    <message>
+        <source>Renderer:</source>
+        <translation>Renderizador:</translation>
+    </message>
+    <message>
+        <source>Native x1</source>
+        <translation>Nativa x1</translation>
+    </message>
+    <message>
+        <source>Resolution:</source>
+        <translation>Resolución:</translation>
+    </message>
+    <message>
+        <source>Texture filtering:</source>
+        <translation>Filtrado de texturas:</translation>
+    </message>
+    <message>
+        <source>Bilinear</source>
+        <translation>Bilineal</translation>
+    </message>
+    <message>
+        <source>Nearest (original look)</source>
+        <translation>Más cercano (aspecto original)</translation>
+    </message>
+    <message>
+        <source>Bilinear + smoothed sprites</source>
+        <translation>Bilineal + sprites suavizados</translation>
+    </message>
+    <message>
+        <source>Stretch full-motion video:</source>
+        <translation>Estirar el vídeo a pantalla completa:</translation>
+    </message>
+    <message>
+        <source>Screen filter:</source>
+        <translation>Filtro de pantalla:</translation>
+    </message>
+    <message>
+        <source>Aspect ratio:</source>
+        <translation>Relación de aspecto:</translation>
+    </message>
+    <message>
+        <source>Integer scaling:</source>
+        <translation>Escalado entero:</translation>
+    </message>
+    <message>
+        <source>VSync (separate window only):</source>
+        <translation>VSync (solo ventana separada):</translation>
     </message>
 </context>
 <context>
@@ -1882,6 +1998,26 @@ Compílala con '%2'.</translation>
     <message>
         <source>Large covers</source>
         <translation>Carátulas grandes</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Ajustes</translation>
+    </message>
+    <message>
+        <source>Disc File System</source>
+        <translation>Sistema de archivos del disco</translation>
+    </message>
+    <message>
+        <source>Debugger</source>
+        <translation>Depurador</translation>
+    </message>
+    <message>
+        <source>RetroAchievements</source>
+        <translation>RetroAchievements</translation>
+    </message>
+    <message>
+        <source>About V.Dream</source>
+        <translation>Acerca de V.Dream</translation>
     </message>
 </context>
 <context>
@@ -2843,6 +2979,210 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
         <source>Path of the folder:</source>
         <translation>Ruta de la carpeta:</translation>
     </message>
+    <message>
+        <source>Graphics API (separate window only):</source>
+        <translation>API gráfica (solo ventana separada):</translation>
+    </message>
+    <message>
+        <source>Software (CPU, native x1 only)</source>
+        <translation>Software (CPU, solo nativa x1)</translation>
+    </message>
+    <message>
+        <source>OpenGL (GPU)</source>
+        <translation>OpenGL (GPU)</translation>
+    </message>
+    <message>
+        <source>OpenGL ES (GPU)</source>
+        <translation>OpenGL ES (GPU)</translation>
+    </message>
+    <message>
+        <source>Vulkan (GPU)</source>
+        <translation>Vulkan (GPU)</translation>
+    </message>
+    <message>
+        <source>Direct3D 11 (GPU)</source>
+        <translation>Direct3D 11 (GPU)</translation>
+    </message>
+    <message>
+        <source>Direct3D 12 (GPU)</source>
+        <translation>Direct3D 12 (GPU)</translation>
+    </message>
+    <message>
+        <source>Null (no video output)</source>
+        <translation>Null (sin salida de vídeo)</translation>
+    </message>
+    <message>
+        <source> - no compatible graphics card found</source>
+        <translation> - no se ha encontrado ninguna tarjeta gráfica compatible</translation>
+    </message>
+    <message>
+        <source> - not available in this version yet</source>
+        <translation> - todavía no disponible en esta versión</translation>
+    </message>
+    <message>
+        <source>Who draws the 3D engine. The software renderer runs on the CPU at the console's own resolution. A GPU renderer draws the enlarged picture on the graphics card and is the only kind that offers resolutions above native. If it cannot start, the software renderer is used. Null draws and shows nothing. Applies at once, also while a game runs.</source>
+        <translation>Quién dibuja el motor 3D. El renderizador por software se ejecuta en la CPU a la resolución propia de la consola. Un renderizador por GPU dibuja la imagen ampliada en la tarjeta gráfica y es el único que ofrece resoluciones superiores a la nativa. Si no puede iniciarse, se usa el renderizador por software. Null no dibuja ni muestra nada. Se aplica al instante, también mientras se ejecuta un juego.</translation>
+    </message>
+    <message>
+        <source>Renderer:</source>
+        <translation>Renderizador:</translation>
+    </message>
+    <message>
+        <source>Graphics adapter the GPU renderer draws on.</source>
+        <translation>Adaptador gráfico en el que dibuja el renderizador por GPU.</translation>
+    </message>
+    <message>
+        <source>Adapter:</source>
+        <translation>Adaptador:</translation>
+    </message>
+    <message>
+        <source>Resolution:</source>
+        <translation>Resolución:</translation>
+    </message>
+    <message>
+        <source>Bilinear</source>
+        <translation>Bilineal</translation>
+    </message>
+    <message>
+        <source>Nearest (original look)</source>
+        <translation>Más cercano (aspecto original)</translation>
+    </message>
+    <message>
+        <source>Bilinear + smoothed sprites</source>
+        <translation>Bilineal + sprites suavizados</translation>
+    </message>
+    <message>
+        <source>Texture sampling of the enlarged pass (resolution above x1).</source>
+        <translation>Muestreo de texturas de la pasada ampliada (resolución superior a x1).</translation>
+    </message>
+    <message>
+        <source>Texture filtering:</source>
+        <translation>Filtrado de texturas:</translation>
+    </message>
+    <message>
+        <source>Stretch full-motion video (cut the black borders and fill the picture)</source>
+        <translation>Estirar el vídeo a pantalla completa (recorta los bordes negros y llena la imagen)</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
+    </message>
+    <message>
+        <source>Integer scaling (sharp pixels, may leave borders)</source>
+        <translation>Escalado entero (píxeles nítidos, puede dejar bordes)</translation>
+    </message>
+    <message>
+        <source>VSync (separate window only)</source>
+        <translation>VSync (solo ventana separada)</translation>
+    </message>
+    <message>
+        <source>Show timing details in the status bar (the FPS is always shown there)</source>
+        <translation>Mostrar detalles de tiempos en la barra de estado (los FPS siempre se muestran ahí)</translation>
+    </message>
+    <message>
+        <source>At Native x1 the CPU draws everything, whichever renderer is chosen.</source>
+        <translation>En nativo x1, la CPU lo dibuja todo, sea cual sea el renderizador elegido.</translation>
+    </message>
+    <message>
+        <source>Null (no sound)</source>
+        <translation>Null (sin sonido)</translation>
+    </message>
+    <message>
+        <source>Software (system output)</source>
+        <translation>Software (salida del sistema)</translation>
+    </message>
+    <message>
+        <source>SDL</source>
+        <translation>SDL</translation>
+    </message>
+    <message>
+        <source>Cubeb</source>
+        <translation>Cubeb</translation>
+    </message>
+    <message>
+        <source>Null runs the game but plays no sound. Software is the built-in system output. SDL and Cubeb play through those libraries. Applies at once, also while a game runs.</source>
+        <translation>Null ejecuta el juego pero no reproduce sonido. Software es la salida del sistema integrada. SDL y Cubeb reproducen mediante esas bibliotecas. Se aplica al instante, también mientras se ejecuta un juego.</translation>
+    </message>
+    <message>
+        <source>Audio backend:</source>
+        <translation>Motor de audio:</translation>
+    </message>
+    <message>
+        <source>Output device. Automatic follows the system default, also when headphones are unplugged or a new output appears; a chosen device falls back to it when it goes away.</source>
+        <translation>Dispositivo de salida. Automático sigue el predeterminado del sistema, también al desconectar los auriculares o aparecer una salida nueva; un dispositivo elegido vuelve a él cuando desaparece.</translation>
+    </message>
+    <message>
+        <source>Output device:</source>
+        <translation>Dispositivo de salida:</translation>
+    </message>
+    <message>
+        <source>Volume:</source>
+        <translation>Volumen:</translation>
+    </message>
+    <message>
+        <source>Nearest (sharp, aliased)</source>
+        <translation>Más cercano (nítido, con dientes de sierra)</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Lineal</translation>
+    </message>
+    <message>
+        <source>Cubic (smoothest)</source>
+        <translation>Cúbica (la más suave)</translation>
+    </message>
+    <message>
+        <source>How the console's 44.1 kHz sound is converted to the output rate.</source>
+        <translation>Cómo se convierte el sonido de 44,1 kHz de la consola a la frecuencia de salida.</translation>
+    </message>
+    <message>
+        <source>Interpolation:</source>
+        <translation>Interpolación:</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Suave</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Fuerte</translation>
+    </message>
+    <message>
+        <source>A low-pass filter that rounds off the harsh high frequencies of the old sound chips.</source>
+        <translation>Un filtro paso bajo que suaviza las frecuencias agudas ásperas de los chips de sonido antiguos.</translation>
+    </message>
+    <message>
+        <source>Smoothing:</source>
+        <translation>Suavizado:</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Silenciar</translation>
+    </message>
+    <message>
+        <source>Slowest speed at which the virtual drive reads data, in multiples of a 1x drive (75 sectors a second). From 4x on, loading runs at 8x or more whenever the game can follow; more than that hardly shortens it. Lower it to 1x if a game does not start. Applies at once.</source>
+        <translation>Velocidad mínima de lectura de la unidad virtual, en múltiplos de una unidad 1x (75 sectores por segundo). A partir de 4x, las cargas van a 8x o más siempre que el juego pueda seguir; por encima apenas se acortan. Bájela a 1x si un juego no arranca. Se aplica al instante.</translation>
+    </message>
+    <message>
+        <source>Left:</source>
+        <translation>Izquierda:</translation>
+    </message>
+    <message>
+        <source>Top:</source>
+        <translation>Arriba:</translation>
+    </message>
+    <message>
+        <source>Right:</source>
+        <translation>Derecha:</translation>
+    </message>
+    <message>
+        <source>Bottom:</source>
+        <translation>Abajo:</translation>
+    </message>
 </context>
 <context>
     <name>SystemSelectorBar</name>
@@ -2869,6 +3209,14 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
     <message>
         <source>All</source>
         <translation>Todos</translation>
+    </message>
+    <message>
+        <source>V.Smile</source>
+        <translation>V.Smile</translation>
+    </message>
+    <message>
+        <source>V.Flash</source>
+        <translation>V.Flash</translation>
     </message>
 </context>
 <context>
@@ -2998,6 +3346,14 @@ pero no se encontró vdupdater junto al programa, así que no se puede instalar 
         <source>%1m</source>
         <translation>%1 min</translation>
     </message>
+    <message>
+        <source>Could not check for updates.</source>
+        <translation>No se pudieron buscar actualizaciones.</translation>
+    </message>
+    <message>
+        <source>The release has no package for this system: use the release page.</source>
+        <translation>Esta versión no tiene paquete para este sistema: use la página de la versión.</translation>
+    </message>
 </context>
 <context>
     <name>Updater</name>
@@ -3019,6 +3375,69 @@ pero no se encontró vdupdater junto al programa, así que no se puede instalar 
     <message>
         <source>The game file could not be read.</source>
         <translation>No se pudo leer el archivo del juego.</translation>
+    </message>
+</context>
+<context>
+    <name>QPlatformTheme</name>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Aplicar</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Restablecer</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Descartar</translation>
+    </message>
+    <message>
+        <source>&amp;Yes</source>
+        <translation>&amp;Sí</translation>
+    </message>
+    <message>
+        <source>&amp;No</source>
+        <translation>&amp;No</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorar</translation>
+    </message>
+    <message>
+        <source>Abort</source>
+        <translation>Anular</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ayuda</translation>
+    </message>
+    <message>
+        <source>Restore Defaults</source>
+        <translation>Restaurar valores</translation>
     </message>
 </context>
 </TS>

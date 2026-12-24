@@ -5,6 +5,7 @@
 #include "library_view.h"
 #include "app_paths.h"
 #include "cover_delegate.h"
+#include "cover_downloader.h"
 #include "cover_store.h"
 #include "library_delegate.h"
 #include "library_model.h"
@@ -285,6 +286,8 @@ void LibraryView::OnScanStateChanged()
 		m_scanLabel->setText(m_sourceModel->ScanDone() > 0
 								 ? tr("Checking games... %1").arg(m_sourceModel->ScanDone())
 								 : tr("Looking for games..."));
+	else if (SettingsManager::Instance().DownloadCovers())
+		CoverDownloader::Instance().Request(m_sourceModel->Entries());
 	UpdateEmptyState();
 }
 

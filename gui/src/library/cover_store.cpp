@@ -4,6 +4,7 @@
 #include "app_paths.h"
 #include "cover_store.h"
 #include "library_model.h"
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -94,7 +95,7 @@ QString CoverStore::Folder(Shape shape)
 	return QDir::cleanPath(AppPaths::DataDir() + QStringLiteral("/covers/") + ShapeName(shape));
 }
 
-QString CoverStore::GameKey(const GameEntry& game) const
+QString CoverStore::GameKey(const GameEntry& game)
 {
 	return QString::fromLatin1(
 		QCryptographicHash::hash(QDir::cleanPath(game.filePath).toUtf8(), QCryptographicHash::Sha1).toHex().left(12));
@@ -177,7 +178,12 @@ QString CoverStore::FileFor(const GameEntry& game, Shape shape, bool forWriting)
 
 QString CoverStore::FindFile(const GameEntry& game, Shape shape) const
 {
-	return FileFor(game, shape, false);
+	const QString key = ShapeName(shape) + QLatin1Char('|') + game.filePath;
+	const auto known  = m_files.constFind(key);
+
+	if (known != m_files.constEnd())
+		return *known;
+	return *m_files.insert(key, FileFor(game, shape, false));
 }
 
 QImage CoverStore::Cover(const GameEntry& game, Shape shape)
@@ -236,6 +242,15 @@ bool CoverStore::SetCover(const GameEntry& game, Shape shape, const QString& sou
 	if (qMax(image.width(), image.height()) > kStoredLongSide)
 		image = image.scaled(kStoredLongSide, kStoredLongSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
+	QByteArray png;
+	QBuffer buffer(&png);
+
+	image.save(&buffer, "PNG");
+	return SetCover(game, shape, png, error);
+}
+
+bool CoverStore::SetCover(const GameEntry& game, Shape shape, const QByteArray& png, QString* error)
+{
 	const QString folder = Folder(shape);
 
 	if (!QDir().mkpath(folder))
@@ -249,16 +264,20 @@ bool CoverStore::SetCover(const GameEntry& game, Shape shape, const QString& sou
 	QSettings index(folder + QStringLiteral("/index.ini"), QSettings::IniFormat);
 	const QString old = index.value(GameKey(game)).toString();
 
-	if (!image.save(target, "PNG"))
+	QFile file(target);
+
+	if (png.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(png) != png.size() || !file.flush())
 	{
 		if (error)
 			*error = tr("The cover could not be written to:\n%1").arg(target);
 		return false;
 	}
+	file.close();
 	if (!old.isEmpty() && old != QFileInfo(target).fileName())
 		QFile::remove(folder + QLatin1Char('/') + old);
 	index.setValue(GameKey(game), QFileInfo(target).fileName());
 	index.sync();
+	ForgetFiles();
 	emit CoversChanged();
 	return true;
 }
@@ -275,6 +294,7 @@ bool CoverStore::RemoveCover(const GameEntry& game, Shape shape)
 	index.remove(GameKey(game));
 	index.sync();
 	const bool removed = QFile::remove(file);
+	ForgetFiles();
 	emit CoversChanged();
 	return removed;
 }

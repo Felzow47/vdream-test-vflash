@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "library_model.h"
+#include "cover_store.h"
 #include "platform/android_storage.h"
 #include "settings/settings_manager.h"
 extern "C"
@@ -240,6 +241,8 @@ QVariant LibraryModel::data(const QModelIndex& index, int role) const
 			return (entry.sizeBytes);
 		case FileNameRole:
 			return (entry.fileName);
+		case CoverRole:
+			return (CoverStore::Instance().Cover(entry, CoverStore::Square));
 		default:
 			return (QVariant());
 	}
@@ -273,6 +276,7 @@ void LibraryModel::Rescan()
 		*m_cancel = true; /* the scan in flight is out of date */
 	m_cancel = std::make_shared<std::atomic_bool>(false);
 	++m_generation;
+	CoverStore::Instance().ForgetFiles();
 	m_onlyKnown = !settings.ShowAllGames();
 	m_done		= 0;
 	m_total		= 0;

@@ -3351,6 +3351,14 @@ Volumes dans /storage : %5</translation>
         <source>Free camera</source>
         <translation>Caméra libre</translation>
     </message>
+    <message>
+        <source>Download the missing covers</source>
+        <translation>Télécharger les jaquettes manquantes</translation>
+    </message>
+    <message>
+        <source>V.Smile: the boxes of the libretro-thumbnails project. V.Flash: the disc scans of the Internet Archive. Your own covers are never replaced.</source>
+        <translation>V.Smile : les boîtes du projet libretro-thumbnails. V.Flash : les photos de disques d'Internet Archive. Vos propres jaquettes ne sont jamais remplacées.</translation>
+    </message>
 </context>
 <context>
     <name>SystemSelectorBar</name>

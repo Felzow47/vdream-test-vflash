@@ -688,6 +688,11 @@ QWidget* SettingsDialog::BuildGeneralTab()
 	m_showAll->setToolTip(tr("When off, only games known from the No-Intro and Redump lists are listed."));
 	m_showAll->setChecked(settings.ShowAllGames());
 	romsForm->addRow(QString(), m_showAll);
+	m_downloadCovers = new QCheckBox(tr("Download the missing covers"), roms);
+	m_downloadCovers->setToolTip(tr("V.Smile: the boxes of the libretro-thumbnails project. V.Flash: the disc scans of the "
+									"Internet Archive. Your own covers are never replaced."));
+	m_downloadCovers->setChecked(settings.DownloadCovers());
+	romsForm->addRow(QString(), m_downloadCovers);
 	layout->addWidget(roms);
 
 	QGroupBox* bios		  = new QGroupBox(tr("BIOS"), page);
@@ -1821,6 +1826,7 @@ void SettingsDialog::OnApply()
 	settings.SetRecursiveScan(m_recursive->isChecked());
 	settings.SetShowBinNextToCue(m_showBin->isChecked());
 	settings.SetShowAllGames(m_showAll->isChecked());
+	settings.SetDownloadCovers(m_downloadCovers->isChecked());
 	settings.SetThemeMode(m_theme->currentData().toString());
 	settings.SetLanguage(m_language->currentData().toString());
 	if (m_orientation)

@@ -46,7 +46,8 @@ class LibraryModel : public QAbstractListModel
 		ConsoleRole = Qt::UserRole,
 		PathRole,
 		SizeRole,
-		FileNameRole
+		FileNameRole,
+		CoverRole /* QImage, null while there is none */
 	};
 
 	explicit LibraryModel(Console console, QObject* parent = nullptr);
@@ -56,6 +57,7 @@ class LibraryModel : public QAbstractListModel
 	QVariant data(const QModelIndex& index, int role) const override;
 
 	const GameEntry& EntryAt(int row) const;
+	const QVector<GameEntry>& Entries() const { return m_entries; }
 	QString FolderSummary() const; /* where it is looking, for the empty-list hint */
 
 	bool Scanning() const { return m_scanning; }

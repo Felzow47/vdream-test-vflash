@@ -54,10 +54,18 @@ class CoverStore : public QObject
 	/* Validates `source`, stores it for the game (re-encoded as PNG) and
 	 * forgets any older picture. On failure returns false and says why. */
 	bool SetCover(const GameEntry& game, Shape shape, const QString& source, QString* error);
+	/* The same with a PNG made by the program: nothing to check or decode. */
+	bool SetCover(const GameEntry& game, Shape shape, const QByteArray& png, QString* error);
 	bool RemoveCover(const GameEntry& game, Shape shape);
 
 	/* Called back (on the GUI thread) by the loader. */
 	void Deliver(const QString& key, const QImage& image);
+
+	/* Looks at the folders again: pictures may have been dropped in by hand. */
+	void ForgetFiles() { m_files.clear(); }
+
+	/* What a game is called in the index files. */
+	static QString GameKey(const GameEntry& game);
 
 	/* Checks an image file without keeping it. */
 	static bool Validate(const QString& path, QString* error);
@@ -69,10 +77,10 @@ class CoverStore : public QObject
 	CoverStore();
 
 	QString FileFor(const GameEntry& game, Shape shape, bool forWriting) const;
-	QString GameKey(const GameEntry& game) const;
 	void StartLoad(const QString& key, const QString& file);
 
 	QCache<QString, QImage> m_cache;
+	mutable QHash<QString, QString> m_files; /* answers of FindFile, which the list asks for on every repaint */
 	QSet<QString> m_bad;	 /* "file|mtime" that failed to load */
 	QSet<QString> m_loading; /* cache keys with a job in flight */
 };

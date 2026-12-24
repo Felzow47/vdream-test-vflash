@@ -202,6 +202,16 @@ void SettingsManager::SetLandscapeFlip(const QString& flip)
 	m_settings.setValue("Mobile/LandscapeFlip", flip);
 }
 
+bool SettingsManager::DownloadCovers() const
+{
+	return (m_settings.value("Library/DownloadCovers", true).toBool());
+}
+
+void SettingsManager::SetDownloadCovers(bool enabled)
+{
+	m_settings.setValue("Library/DownloadCovers", enabled);
+}
+
 bool SettingsManager::CheckUpdatesOnStartup() const
 {
 	return (m_settings.value("Updates/CheckOnStartup", false).toBool());
@@ -299,6 +309,7 @@ void SettingsManager::WriteMissingDefaults()
 	SetRecursiveScan(RecursiveScan());
 	SetLibraryViewMode(LibraryViewMode());
 	SetCoverShape(CoverShape());
+	SetDownloadCovers(DownloadCovers());
 	SetCoverSize(CoverSize());
 	SetCoverRadius(CoverRadius());
 	SetThemeMode(ThemeMode());

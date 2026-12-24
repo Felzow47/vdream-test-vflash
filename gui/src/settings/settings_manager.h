@@ -84,6 +84,8 @@ class SettingsManager
 	void SetLandscapeFlip(const QString& flip);
 
 	/* Look for a newer version when the window opens. */
+	bool DownloadCovers() const;
+	void SetDownloadCovers(bool enabled);
 	bool CheckUpdatesOnStartup() const;
 	void SetCheckUpdatesOnStartup(bool enabled);
 

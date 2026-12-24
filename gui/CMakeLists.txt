@@ -44,6 +44,7 @@ set(VDREAM_GUI_SOURCES
 	src/settings/game_settings.cpp
 	src/settings/game_settings_dialog.cpp
 	src/library/library_delegate.cpp
+	src/library/cover_downloader.cpp
 	src/library/cover_store.cpp
 	src/library/cover_delegate.cpp
 	src/input/key_names.cpp

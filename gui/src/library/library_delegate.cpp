@@ -11,6 +11,7 @@
 #include <QLocale>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPixmapCache>
 #include <QAbstractItemView>
 
 namespace
@@ -118,7 +119,24 @@ void LibraryDelegate::paint(QPainter* painter, const QStyleOptionViewItem& optio
 
 	const QRect iconRect(card.left() + 10, card.top() + (card.height() - kIconSize) / 2, kIconSize, kIconSize);
 
-	IconFor(index.data(LibraryModel::ConsoleRole).toInt()).paint(painter, iconRect);
+	const QImage cover = index.data(LibraryModel::CoverRole).value<QImage>();
+
+	if (cover.isNull())
+		IconFor(index.data(LibraryModel::ConsoleRole).toInt()).paint(painter, iconRect);
+	else
+	{
+		/* Reduced smoothly once: at this size the painter's own scaling is all jagged. */
+		const int side	  = qRound(kIconSize * painter->device()->devicePixelRatio());
+		const QString key = QString("cover%1x%2").arg(cover.cacheKey()).arg(side);
+		QPixmap small;
+
+		if (!QPixmapCache::find(key, &small))
+		{
+			small = QPixmap::fromImage(cover.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+			QPixmapCache::insert(key, small);
+		}
+		painter->drawPixmap(iconRect, small);
+	}
 
 	const QString size = QLocale().formattedDataSize(index.data(LibraryModel::SizeRole).toLongLong(), 1,
 													 QLocale::DataSizeTraditionalFormat);

@@ -614,6 +614,54 @@ void EmbeddedGameWidget::CheckAudio()
 		OpenAudioSink();
 }
 
+/* A host too slow for the game makes less than a second of sound per second. Played as it is, it would
+ * break up on every frame; it is slowed down along with the game instead. Two slow windows in a row are
+ * needed, so that a single hitch does not bend the music. */
+void EmbeddedGameWidget::StretchAudio()
+{
+	const int count = m_pendingFresh.size() / 4;
+	if (count == 0)
+		return;
+
+	const int16_t* in  = reinterpret_cast<const int16_t*>(m_pendingFresh.constData());
+	const double speed = qMax(m_pace[0], m_pace[1]);
+
+	if (speed > 0.97)
+	{
+		m_pendingAudio.append(m_pendingFresh);
+		m_stretchPos = 0;
+	}
+	else
+	{
+		/* sample 0 is the last one of the previous call */
+		while (m_stretchPos < count)
+		{
+			const int at	 = (int)m_stretchPos;
+			const double mix = m_stretchPos - at;
+			int16_t out[2];
+
+			for (int c = 0; c < 2; c++)
+			{
+				const int from = at ? in[(at - 1) * 2 + c] : m_stretchLast[c];
+
+				out[c] = (int16_t)(from + (in[at * 2 + c] - from) * mix);
+			}
+			m_pendingAudio.append(reinterpret_cast<const char*>(out), 4);
+			m_stretchPos += qMax(speed * 0.996, 0.4); /* a hair more than needed: never dry */
+		}
+		m_stretchPos -= count;
+	}
+	m_stretchLast[0] = in[count * 2 - 2];
+	m_stretchLast[1] = in[count * 2 - 1];
+	m_pendingFresh.clear();
+}
+
+/* The output has run dry: 40 ms of silence first, or every late frame from now on would be heard. */
+void EmbeddedGameWidget::CushionAudio()
+{
+	m_pendingAudio.prepend(QByteArray((int)Core_GetSampleRate() / 25 * 4, 0));
+}
+
 void EmbeddedGameWidget::PumpAudio(bool play)
 {
 	int16_t buffer[1024 * 2];
@@ -624,9 +672,10 @@ void EmbeddedGameWidget::PumpAudio(bool play)
 	{
 		frames = Core_GetAudio(buffer, 1024);
 		if (play && !silent && frames > 0)
-			m_pendingAudio.append(reinterpret_cast<const char*>(buffer), (int)(frames * 4));
+			m_pendingFresh.append(reinterpret_cast<const char*>(buffer), (int)(frames * 4));
 	} while (frames == 1024);
 
+	StretchAudio();
 	if (!play || silent)
 		m_pendingAudio.clear();
 #ifdef VDREAM_GUI_CUBEB
@@ -636,6 +685,8 @@ void EmbeddedGameWidget::PumpAudio(bool play)
 		{
 			QMutexLocker locker(&s_cubebFeed.lock);
 
+			if (s_cubebFeed.bytes.isEmpty())
+				CushionAudio();
 			s_cubebFeed.bytes.append(m_pendingAudio);
 			m_pendingAudio.clear();
 			/* keep the newest quarter second if the host runs ahead */
@@ -655,6 +706,8 @@ void EmbeddedGameWidget::PumpAudio(bool play)
 			/* A host that runs a hair faster than real time would otherwise grow the delay without bound. */
 			if (SDL_GetAudioStreamQueued(m_sdlStream) > (int)Core_GetSampleRate())
 				SDL_ClearAudioStream(m_sdlStream);
+			if (SDL_GetAudioStreamQueued(m_sdlStream) <= 0)
+				CushionAudio();
 			SDL_PutAudioStreamData(m_sdlStream, m_pendingAudio.constData(), m_pendingAudio.size());
 			m_pendingAudio.clear();
 		}
@@ -675,6 +728,8 @@ void EmbeddedGameWidget::PumpAudio(bool play)
 	 * instead of being thrown away (which is what made music stutter). */
 	const qint64 room = m_audioSink->bytesFree();
 
+	if (room >= m_audioSink->bufferSize() && !m_pendingAudio.isEmpty())
+		CushionAudio();
 	if (room > 0 && !m_pendingAudio.isEmpty())
 	{
 		const qint64 written =
@@ -683,8 +738,9 @@ void EmbeddedGameWidget::PumpAudio(bool play)
 		if (written > 0)
 			m_pendingAudio.remove(0, (int)written);
 	}
-	/* More than a quarter second waiting means the host cannot keep up: keep the newest. */
-	const int limit = (int)Core_GetSampleRate() * 4 / 4;
+	/* What waits here on top of the device's 125 ms is delay between the picture and its sound, and
+	 * nothing would ever shorten it: keep the newest frame's worth. */
+	const int limit = (int)Core_GetSampleRate() / 60 * 4;
 
 	if (m_pendingAudio.size() > limit)
 		m_pendingAudio.remove(0, m_pendingAudio.size() - limit);
@@ -851,6 +907,14 @@ void EmbeddedGameWidget::OnTick()
 			m_credit = qMin(m_credit - (double)frames * m_framePeriodNs, 100000000.0);
 			RunFrames(frames);
 			produced = frames > 0;
+			m_paceDoneNs += (double)frames * m_framePeriodNs * 100.0 / percent;
+			m_paceRealNs += (double)delta;
+			if (m_paceRealNs >= 250e6)
+			{
+				m_pace[1]	 = m_pace[0];
+				m_pace[0]	 = qMin(m_paceDoneNs / m_paceRealNs, 1.0);
+				m_paceDoneNs = m_paceRealNs = 0;
+			}
 		}
 		/* Sound only makes sense at native speed. */
 		PumpAudio(percent == 100);

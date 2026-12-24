@@ -157,7 +157,13 @@ class EmbeddedGameWidget : public QWidget
 	QTimer* m_timer			 = nullptr;
 	QAudioSink* m_audioSink	 = nullptr;
 	QIODevice* m_audioDevice = nullptr;
-	QByteArray m_pendingAudio;
+	QByteArray m_pendingFresh, m_pendingAudio; /* as the game made it; ready for the device */
+	void StretchAudio();
+	void CushionAudio();
+	/* emulated and real time over the current window, and the speed of the last two (1 = full speed) */
+	double m_paceDoneNs = 0, m_paceRealNs = 0, m_pace[2] = {1.0, 1.0};
+	double m_stretchPos	   = 0;
+	int16_t m_stretchLast[2] = {0, 0};
 	QMediaDevices* m_mediaDevices = nullptr;
 	QString m_audioDeviceName;	  /* "" = automatic */
 	QString m_audioInUseId;		  /* id of the device the sink was opened on */

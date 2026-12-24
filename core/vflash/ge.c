@@ -978,8 +978,8 @@ static int UseHalf(void);
 /* Workers must never be the first to read an environment variable. */
 static void WarmOptions(void)
 {
-	argb_order = getenv("VFLASH_4444") ? atoi(getenv("VFLASH_4444")) : 0;
-	filter_on  = !getenv("VFLASH_FILTER") || atoi(getenv("VFLASH_FILTER"));
+	argb_order = ENVC("VFLASH_4444") ? atoi(ENVC("VFLASH_4444")) : 0;
+	filter_on  = !ENVC("VFLASH_FILTER") || atoi(ENVC("VFLASH_FILTER"));
 	UseHalf();
 }
 

@@ -36,14 +36,14 @@ void ArmJit_SetHotThreshold(uint32_t runs);
 /* Bytes of the code pool in use, including the shared routines. For tests. */
 uint32_t ArmJit_PoolUsed(void);
 
-/* Same contract as Jit_RunLean: runs until cpu->cycles >= stop and returns the
- * number of instructions executed. Falls back to the interpreter on hosts
+/* Same contract as Jit_RunLean, without the instruction count: runs until
+ * cpu->cycles >= stop. Falls back to the interpreter on hosts
  * without a code generator. */
-uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx);
+void ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx);
 
-/* Counters since start: blocks entered, instructions run inside blocks, and
- * instructions that went through the interpreter instead. */
-void ArmJit_GetStats(uint64_t* blocks, uint64_t* block_insns, uint64_t* stepped);
+/* Counters since start: blocks entered, and instructions that went through
+ * the interpreter instead. */
+void ArmJit_GetStats(uint64_t* blocks, uint64_t* stepped);
 
 /* Translated code stays valid until somebody writes to the memory it came
  * from, so everything that writes guest memory has to say so: Wrote for a

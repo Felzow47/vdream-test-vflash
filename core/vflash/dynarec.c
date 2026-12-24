@@ -20,7 +20,11 @@ uint8_t ArmJit_CodeLines[ARMJIT_LINES];
 #define DEFAULT_BLOCKS 32768u
 #define DEFAULT_BUCKETS 16384u
 #define HEAT_SIZE 65536
-#define FRONT_SIZE 16384
+#define FRONT_BITS 14
+#define FRONT_SIZE (1u << FRONT_BITS)
+#define FRONT_HASH 2654435761u
+#define SINGLE_BITS 15
+#define SINGLE_SIZE (1u << SINGLE_BITS)
 /* Translating a block costs about as much as interpreting it a few dozen
  * times, so code that runs only once or twice is never worth compiling. */
 #define HOT_THRESHOLD 8
@@ -82,9 +86,27 @@ typedef struct
 	uint32_t gen;
 	uint32_t cyc_guard; /* copies of the block's own, to leave the block out of the cache */
 	jit_fn fn;
-	block_t* blk;
-	const uint8_t* host;
+	uint32_t slot;
+	uint32_t pad; /* 32 bytes in all, generated code relies on it */
 } front_t;
+
+/* One instruction translated alone, for the end of a slice where its block no longer fits. The
+ * code depends on the address and the instruction only, so nothing else can make it stale. */
+typedef struct
+{
+	uint32_t pc;
+	uint32_t insn;
+	jit_fn fn;
+} single_t;
+
+/* What generated code needs to go from one block to the next by itself. */
+typedef struct
+{
+	uint32_t epoch;
+	uint32_t stop; /* low half of the cycle count to stop at, less than 2^30 away */
+	uint32_t slot; /* the block that is running */
+	uint32_t chained;
+} hot_t;
 
 typedef struct
 {
@@ -99,7 +121,7 @@ typedef struct
 	uint32_t slow_insn[MAX_BLOCK_INSNS];
 	uint32_t slow_pending[MAX_BLOCK_INSNS];
 	uint32_t slow_cost[MAX_BLOCK_INSNS];
-	jit_label epi;
+	bool chain;
 } emit_t;
 
 static uint32_t s_hot	  = HOT_THRESHOLD;
@@ -116,14 +138,16 @@ static struct
 	uint32_t ahead_budget;
 	heat_t* heat;
 	front_t* front;
-	const block_t* cur;
+	single_t* single;
+	hot_t hot;
+	size_t entry_skip;
+	const void* stub_next;
 	const void* stub_probe[4];
 	const void* stub_fl_add;
 	const void* stub_fl_sub;
 	const void* stub_fl_logic;
 	const void* stub_fl_logic_c;
 	size_t stub_end;
-	uint32_t epoch;
 	uint8_t code_map[CODE_MAP_SIZE];
 	ArmJitMemView view;
 	bool have_view;
@@ -131,7 +155,6 @@ static struct
 	bool ready;
 	bool failed;
 	uint64_t st_blocks;
-	uint64_t st_block_insns;
 	uint64_t st_stepped;
 	uint64_t st_translated;
 	uint64_t st_flushes;
@@ -139,7 +162,7 @@ static struct
 	uint64_t st_revalidated;
 	uint64_t st_ahead;
 	uint64_t calls;
-	uint64_t last_blocks, last_insns, last_stepped, last_translated, last_flushes, last_helpers, last_revalidated, last_ahead;
+	uint64_t last_blocks, last_stepped, last_translated, last_flushes, last_helpers, last_revalidated, last_ahead;
 } g;
 
 static const uint16_t cond_tab[16] = {0xF0F0, 0x0F0F, 0xCCCC, 0x3333, 0xFF00, 0x00FF, 0xAAAA, 0x5555,
@@ -152,7 +175,7 @@ bool ArmJit_Available(void)
 
 void ArmJit_Modified(void)
 {
-	g.epoch++;
+	g.hot.epoch++;
 }
 
 void ArmJit_WrotePages(const void* host, uint32_t len)
@@ -169,7 +192,7 @@ void ArmJit_WrotePages(const void* host, uint32_t len)
 			continue;
 		/* blocks are checked again before they run, which marks their page again */
 		memset(p, 0, 8);
-		g.epoch++;
+		g.hot.epoch++;
 	}
 }
 
@@ -192,9 +215,10 @@ static uint32_t helper_exec(ARM9* cpu, uint32_t insn, uint32_t pc, uint32_t pend
 static uint32_t helper_exec_chk(ARM9* cpu, uint32_t insn, uint32_t pc, uint32_t pending)
 {
 	uint32_t stop = helper_exec(cpu, insn, pc, pending);
-	uint32_t next = (pc - g.cur->pc) / 4 + 1;
+	const block_t* cur = &g.slots[g.hot.slot];
+	uint32_t next	   = (pc - cur->pc) / 4 + 1;
 
-	if (!stop && next < g.cur->n && memcmp(g.cur->host + 4 * next, g.cur->words + next, 4u * (g.cur->n - next)))
+	if (!stop && next < cur->n && memcmp(cur->host + 4 * next, cur->words + next, 4u * (cur->n - next)))
 		stop = 1;
 	return stop;
 }
@@ -326,7 +350,64 @@ static void emit_commit(jit_buf* b, uint32_t delta)
 		jit_add_ctx64(b, OFF_CYCLES, delta);
 }
 
-static void emit_exit(emit_t* e, uint32_t cost, uint32_t executed, bool set_pc, uint32_t next_pc)
+static inline front_t* front_of(uint32_t pc)
+{
+	return &g.front[(pc * FRONT_HASH) >> (32 - FRONT_BITS)];
+}
+
+#ifdef HOST_X64
+/* Goes straight to the block of the front entry RB points at when it is the one for the address
+ * in RA and may run, under the tests ArmJit_Run makes; branches to `out` otherwise. The interrupt
+ * lines need no test: only a helper can raise one, and the block returns when it does. */
+static void emit_enter(jit_buf* b, jit_label* out)
+{
+	jit_ldb32(b, RX, RB, (int32_t)offsetof(front_t, pc));
+	jit_brcc(b, JC_NE, RX, RA, out);
+	jit_movpi(b, RF, &g.hot);
+	jit_ldb32(b, RX, RB, (int32_t)offsetof(front_t, epoch));
+	jit_ldb32(b, RA, RF, (int32_t)offsetof(hot_t, epoch));
+	jit_brcc(b, JC_NE, RX, RA, out);
+	jit_ldb32(b, RX, RB, (int32_t)offsetof(front_t, gen));
+	jit_ld32(b, RA, OFF_TLBGEN);
+	jit_brcc(b, JC_NE, RX, RA, out);
+	jit_ldb32(b, RX, RF, (int32_t)offsetof(hot_t, stop));
+	jit_ld32(b, RA, OFF_CYCLES);
+	jit_sub(b, RX, RX, RA);
+	jit_ldb32(b, RA, RB, (int32_t)offsetof(front_t, cyc_guard));
+	jit_brcc(b, JC_LE, RX, RA, out);
+	jit_ldb32(b, RX, RB, (int32_t)offsetof(front_t, slot));
+	jit_stb32(b, RX, RF, (int32_t)offsetof(hot_t, slot));
+	jit_ldb32(b, RX, RF, (int32_t)offsetof(hot_t, chained));
+	jit_addi(b, RX, RX, 1);
+	jit_stb32(b, RX, RF, (int32_t)offsetof(hot_t, chained));
+	jit_ldbp(b, RX, RB, (int32_t)offsetof(front_t, fn));
+	jit_jump(b, RX, (uint32_t)g.entry_skip);
+}
+
+/* Shared end of the blocks that leave for a computed address. */
+static void emit_stub_next(jit_buf* b)
+{
+	jit_label out;
+
+	jit_label_init(&out);
+	jit_ld32(b, RX, OFF_CPSR);
+	jit_andi(b, RX, RX, ARM9_FLAG_T);
+	jit_brcci(b, JC_NE, RX, 0, &out);
+	jit_ld32(b, RA, OFF_REG(15));
+	jit_movi(b, RX, FRONT_HASH);
+	jit_mul(b, RX, RX, RA);
+	jit_shri(b, RX, RX, 32 - FRONT_BITS);
+	jit_shli(b, RX, RX, 5);
+	jit_movpi(b, RB, g.front);
+	jit_addp(b, RB, RB, RX);
+	emit_enter(b, &out);
+	jit_label_bind(b, &out);
+	jit_ret_imm(b, 0);
+}
+#endif
+
+/* Leaves the block for next_pc, or for the address already in the PC. */
+static void emit_exit(emit_t* e, uint32_t cost, bool set_pc, uint32_t next_pc)
 {
 	emit_commit(&e->b, e->pending + cost);
 	e->pending = 0;
@@ -335,7 +416,25 @@ static void emit_exit(emit_t* e, uint32_t cost, uint32_t executed, bool set_pc, 
 		jit_movi(&e->b, RA, next_pc);
 		jit_st32(&e->b, RA, OFF_REG(15));
 	}
-	jit_ret_imm(&e->b, executed);
+#ifdef HOST_X64
+	if (!e->chain)
+		;
+	else if (set_pc)
+	{
+		jit_label out;
+
+		jit_label_init(&out);
+		jit_movpi(&e->b, RB, front_of(next_pc));
+		emit_enter(&e->b, &out);
+		jit_label_bind(&e->b, &out);
+	}
+	else
+	{
+		jit_jump_abs(&e->b, g.stub_next);
+		return;
+	}
+#endif
+	jit_ret_imm(&e->b, 0);
 }
 
 static void load_operand(jit_buf* b, jit_reg t, int r, uint32_t pc)
@@ -792,6 +891,9 @@ static bool native_mrs(uint32_t insn)
 /* x in RA, y in RB, result in RR: updates N, Z, C and V. */
 static void emit_stub_flags_arith(jit_buf* b, bool add)
 {
+#ifdef HOST_X64
+	jit_host_nzcv(b, RF, RA, RB, add);
+#else
 	if (add)
 		jit_setcc(b, JC_LTU, RF, RR, RA);
 	else
@@ -810,6 +912,7 @@ static void emit_stub_flags_arith(jit_buf* b, bool add)
 	jit_setcci(b, JC_EQ, RX, RR, 0);
 	jit_shli(b, RX, RX, 30);
 	jit_or(b, RF, RF, RX);
+#endif
 	jit_ld32(b, RX, OFF_CPSR);
 	jit_andi(b, RX, RX, 0x0FFFFFFFu);
 	jit_or(b, RF, RF, RX);
@@ -852,9 +955,19 @@ static void emit_stub_probe(jit_buf* b, bool word, bool store)
 	jit_brcc(b, JC_NE, RB, RX, &fail);
 	jit_shri(b, RB, RA, 12);
 	jit_andi(b, RB, RB, v->entries - 1);
-	jit_movi(b, RX, v->stride);
-	jit_mul(b, RB, RB, RX);
 	jit_movpi(b, RF, v->tlb);
+	if (v->stride == 24)
+	{
+		/* times 3, times 8: the multiplication is on the way of every load */
+		jit_addp(b, RX, RB, RB);
+		jit_addp(b, RB, RB, RX);
+		jit_shli(b, RB, RB, 3);
+	}
+	else
+	{
+		jit_movi(b, RX, v->stride);
+		jit_mul(b, RB, RB, RX);
+	}
 	jit_addp(b, RF, RF, RB);
 	jit_andi(b, RB, RA, 0xFFFFF000u);
 	jit_ori(b, RB, RB, 1);
@@ -917,6 +1030,17 @@ static bool build_stubs(void)
 			g.stub_probe[k] = b.base + b.pos;
 			emit_stub_probe(&b, (k & 1) == 0, k >= 2);
 		}
+#ifdef HOST_X64
+	{
+		size_t at = b.pos;
+
+		/* every block starts with the same prologue, which a block entered from another one skips */
+		jit_prologue(&b);
+		g.entry_skip = b.pos - at;
+		g.stub_next	 = b.base + b.pos;
+		emit_stub_next(&b);
+	}
+#endif
 	if (!jit_pool_commit(&g.pool, &b))
 		return false;
 	g.stub_end = g.pool.used;
@@ -1007,7 +1131,7 @@ static void emit_mem(jit_buf* b, uint32_t insn, uint32_t ipc, jit_label* slow)
 	}
 }
 
-static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, block_t* out)
+static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bool chain, block_t* out)
 {
 	emit_t e;
 	uint32_t n		   = 0;
@@ -1019,10 +1143,10 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 	memset(e.stub_used, 0, sizeof e.stub_used);
 	memset(e.slow_used, 0, sizeof e.slow_used);
 	e.pending = 0;
+	e.chain	  = chain;
 	if (!jit_pool_begin(&g.pool, &e.b))
 		return false;
 	jit_prologue(&e.b);
-	jit_label_init(&e.epi);
 	for (uint32_t i = 0; i < MAX_BLOCK_INSNS; i++)
 	{
 		jit_label_init(&e.stub[i]);
@@ -1064,12 +1188,12 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 				jit_movi(&e.b, RA, ipc + 4);
 				jit_st32(&e.b, RA, OFF_REG(14));
 			}
-			emit_exit(&e, cost, n + 1, true, target);
+			emit_exit(&e, cost, true, target);
 			if (conditional)
 			{
 				jit_label_bind(&e.b, &skip);
 				e.pending = pend;
-				emit_exit(&e, cost, n + 1, true, ipc + 4);
+				emit_exit(&e, cost, true, ipc + 4);
 			}
 			n++;
 			open = false;
@@ -1086,12 +1210,12 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 				emit_bx(&e.b, insn, ipc);
 			else
 				emit_dp(&e.b, insn, ipc);
-			emit_exit(&e, cost, n + 1, false, 0);
+			emit_exit(&e, cost, false, 0);
 			if (conditional)
 			{
 				jit_label_bind(&e.b, &skip);
 				e.pending = pend;
-				emit_exit(&e, cost, n + 1, true, ipc + 4);
+				emit_exit(&e, cost, true, ipc + 4);
 			}
 			n++;
 			open = false;
@@ -1140,12 +1264,12 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 			e.stub_used[n]	 = true;
 			if (ender)
 			{
-				emit_exit(&e, cost, n + 1, false, 0);
+				emit_exit(&e, cost, false, 0);
 				if (conditional)
 					jit_label_bind(&e.b, &skip);
 				jit_label_bind(&e.b, &e.cont[n]);
 				e.pending = pend;
-				emit_exit(&e, cost, n + 1, true, ipc + 4);
+				emit_exit(&e, cost, true, ipc + 4);
 				n++;
 				open = false;
 				break;
@@ -1173,12 +1297,12 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 			{
 				uint32_t pend = e.pending;
 
-				jit_ret_imm(&e.b, n + 1);
+				jit_ret_imm(&e.b, 0);
 				if (conditional)
 				{
 					jit_label_bind(&e.b, &skip);
 					e.pending = pend;
-					emit_exit(&e, cost, n + 1, true, ipc + 4);
+					emit_exit(&e, cost, true, ipc + 4);
 				}
 				n++;
 				open = false;
@@ -1194,7 +1318,7 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 	}
 
 	if (open)
-		emit_exit(&e, 0, n, true, pc + 4 * n);
+		emit_exit(&e, 0, true, pc + 4 * n);
 	for (uint32_t i = 0; i < n; i++)
 	{
 		if (!e.slow_used[i])
@@ -1213,19 +1337,13 @@ static bool translate(uint32_t pc, const uint32_t* words, uint32_t max_words, bl
 		bool any = false;
 
 		for (uint32_t i = 0; i < n; i++)
-		{
-			if (!e.stub_used[i])
-				continue;
-			jit_label_bind(&e.b, &e.stub[i]);
-			jit_movi(&e.b, RA, i + 1);
-			jit_br(&e.b, &e.epi);
-			any = true;
-		}
+			if (e.stub_used[i])
+			{
+				jit_label_bind(&e.b, &e.stub[i]);
+				any = true;
+			}
 		if (any)
-		{
-			jit_label_bind(&e.b, &e.epi);
-			jit_ret(&e.b, RA);
-		}
+			jit_ret_imm(&e.b, 0);
 	}
 
 	out->fn = jit_pool_commit(&g.pool, &e.b);
@@ -1279,10 +1397,12 @@ static void release(void)
 	free(g.buckets);
 	free(g.heat);
 	free(g.front);
+	free(g.single);
 	g.slots	  = NULL;
 	g.buckets = NULL;
 	g.heat	  = NULL;
 	g.front	  = NULL;
+	g.single  = NULL;
 }
 
 static bool init(void)
@@ -1299,7 +1419,8 @@ retry:
 	g.buckets = (uint32_t*)calloc((size_t)g.bucket_mask + 1, sizeof(uint32_t));
 	g.heat	  = (heat_t*)calloc(HEAT_SIZE, sizeof(heat_t));
 	g.front	  = (front_t*)calloc(FRONT_SIZE, sizeof(front_t));
-	if (!g.slots || !g.buckets || !g.heat || !g.front || !jit_pool_create(&g.pool, pool_bytes))
+	g.single  = (single_t*)calloc(SINGLE_SIZE, sizeof(single_t));
+	if (!g.slots || !g.buckets || !g.heat || !g.front || !g.single || !jit_pool_create(&g.pool, pool_bytes))
 	{
 		release();
 		if (g.ahead_budget && !s_modest)
@@ -1317,15 +1438,15 @@ retry:
 		g.failed = true;
 		return false;
 	}
+	g.hot.epoch++; /* no zeroed front entry is current */
 	g.ready = true;
 	return true;
 }
 
-void ArmJit_GetStats(uint64_t* blocks, uint64_t* block_insns, uint64_t* stepped)
+void ArmJit_GetStats(uint64_t* blocks, uint64_t* stepped)
 {
-	*blocks		 = g.st_blocks;
-	*block_insns = g.st_block_insns;
-	*stepped	 = g.st_stepped;
+	*blocks	 = g.st_blocks;
+	*stepped = g.st_stepped;
 }
 
 void ArmJit_SetHotThreshold(uint32_t runs)
@@ -1350,7 +1471,8 @@ static void rebuild(void)
 	g.stub_end = 0;
 	memset(g.code_map, 0, sizeof g.code_map);
 	memset(g.front, 0, (size_t)FRONT_SIZE * sizeof(front_t));
-	g.epoch++;
+	memset(g.single, 0, (size_t)SINGLE_SIZE * sizeof(single_t));
+	g.hot.epoch++;
 	g.nblocks = 0;
 	memset(g.buckets, 0, ((size_t)g.bucket_mask + 1) * sizeof(uint32_t));
 	if (!build_stubs())
@@ -1392,7 +1514,8 @@ void ArmJit_Flush(void)
 	g.pool.used = g.stub_end;
 	memset(g.code_map, 0, sizeof g.code_map);
 	memset(g.front, 0, (size_t)FRONT_SIZE * sizeof(front_t));
-	g.epoch++;
+	memset(g.single, 0, (size_t)SINGLE_SIZE * sizeof(single_t));
+	g.hot.epoch++;
 	g.nblocks = 0;
 	memset(g.buckets, 0, ((size_t)g.bucket_mask + 1) * sizeof(uint32_t));
 }
@@ -1449,11 +1572,6 @@ static heat_t* heat_of(uint32_t pc)
 	}
 }
 
-static inline front_t* front_of(uint32_t pc)
-{
-	return &g.front[((pc >> 2) ^ (pc >> 16)) & (FRONT_SIZE - 1)];
-}
-
 /* True if the words at host still equal the block's. */
 static inline bool same_code(const uint8_t* host, const block_t* blk)
 {
@@ -1473,11 +1591,10 @@ static inline bool same_code(const uint8_t* host, const block_t* blk)
 static inline block_t* remember(front_t* f, ARM9* cpu, uint32_t pc, block_t* blk)
 {
 	f->pc	 = pc;
-	f->epoch = g.epoch;
+	f->epoch = g.hot.epoch;
 	f->gen	 = cpu->cp15.tlb_gen;
-	f->blk	 = blk;
+	f->slot	 = (uint32_t)(blk - g.slots);
 	f->fn	 = blk->fn;
-	f->host	 = blk->host;
 	f->cyc_guard = blk->cyc_guard;
 	return blk;
 }
@@ -1489,7 +1606,7 @@ static bool translate_into(block_t* blk, uint32_t pc, const uint32_t* words, uin
 	bool ok;
 
 	memset(blk, 0, sizeof *blk);
-	ok		  = translate(pc, words, want, blk);
+	ok		  = translate(pc, words, want, true, blk);
 	blk->next = next;
 	if (!ok)
 		blk->pc = 1;
@@ -1575,7 +1692,7 @@ static void precompile(ARM9* cpu, const block_t* root)
 		bucket			  = hash_pc(pc) & g.bucket_mask;
 		blk->next		  = g.buckets[bucket];
 		g.buckets[bucket] = ++g.nblocks;
-		blk->epoch		  = g.epoch;
+		blk->epoch		  = g.hot.epoch;
 		blk->gen		  = cpu->cp15.tlb_gen;
 		blk->host		  = h;
 		mark_code(h, blk);
@@ -1593,10 +1710,10 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 
 	/* Games drop their TLB hundreds of times a frame without moving the code:
 	 * if the page is still where it was, so is the block. */
-	if (front->pc == pc && front->epoch == g.epoch && (h = Arm9_FetchPtr(cpu, pc)) != NULL && h == front->host)
+	if (front->pc == pc && front->epoch == g.hot.epoch && (h = Arm9_FetchPtr(cpu, pc)) != NULL && h == g.slots[front->slot].host)
 	{
 		front->gen = cpu->cp15.tlb_gen;
-		return front->blk;
+		return &g.slots[front->slot];
 	}
 	h	   = NULL;
 	bucket = hash_pc(pc) & g.bucket_mask;
@@ -1605,7 +1722,7 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 		blk = &g.slots[i - 1];
 		if (blk->pc != pc)
 			continue;
-		if (blk->epoch == g.epoch && blk->gen == cpu->cp15.tlb_gen)
+		if (blk->epoch == g.hot.epoch && blk->gen == cpu->cp15.tlb_gen)
 			return remember(front, cpu, pc, blk);
 		/* the mapping is unchanged while the generation is, so the host
 		 * pointer saved with the block is still the right one */
@@ -1613,7 +1730,7 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 		if (!h)
 			return NULL;
 		/* only the generation moved on: the same unwritten memory is still there */
-		if (blk->epoch == g.epoch && blk->host == h)
+		if (blk->epoch == g.hot.epoch && blk->host == h)
 		{
 			blk->gen = cpu->cp15.tlb_gen;
 			return remember(front, cpu, pc, blk);
@@ -1621,7 +1738,7 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 		g.st_revalidated++;
 		if (same_code(h, blk))
 		{
-			blk->epoch = g.epoch;
+			blk->epoch = g.hot.epoch;
 			blk->gen   = cpu->cp15.tlb_gen;
 			blk->host  = h;
 			mark_code(h, blk);
@@ -1670,7 +1787,7 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 				blk->next		  = g.buckets[bucket];
 				g.buckets[bucket] = ++g.nblocks;
 			}
-			blk->epoch = g.epoch;
+			blk->epoch = g.hot.epoch;
 			blk->gen   = cpu->cp15.tlb_gen;
 			blk->host  = h;
 			mark_code(h, blk);
@@ -1694,27 +1811,66 @@ static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 	return NULL;
 }
 
-uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx)
+static jit_fn single_of(uint32_t pc, uint32_t insn)
 {
-	uint64_t n	   = 0;
+	single_t* s = &g.single[(pc * FRONT_HASH) >> (32 - SINGLE_BITS)];
+	block_t one;
+
+	if (s->fn && s->pc == pc && s->insn == insn)
+		return s->fn;
+	/* two addresses that share an entry would translate each other away for ever */
+	if (s->fn && s->pc != pc)
+		return NULL;
+	if (!translate(pc, &insn, 1, false, &one))
+		return NULL;
+	s->pc	= pc;
+	s->insn = insn;
+	return s->fn = one.fn;
+}
+
+/* The last instructions of a slice, one at a time, from a block that would run past its end. */
+static void run_tail(ARM9* cpu, uint64_t stop, const int* irqLines, const front_t* front)
+{
+	const block_t* blk = &g.slots[front->slot];
+	uint32_t epoch = g.hot.epoch, gen = cpu->cp15.tlb_gen, pc = blk->pc;
+
+	g.hot.slot = front->slot;
+	for (uint32_t i = 0; i < blk->n; i++, pc += 4)
+	{
+		jit_fn fn = single_of(pc, blk->words[i]);
+
+		if (fn)
+			fn(cpu);
+		else
+			Arm9_Step(cpu);
+		g.st_stepped++;
+		if (cpu->cycles >= stop || cpu->r[15] != pc + 4 || (irqLines[0] | irqLines[1]) || g.hot.epoch != epoch || cpu->cp15.tlb_gen != gen)
+			return;
+	}
+}
+
+void ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx)
+{
 	bool straight = false;
 
 	if (!init())
-		return Jit_RunLean(cpu, stop, irqLines, irq, ctx);
+	{
+		Jit_RunLean(cpu, stop, irqLines, irq, ctx);
+		return;
+	}
 	g.irq = irqLines;
 	if (++g.calls % JIT_LOG_INTERVAL == 0)
 	{
 		Log_Info("V.Flash JIT",
-				 "last %u slices: %llu blocks run (%llu instructions), %llu instructions interpreted, %llu interpreter calls from translated code, "
+				 "last %u slices: %llu blocks run, %llu instructions interpreted, %llu interpreter calls from translated code, "
 				 "%llu blocks revalidated, %llu blocks translated (%llu ahead of execution), %llu cache flushes",
-				 (unsigned)JIT_LOG_INTERVAL, (unsigned long long)(g.st_blocks - g.last_blocks), (unsigned long long)(g.st_block_insns - g.last_insns),
+				 (unsigned)JIT_LOG_INTERVAL, (unsigned long long)(g.st_blocks - g.last_blocks),
 				 (unsigned long long)(g.st_stepped - g.last_stepped), (unsigned long long)(g.st_helpers - g.last_helpers),
 				 (unsigned long long)(g.st_revalidated - g.last_revalidated), (unsigned long long)(g.st_translated - g.last_translated), (unsigned long long)(g.st_ahead - g.last_ahead),
 				 (unsigned long long)(g.st_flushes - g.last_flushes));
 		g.last_helpers	  = g.st_helpers;
 		g.last_revalidated = g.st_revalidated;
 		g.last_blocks = g.st_blocks;
-		g.last_insns = g.st_block_insns;
 		g.last_stepped = g.st_stepped;
 		g.last_translated = g.st_translated;
 		g.last_ahead	  = g.st_ahead;
@@ -1731,11 +1887,11 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 			uint32_t pc = cpu->r[15];
 
 			front = front_of(pc);
-			if ((front->pc != pc || front->epoch != g.epoch || front->gen != cpu->cp15.tlb_gen) && !lookup(cpu, pc, front))
+			if ((front->pc != pc || front->epoch != g.hot.epoch || front->gen != cpu->cp15.tlb_gen) && !lookup(cpu, pc, front))
 				front = NULL;
 		}
 #ifdef DYN_CHECK
-		if (front && !same_code(Arm9_FetchPtr(cpu, cpu->r[15]), front->blk))
+		if (front && !same_code(Arm9_FetchPtr(cpu, cpu->r[15]), &g.slots[front->slot]))
 		{
 			fprintf(stderr, "stale block %08X cycles %llu\n", front->pc, (unsigned long long)cpu->cycles);
 			abort();
@@ -1743,22 +1899,24 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 #endif
 		if (front && cpu->cycles + front->cyc_guard < stop)
 		{
-			g.cur		 = front->blk;
-			uint32_t ran = front->fn(cpu);
+			uint64_t left = stop - cpu->cycles;
 
-			g.st_blocks++;
-			g.st_block_insns += ran;
-			n += ran;
+			g.hot.slot	  = front->slot;
+			g.hot.stop	  = (uint32_t)cpu->cycles + (left < 1u << 30 ? (uint32_t)left : 1u << 30);
+			g.hot.chained = 0;
+			front->fn(cpu);
+			g.st_blocks += 1 + g.hot.chained;
 			straight = false;
 		}
+		else if (front)
+			run_tail(cpu, stop, irqLines, front);
 		else
 		{
 			uint32_t before = cpu->r[15];
-			bool cold		= !front && !straight;
+			bool cold		= !straight;
 
 			Arm9_Step(cpu);
 			g.st_stepped++;
-			n++;
 			if (irqLines[0] | irqLines[1])
 				irq(ctx);
 			straight = (cold || straight) && cpu->r[15] == before + 4;
@@ -1767,7 +1925,6 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 		if (irqLines[0] | irqLines[1])
 			irq(ctx);
 	}
-	return n;
 }
 
 #else
@@ -1787,16 +1944,15 @@ void ArmJit_WrotePages(const void* host, uint32_t len)
 	(void)len;
 }
 
-uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx)
+void ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx)
 {
-	return Jit_RunLean(cpu, stop, irqLines, irq, ctx);
+	Jit_RunLean(cpu, stop, irqLines, irq, ctx);
 }
 
-void ArmJit_GetStats(uint64_t* blocks, uint64_t* block_insns, uint64_t* stepped)
+void ArmJit_GetStats(uint64_t* blocks, uint64_t* stepped)
 {
-	*blocks		 = 0;
-	*block_insns = 0;
-	*stepped	 = 0;
+	*blocks	 = 0;
+	*stepped = 0;
 }
 
 void ArmJit_SetMemView(const ArmJitMemView* view)

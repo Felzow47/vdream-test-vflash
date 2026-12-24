@@ -188,6 +188,11 @@ void jit_call_ptr(jit_buf* b, const void* fn, const jit_arg* args, int nargs);
  * register except the context, and must end with jit_ret_plain. */
 void jit_call_abs(jit_buf* b, const void* target);
 void jit_ret_plain(jit_buf* b);
+/* x86-64 only: jumps to the address in t (which it changes) plus skip, or to a fixed place in the pool. */
+void jit_jump(jit_buf* b, jit_reg t, uint32_t skip);
+void jit_jump_abs(jit_buf* b, const void* target);
+/* x86-64 only: the ARM flags of x + y or x - y in bits 31-28 of d. x must be JR_T0, which is lost. */
+void jit_host_nzcv(jit_buf* b, jit_reg d, jit_reg x, jit_reg y, bool add);
 
 /* *(uint64_t*)(ctx + off) += imm, with the carry, in a few instructions. */
 void jit_add_ctx64(jit_buf* b, int32_t off, uint32_t imm);

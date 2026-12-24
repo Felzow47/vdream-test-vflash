@@ -710,7 +710,7 @@ void jit_call_ptr(jit_buf* b, const void* fn, const jit_arg* args, int nargs)
 
 #	endif
 
-void jit_call_abs(jit_buf* b, const void* target)
+static void branch_abs(jit_buf* b, uint8_t op, const void* target)
 {
 	intptr_t rel = (intptr_t)target - (intptr_t)(b->base + b->pos + 5);
 
@@ -719,9 +719,48 @@ void jit_call_abs(jit_buf* b, const void* target)
 		b->overflow = true;
 		return;
 	}
-	jit_e8(b, 0xE8);
+	jit_e8(b, op);
 	jit_e32(b, (uint32_t)(int32_t)rel);
 }
+
+void jit_call_abs(jit_buf* b, const void* target)
+{
+	branch_abs(b, 0xE8, target);
+}
+
+#	if X86_64
+void jit_jump_abs(jit_buf* b, const void* target)
+{
+	branch_abs(b, 0xE9, target);
+}
+
+void jit_host_nzcv(jit_buf* b, jit_reg d, jit_reg x, jit_reg y, bool add)
+{
+	op_rr(b, 0, add ? 0x01 : 0x39, hw(y), hw(x));
+	jit_e8(b, 0x9F); /* lahf: S Z . . . . . C in AH */
+	op2_rr(b, 0, 0x90, 0, RAX); /* seto al */
+	if (!add)
+		jit_xori(b, x, x, 0x100); /* a borrow here is a clear carry there */
+	jit_andi(b, x, x, 0xC101);
+	/* bits 15 14 8 0 to 31 30 29 28 */
+	emit_rex(b, 0, hw(d), 0, RAX);
+	jit_e8(b, 0x69);
+	jit_e8(b, (uint8_t)(0xC0 | ((hw(d) & 7) << 3)));
+	jit_e32(b, 0x10210000u);
+	jit_andi(b, d, d, 0xF0000000u);
+}
+
+void jit_jump(jit_buf* b, jit_reg t, uint32_t skip)
+{
+	emit_rex(b, 1, 0, 0, hw(t));
+	jit_e8(b, 0x81);
+	jit_e8(b, (uint8_t)(0xC0 | (hw(t) & 7)));
+	jit_e32(b, skip);
+	emit_rex(b, 0, 0, 0, hw(t));
+	jit_e8(b, 0xFF);
+	jit_e8(b, (uint8_t)(0xE0 | (hw(t) & 7)));
+}
+#	endif
 
 void jit_ret_plain(jit_buf* b)
 {

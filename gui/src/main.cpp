@@ -12,12 +12,19 @@
 #	include "updater.h"
 #endif
 #include <QApplication>
+#include <QDir>
 #include <QProcess>
 #include <QFile>
 #include <QIcon>
 #include <QMessageBox>
 #include <QTimer>
 #include <cstdio>
+#ifdef Q_OS_WIN
+#	include <windows.h>
+#else
+#	include <cerrno>
+#	include <csignal>
+#endif
 #ifdef Q_OS_ANDROID
 #	include <QJniObject>
 #endif
@@ -36,6 +43,7 @@ extern "C"
 {
 #include "log.h"
 #include "cpuinfo.h"
+#include "validate.h"
 }
 
 #ifdef Q_OS_ANDROID
@@ -56,6 +64,36 @@ static QStringList IntentArguments()
 	return (value.isValid() ? QProcess::splitCommand(value.toString()) : QStringList());
 }
 #endif
+
+/* Games unpacked by a copy that crashed or was killed: half a gigabyte each, and nothing else removes them. */
+static void RemoveOldUnpackedGames()
+{
+	char temp[1100];
+
+	Validate_SetDataDir(AppPaths::DataDir().toUtf8().constData());
+	Validate_TempDir(temp, sizeof(temp));
+	for (const QFileInfo& dir : QDir(QString::fromUtf8(temp)).entryInfoList({"vdream-*"}, QDir::Dirs | QDir::NoSymLinks))
+	{
+		bool number		= false;
+		const uint pid = dir.fileName().mid(7).toUInt(&number);
+
+		if (!number || pid == 0)
+			continue;
+#ifdef Q_OS_WIN
+		if (HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid))
+		{
+			CloseHandle(process);
+			continue;
+		}
+		if (GetLastError() != ERROR_INVALID_PARAMETER) /* it runs, but as somebody else */
+			continue;
+#else
+		if (kill((pid_t)pid, 0) == 0 || errno != ESRCH)
+			continue;
+#endif
+		QDir(dir.absoluteFilePath()).removeRecursively();
+	}
+}
 
 int main(int argc, char** argv)
 {
@@ -83,6 +121,7 @@ int main(int argc, char** argv)
 	QApplication::setOrganizationName("VDream");
 	QApplication::setApplicationVersion(VDREAM_VERSION);
 	AppPaths::EnsureFolders();
+	RemoveOldUnpackedGames();
 #ifdef VDREAM_HAVE_UPDATER
 	Updater_CleanLeftovers(AppPaths::InstallDir());
 #endif

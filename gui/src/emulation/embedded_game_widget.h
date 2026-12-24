@@ -160,6 +160,7 @@ class EmbeddedGameWidget : public QWidget
 	QByteArray m_pendingFresh, m_pendingAudio; /* as the game made it; ready for the device */
 	void StretchAudio();
 	void CushionAudio();
+	int AudioQueued() const;
 	/* emulated and real time over the current window, and the speed of the last two (1 = full speed) */
 	double m_paceDoneNs = 0, m_paceRealNs = 0, m_pace[2] = {1.0, 1.0};
 	double m_stretchPos	   = 0;

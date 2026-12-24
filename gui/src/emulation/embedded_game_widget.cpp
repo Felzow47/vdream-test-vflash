@@ -616,9 +616,28 @@ void EmbeddedGameWidget::CheckAudio()
 		OpenAudioSink();
 }
 
+/* Bytes of sound the device still has to play. */
+int EmbeddedGameWidget::AudioQueued() const
+{
+#ifdef VDREAM_GUI_CUBEB
+	if (m_cubebStream)
+	{
+		QMutexLocker locker(&s_cubebFeed.lock);
+
+		return ((int)s_cubebFeed.bytes.size());
+	}
+#endif
+#ifdef VDREAM_GUI_GAMEPAD
+	if (m_sdlStream)
+		return (SDL_GetAudioStreamQueued(m_sdlStream));
+#endif
+	return (m_audioSink ? (int)(m_audioSink->bufferSize() - m_audioSink->bytesFree() + m_pendingAudio.size()) : 0);
+}
+
 /* A host too slow for the game makes less than a second of sound per second. Played as it is, it would
  * break up on every frame; it is slowed down along with the game instead. Two slow windows in a row are
- * needed, so that a single hitch does not bend the music. */
+ * needed, so that a single hitch does not bend the music. A host only a few percent short is seen by its
+ * queue running down: up to 5% more is made of the sound as it empties. */
 void EmbeddedGameWidget::StretchAudio()
 {
 	const int count = m_pendingFresh.size() / 4;
@@ -626,9 +645,11 @@ void EmbeddedGameWidget::StretchAudio()
 		return;
 
 	const int16_t* in  = reinterpret_cast<const int16_t*>(m_pendingFresh.constData());
-	const double speed = qMax(m_pace[0], m_pace[1]);
+	const double pace  = qMax(m_pace[0], m_pace[1]);
+	const double fill  = qMin(1.0, AudioQueued() / (Core_GetSampleRate() * 4 * 0.07)); /* 1 = 70 ms or more */
+	const double speed = qMax((pace > 0.97 ? 1.0 : pace) * (0.95 + 0.05 * fill), 0.4);
 
-	if (speed > 0.97)
+	if (speed >= 1.0)
 	{
 		m_pendingAudio.append(m_pendingFresh);
 		m_stretchPos = 0;
@@ -649,7 +670,7 @@ void EmbeddedGameWidget::StretchAudio()
 				out[c] = (int16_t)(from + (in[at * 2 + c] - from) * mix);
 			}
 			m_pendingAudio.append(reinterpret_cast<const char*>(out), 4);
-			m_stretchPos += qMax(speed * 0.996, 0.4); /* a hair more than needed: never dry */
+			m_stretchPos += speed;
 		}
 		m_stretchPos -= count;
 	}
@@ -898,7 +919,7 @@ void EmbeddedGameWidget::OnTick()
 		}
 		else
 		{
-			Core_SetFrameSkip(percent > 200 ? 7 : m_cfg.frameSkip);
+			Core_SetFrameSkip(percent > 200 ? qMin(percent / 100 - 1, 7) : m_cfg.frameSkip); /* still 60 pictures a second */
 			/* A host too slow for the game always owes frames: running them all before showing one
 			 * left a few pictures a second. Two at a time, the rest waits for the next ticks. */
 			const uint32_t most = percent > 100 ? 8 : 2;

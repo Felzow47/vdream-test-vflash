@@ -1074,7 +1074,7 @@ static void RunLoop(App* app)
 			uint32_t frames;
 			float ratio = percent > 0 ? (float)percent / 100.0f : 8.0f;
 
-			Core_SetFrameSkip(percent == 0 || percent > 200 ? 7 : app->cfg.frameSkip);
+			Core_SetFrameSkip(percent == 0 || percent > 800 ? 7 : percent > 200 ? (uint32_t)(percent / 100 - 1) : app->cfg.frameSkip);
 			Input_Update();
 			if (rewinding)
 			{

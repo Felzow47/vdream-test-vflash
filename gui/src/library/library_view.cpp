@@ -166,8 +166,8 @@ LibraryView::LibraryView(Console console, QWidget* parent) : QWidget(parent), m_
 				m_listView->clearSelection();
 			});
 #else
+	/* a double click already activates the item: listening to both started every game twice */
 	connect(m_listView, &QListView::activated, this, &LibraryView::OnItemActivated);
-	connect(m_listView, &QListView::doubleClicked, this, &LibraryView::OnItemActivated);
 #endif
 	connect(m_listView, &QWidget::customContextMenuRequested, this, &LibraryView::OnContextMenu);
 

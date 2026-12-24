@@ -283,10 +283,12 @@ static void GeSetGpuOff(void);
 
 void Core_Shutdown(void)
 {
-	Media_Cleanup();
 	GeSetGpuOff();
 	if (s_console == CONSOLE_NONE)
+	{
+		Media_Cleanup();
 		return;
+	}
 
 	Core_RewindDisable();
 	Core_SetBreakHook(NULL);
@@ -295,6 +297,7 @@ void Core_Shutdown(void)
 		VSmile_Cleanup();
 	else
 		VFlash_Cleanup();
+	Media_Cleanup(); /* once the disc is closed: Windows does not delete an open file */
 	Sound_Shutdown();
 	Video_Shutdown();
 	s_console = CONSOLE_NONE;
@@ -587,7 +590,7 @@ CoreStatus Core_OpenGame(const char* path, const char* bios, bool useBios)
 
 	if (!s_homebrew)
 	{
-		switch (Validate_Game(s_console, s_tempPath, s_gameSha1))
+		switch (Validate_Unpacked(s_console, path, s_tempPath, s_gameSha1))
 		{
 			case VALIDATE_UNKNOWN:
 				Media_Cleanup();

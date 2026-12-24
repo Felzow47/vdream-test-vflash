@@ -18,7 +18,6 @@
 #	include <strings.h>
 #endif
 
-#define ROM_MAX_BYTES (8u * 1024 * 1024) /* BUS_SIZE words */
 #define STARTUP_FRAMES 600				 /* ten seconds: a wrong console halts sooner */
 
 static struct
@@ -145,9 +144,11 @@ int Core_PredictConsoles(const char* path, Console hint, bool detect, Console ou
 				score[i] = -100000;
 				continue;
 			}
+			/* a disc nobody else can use needs no hash to be recognised, and stays unpacked for the start */
+			if (all[i] == CONSOLE_VFLASH && score[0] <= -100000 && score[1] <= -100000)
+				continue;
 			if (Validate_ListSize(all[i]) && Validate_Game(all[i], tmp, NULL) == VALIDATE_OK)
 				score[i] += 1000;
-			Media_Cleanup();
 		}
 	}
 	/* The person's choice wins ties; V.Smile before Baby before Flash after that. */

@@ -36,6 +36,12 @@ static int	s_ntemp;
 static char s_dirs[MAX_TRACKED][1024];
 static int	s_ndirs;
 static char s_root[1024];
+static struct /* the archive the extracted files came from, and what was chosen in it */
+{
+	char path[1024], out[1024];
+	long long size, mtime;
+	Console console;
+} s_last;
 
 const char* Media_ArchiveExtensions(void)
 {
@@ -137,6 +143,7 @@ void Media_Cleanup(void)
 		rmdir(s_root);
 	s_ntemp = s_ndirs = 0;
 	s_root[0]		  = 0;
+	s_last.path[0]	  = 0;
 }
 
 static bool MakeRoot(void)
@@ -219,24 +226,18 @@ typedef struct
 	char	 name[512]; /* path inside the archive */
 	Kind	 kind;
 	long long size;
-	char	 sha1[41];
-	uint32_t crc;
 } Extracted;
 
-/* Copies the current entry's data to disk, hashing it on the way. */
-static bool ExtractEntry(struct archive* a, const char* dest, long long* size, char sha1[41], uint32_t* crc)
+/* Copies the current entry's data to disk. */
+static bool ExtractEntry(struct archive* a, const char* dest, long long* size)
 {
 	FILE*	f = FileOpen(dest, "wb");
-	Sha1	ctx;
-	uint8_t digest[20];
-	char	buf[1 << 16];
+	static char buf[1 << 20];
 	la_ssize_t n;
 	long long  total = 0;
-	uint32_t   c	 = 0;
 
 	if (!f)
 		return false;
-	Sha1_Init(&ctx);
 	while ((n = archive_read_data(a, buf, sizeof buf)) > 0)
 	{
 		if (fwrite(buf, 1, (size_t)n, f) != (size_t)n)
@@ -244,18 +245,21 @@ static bool ExtractEntry(struct archive* a, const char* dest, long long* size, c
 			fclose(f);
 			return false;
 		}
-		Sha1_Update(&ctx, buf, (size_t)n);
-		c = Crc32_Update(c, buf, (size_t)n);
 		total += n;
+		Hash_Busy();
 	}
-	fclose(f);
-	if (n < 0)
+	if (fclose(f) != 0 || n < 0)
 		return false;
-	Sha1_Final(&ctx, digest);
-	Hash_ToHex(digest, 20, sha1);
-	*crc  = c;
 	*size = total;
 	return true;
+}
+
+static bool KnownFile(Console console, const char* file)
+{
+	char	 sha1[41];
+	uint32_t crc;
+
+	return Hash_File(file, sha1, &crc, NULL) && Validate_IsKnown(console, sha1, true, crc);
 }
 
 static MediaStatus ResolveArchive(Console console, const char* path, char* out, size_t outSize)
@@ -267,6 +271,7 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 	long long			 budget = 8ll << 30; /* never write more than 8 GiB */
 	MediaStatus			 result = MEDIA_NOTHING_USEFUL;
 	bool				 wantAll = console == CONSOLE_VFLASH;
+	bool				 started = false;
 
 	if (!a)
 		return MEDIA_EXTRACT_FAILED;
@@ -278,11 +283,6 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 		Log_Warn("Media", "%s: %s", path, archive_error_string(a));
 		archive_read_free(a);
 		return MEDIA_NOT_FOUND;
-	}
-	if (!MakeRoot())
-	{
-		archive_read_free(a);
-		return MEDIA_EXTRACT_FAILED;
 	}
 
 	while (archive_read_next_header(a, &e) == ARCHIVE_OK)
@@ -299,6 +299,19 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 		kind = Classify(console, name);
 		if (kind == KIND_NONE || !SafeName(name))
 			continue;
+		if (!wantAll && archive_entry_size_is_set(e) && archive_entry_size(e) > (la_int64_t)ROM_MAX_BYTES)
+			continue;
+		if (!started)
+		{
+			/* what an earlier archive left goes only once this one has something to unpack */
+			Media_Cleanup();
+			started = true;
+			if (!MakeRoot())
+			{
+				result = MEDIA_EXTRACT_FAILED;
+				goto done;
+			}
+		}
 		if (nfound >= 64 || s_ntemp >= MAX_TRACKED - 1)
 			break;
 		/* V.Flash: keep the sub-folders so a cue finds its bins. V.Smile: flat. */
@@ -325,12 +338,10 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 		}
 		{
 			long long sz  = 0;
-			uint32_t  crc = 0;
-			char	  h[41];
 			Extracted* x = &found[nfound];
 
 			snprintf(s_temp[s_ntemp++], sizeof s_temp[0], "%s", dest);
-			if (!ExtractEntry(a, dest, &sz, h, &crc))
+			if (!ExtractEntry(a, dest, &sz))
 			{
 				Log_Warn("Media", "extracting %s failed: %s", name, archive_error_string(a));
 				result = MEDIA_EXTRACT_FAILED;
@@ -346,8 +357,6 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 			snprintf(x->name, sizeof x->name, "%s", name);
 			x->kind = kind;
 			x->size = sz;
-			memcpy(x->sha1, h, 41);
-			x->crc = crc;
 			nfound++;
 		}
 	}
@@ -372,8 +381,8 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 					cand = i;
 				else
 				{
-					bool a_known = Validate_IsKnown(console, found[cand].sha1, true, found[cand].crc);
-					bool b_known = Validate_IsKnown(console, found[i].sha1, true, found[i].crc);
+					bool a_known = KnownFile(console, found[cand].out);
+					bool b_known = KnownFile(console, found[i].out);
 					if ((b_known && !a_known) || (b_known == a_known && found[i].size > found[cand].size))
 						cand = i;
 				}
@@ -388,7 +397,7 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 	}
 done:
 	archive_read_free(a);
-	if (result != MEDIA_OK)
+	if (result != MEDIA_OK && started)
 		Media_Cleanup();
 	return result;
 }
@@ -407,8 +416,27 @@ MediaStatus Media_Resolve(Console console, const char* path, char* out, size_t o
 	if (Media_IsArchive(path))
 	{
 #ifdef VDREAM_HAVE_ARCHIVE
-		Media_Cleanup();
-		return ResolveArchive(console, path, out, outSize);
+		struct stat st;
+		MediaStatus status;
+
+		if (stat(path, &st) != 0)
+			return MEDIA_NOT_FOUND;
+		if (*s_last.path && s_last.console == console && !strcmp(s_last.path, path) && s_last.size == (long long)st.st_size &&
+			s_last.mtime == (long long)st.st_mtime && stat(s_last.out, &st) == 0)
+		{
+			snprintf(out, outSize, "%s", s_last.out);
+			return MEDIA_OK;
+		}
+		status = ResolveArchive(console, path, out, outSize);
+		if (status == MEDIA_OK)
+		{
+			snprintf(s_last.path, sizeof s_last.path, "%s", path);
+			snprintf(s_last.out, sizeof s_last.out, "%s", out);
+			s_last.size	   = (long long)st.st_size;
+			s_last.mtime   = (long long)st.st_mtime;
+			s_last.console = console;
+		}
+		return status;
 #else
 		return MEDIA_UNSUPPORTED;
 #endif

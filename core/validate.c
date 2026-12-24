@@ -190,7 +190,7 @@ static bool HashGame(Console console, const char* path, char* sha1, uint32_t* cr
 	return Hash_File(path, sha1, crc, &n);
 }
 
-static ValidateResult CheckGame(Console console, const char* path, char* sha1Out, bool crcOnly)
+static ValidateResult CheckGame(Console console, const char* path, const char* unpacked, char* sha1Out, bool crcOnly)
 {
 	char	 sha1[41] = "";
 	uint32_t crc	  = 0;
@@ -214,8 +214,8 @@ static ValidateResult CheckGame(Console console, const char* path, char* sha1Out
 	if (!have)
 	{
 		char inner[1024];
-		const char* target = path;
-		bool archive	   = Media_IsArchive(path);
+		const char* target = unpacked ? unpacked : path;
+		bool archive	   = !unpacked && Media_IsArchive(path);
 		bool ok;
 
 		if (archive)
@@ -241,10 +241,15 @@ static ValidateResult CheckGame(Console console, const char* path, char* sha1Out
 
 ValidateResult Validate_Game(Console console, const char* path, char* sha1Out)
 {
-	return CheckGame(console, path, sha1Out, false);
+	return CheckGame(console, path, NULL, sha1Out, false);
+}
+
+ValidateResult Validate_Unpacked(Console console, const char* path, const char* file, char* sha1Out)
+{
+	return CheckGame(console, path, file, sha1Out, false);
 }
 
 ValidateResult Validate_GameCrc(Console console, const char* path)
 {
-	return CheckGame(console, path, NULL, true);
+	return CheckGame(console, path, NULL, NULL, true);
 }

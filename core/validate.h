@@ -38,6 +38,9 @@ const char* Validate_GameName(Console console, const char* sha1Hex, bool haveCrc
  * sha1Out (41 bytes) receives the digest when it could be computed. */
 ValidateResult Validate_Game(Console console, const char* path, char* sha1Out);
 
+/* The same for a game Media_Resolve already turned into `file`; the answer is remembered for `path`. */
+ValidateResult Validate_Unpacked(Console console, const char* path, const char* file, char* sha1Out);
+
 /* The library's check: the game is VALIDATE_OK only when its CRC-32 is in the
  * console's list. An empty list matches nothing. */
 ValidateResult Validate_GameCrc(Console console, const char* path);

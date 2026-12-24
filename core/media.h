@@ -31,7 +31,11 @@ typedef enum
  * which are game images themselves). */
 bool Media_IsArchive(const char* path);
 
-/* Fills out with the path to hand to Core_LoadRom. */
+/* The biggest cartridge: nothing larger is unpacked for V.Smile and V.Smile Baby. */
+#define ROM_MAX_BYTES (8u * 1024 * 1024) /* BUS_SIZE words */
+
+/* Fills out with the path to hand to Core_LoadRom. What an archive held stays
+ * unpacked, and is used again when the same archive is asked for again. */
 MediaStatus Media_Resolve(Console console, const char* path, char* out, size_t outSize);
 
 const char* Media_StatusText(MediaStatus status);

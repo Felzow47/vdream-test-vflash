@@ -128,7 +128,7 @@ int main(int argc, char** argv)
 	const char *bios = NULL, *disc = NULL, *data = "", *input = NULL, *shots = NULL, *load = NULL, *save = NULL;
 	const char* renderer = "software";
 	int frames = 1800, threads = 0, every = 300, res = 1;
-	bool interpreter = false;
+	bool interpreter = false, detect = false;
 	static double ms[MAX_FRAMES];
 	static int16_t sound[4096 * 2];
 	uint64_t picture = 0, audio = 0;
@@ -154,12 +154,13 @@ int main(int argc, char** argv)
 		else if (!strcmp(k, "-save")) save = v;
 		else if (!strcmp(k, "-trace")) Trace_SetMask((uint32_t)strtoul(v, NULL, 0));
 		else if (!strcmp(k, "-interpreter")) interpreter = atoi(v) != 0;
+		else if (!strcmp(k, "-detect")) detect = atoi(v) != 0;
 	}
 	if (!bios || !disc)
 	{
 		fprintf(stderr, "vflash_bench -bios 70004.bin -disc game [-data dir/] [-frames n] [-threads n]\n"
 						"  [-renderer name] [-res n] [-input from-to:mask,...] [-shots prefix] [-every n]\n"
-						"  [-load state] [-save state] [-interpreter 1] [-trace mask]\n");
+						"  [-load state] [-save state] [-interpreter 1] [-trace mask] [-detect 1]\n");
 		return 2;
 	}
 	if (frames > MAX_FRAMES)
@@ -177,7 +178,20 @@ int main(int argc, char** argv)
 	Core_SetInternalResolution((uint32_t)res);
 	t0 = Now();
 	{
-		CoreStatus status = Core_OpenGame(disc, bios, true);
+		CoreStatus status;
+
+		if (detect)
+		{
+			/* the whole way a front-end goes: console detection and the list of known games */
+			Console used;
+
+			Core_Shutdown();
+			Core_SetHomebrew(false);
+			Core_SetBiosConfig(CONSOLE_VFLASH, bios, true);
+			status = Core_OpenGameAuto(CONSOLE_VFLASH, disc, true, true, &used);
+		}
+		else
+			status = Core_OpenGame(disc, bios, true);
 
 		if (status != CORE_OK)
 		{

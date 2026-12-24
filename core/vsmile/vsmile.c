@@ -250,6 +250,7 @@ bool VSmile_LoadBios(const char* path)
 		Log_Error("VSmile", "Cannot read BIOS: %s", path);
 		return (false);
 	}
+	UnspJit_FlushCache();
 	Log_Info("VSmile", "BIOS loaded: %s", path);
 	return (true);
 }

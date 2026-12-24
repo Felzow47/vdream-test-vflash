@@ -50,10 +50,8 @@ typedef struct
 typedef struct
 {
 	uint32_t addr;
-	uint32_t nwords;
 	uint32_t guard;
 	jit_fn fn;
-	uint16_t words[MAX_WORDS];
 } block_t;
 
 static uint32_t s_hot = HOT_THRESHOLD;
@@ -65,6 +63,7 @@ static struct
 	uint8_t* rr;
 	heat_t* heat;
 	bool ready;
+	bool sysrom;
 	int32_t acc;
 	uint64_t st_blocks;
 	uint64_t st_stepped;
@@ -557,9 +556,6 @@ static bool translate(uint32_t addr, const uint16_t* words, uint32_t avail, bloc
 		cost = (uint32_t)UnspJit_InsnCycles(ins);
 		if (n > 0 && cost_all + cost > MAX_BLOCK_CYCLES)
 			break;
-		out->words[w] = ins;
-		if (len == 2)
-			out->words[w + 1] = words[w + 1];
 		last_cost = cost;
 		cost_all += cost;
 
@@ -627,7 +623,6 @@ static bool translate(uint32_t addr, const uint16_t* words, uint32_t avail, bloc
 	if (!out->fn)
 		goto done;
 	out->addr	 = addr;
-	out->nwords	 = w;
 	out->guard	 = cost_all - last_cost;
 	ok			 = true;
 done:
@@ -685,6 +680,18 @@ void UnspJit_FlushCache(void)
 	memset(g.heat, 0, (size_t)HEAT_SIZE * sizeof(heat_t));
 }
 
+/* Blocks are found by address alone, so they go whenever other code appears at the same address:
+ * a new image (VSmile_LoadBios, VSmile_Reset) or the BIOS switched in or out. */
+static void flush_if_remapped(void)
+{
+	bool sysrom = (Bus_GetRomDecode() & 2) != 0;
+
+	if (sysrom == g.sysrom)
+		return;
+	g.sysrom = sysrom;
+	UnspJit_FlushCache();
+}
+
 static inline uint32_t hash_addr(uint32_t a)
 {
 	return a ^ (a >> 10) ^ (a >> 16);
@@ -699,7 +706,7 @@ static block_t* lookup(uint32_t addr, const uint16_t* code, uint32_t avail)
 {
 	uint32_t set_index = hash_addr(addr) & (SETS - 1);
 	block_t* set	   = &g.slots[set_index * WAYS];
-	block_t *stale = NULL, *empty = NULL, *blk;
+	block_t *empty = NULL, *blk;
 	uint32_t want = avail < MAX_WORDS ? avail : MAX_WORDS;
 	heat_t* heat  = &g.heat[hash_addr(addr) & (HEAT_SIZE - 1)];
 
@@ -708,11 +715,7 @@ static block_t* lookup(uint32_t addr, const uint16_t* code, uint32_t avail)
 		if (!set[w].fn)
 			empty = empty ? empty : &set[w];
 		else if (set[w].addr == addr)
-		{
-			if (!memcmp(code, set[w].words, set[w].nwords * 2u))
-				return &set[w];
-			stale = &set[w];
-		}
+			return &set[w];
 	}
 	if (heat->addr != addr)
 	{
@@ -726,7 +729,7 @@ static block_t* lookup(uint32_t addr, const uint16_t* code, uint32_t avail)
 		heat->runs++;
 		return NULL;
 	}
-	blk = stale ? stale : empty ? empty : &set[g.rr[set_index]++ % WAYS];
+	blk = empty ? empty : &set[g.rr[set_index]++ % WAYS];
 	memset(blk, 0, sizeof *blk);
 	if (translate(addr, code, want, blk))
 		return blk;
@@ -766,6 +769,7 @@ int32_t UnspJit_Run(int32_t budget)
 			uint32_t avail = 0;
 			const uint16_t* code = Bus_CodePtr(addr, &avail);
 
+			flush_if_remapped();
 			if (code)
 				blk = lookup(addr, code, avail);
 		}

@@ -348,6 +348,9 @@ void Controller_RTSExpired(uint8_t ctrlNum)
 		this->txHead  = 0;
 		this->txTail  = 0;
 		this->txEmpty = true;
+		/* Let go of the line so that asking again is a new edge: a game that was not ready for the first one
+		 * (Wall-E, Oben, Ratatouille...) would otherwise wait for it for ever. */
+		Controller_SetRequest(ctrlNum, false);
 		Controller_TxTimeout(ctrlNum);
 		if (this->txEmpty)
 			Controller_SetRequest(ctrlNum, false);

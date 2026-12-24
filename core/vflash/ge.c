@@ -37,6 +37,12 @@
 #include <math.h>
 #include <stdlib.h>
 
+/* Every x86-64 processor has SSE2, so what uses it needs no check at run time. */
+#if (defined(__x86_64__) || defined(_M_X64)) && !defined(_M_ARM64EC) && !defined(__EMSCRIPTEN__)
+#	include <emmintrin.h>
+#	define GE_SSE2 1
+#endif
+
 #define RAM_BASE 0x10000000u
 
 static uint32_t rd(GE* g, uint32_t a)
@@ -632,6 +638,19 @@ static uint32_t Mix4(const uint32_t c[4], float du, float dv)
 	if (!c[0] || !c[1] || !c[2] || !c[3])
 		return c[(du >= 0.5f) + 2 * (dv >= 0.5f)];
 	float wt[4]	 = {(1 - du) * (1 - dv), du * (1 - dv), (1 - du) * dv, du * dv};
+#ifdef GE_SSE2
+	/* The four channels at once. Each stays where it is in the Texel, that is times a power
+	 * of two, which changes no rounding: the same result as the loops below. */
+	const __m128i chan = _mm_setr_epi32(31, 31 << 5, 31 << 10, 31 << 16);
+	__m128 sum		   = _mm_setzero_ps();
+
+	for (int i = 0; i < 4; i++)
+		sum = _mm_add_ps(sum, _mm_mul_ps(_mm_set1_ps(wt[i]), _mm_cvtepi32_ps(_mm_and_si128(_mm_set1_epi32((int)c[i]), chan))));
+	sum = _mm_add_ps(sum, _mm_setr_ps(0.5f, 16.0f, 512.0f, 32768.0f));
+	__m128i v = _mm_and_si128(_mm_cvttps_epi32(sum), chan);
+	v		  = _mm_or_si128(v, _mm_unpackhi_epi64(v, v));
+	return (uint32_t)_mm_cvtsi128_si32(_mm_or_si128(v, _mm_shuffle_epi32(v, 1)));
+#else
 	uint32_t out = 0;
 	float al	 = 0;
 	for (int k = 0; k < 3; k++)
@@ -644,6 +663,7 @@ static uint32_t Mix4(const uint32_t c[4], float du, float dv)
 	for (int i = 0; i < 4; i++)
 		al += wt[i] * (float)(c[i] >> 16 & 31);
 	return out | (uint32_t)(al + 0.5f) << 16;
+#endif
 }
 
 static void TexSetup(GE* g);
@@ -1370,6 +1390,8 @@ static inline uint32_t Tfetch(int u, int v)
 
 #if defined(__GNUC__)
 #	define GE_INLINE static inline __attribute__((always_inline))
+#elif defined(_MSC_VER)
+#	define GE_INLINE static __forceinline
 #else
 #	define GE_INLINE static inline
 #endif
@@ -1678,8 +1700,8 @@ static void RasterPrep(GE* g, V3 a, V3 b, V3 c, TriPrep* t)
  * RasterRows below does everything per pixel through generic helpers. For the
  * pass into guest RAM (scale 1, no per-pixel watch / marking) the same work is
  * done here with what only changes per triangle or per row taken out of the
- * pixel loop and the texture kind fixed at compile time; on x86-64 with AVX2
- * eight pixels go through the coverage, depth and texture-coordinate arithmetic
+ * pixel loop and the texture kind fixed at compile time; on x86-64 four pixels
+ * (eight with AVX2) go through the coverage, depth and texture-coordinate arithmetic
  * and the bilinear filter together. Every float operation is the one
  * RasterRows does, in the same order and without fused multiply-adds, so the
  * picture is the same bit for bit (VFLASH_SIMD=0 turns the vector path off). */
@@ -1987,9 +2009,136 @@ GE_VEC void NatGroup8(NatCtx* k, int x, const int mode, const int shaded)
 }
 #endif
 
+#ifdef GE_SSE2
+#	define SEL4(m, a, b) _mm_or_si128(_mm_and_si128(m, a), _mm_andnot_si128(m, b)) /* m ? a : b */
+/* Pixels x .. x+3 of a row, the first n of them wanted, lane for lane what NatPix does. */
+GE_INLINE void NatGroup4(NatCtx* k, int x, int n, const int mode, const int shaded)
+{
+	const __m128 zero = _mm_setzero_ps(), one = _mm_set1_ps(1.0f), half_ = _mm_set1_ps(0.5f);
+	const __m128i none = _mm_setzero_si128();
+	__m128 px = _mm_add_ps(_mm_cvtepi32_ps(_mm_add_epi32(_mm_set1_epi32(x), _mm_setr_epi32(0, 1, 2, 3))), half_);
+	__m128 w0 = _mm_mul_ps(_mm_sub_ps(_mm_set1_ps(k->t0), _mm_mul_ps(_mm_set1_ps(k->e0y), _mm_sub_ps(px, _mm_set1_ps(k->bx)))),
+						   _mm_set1_ps(k->rarea));
+	__m128 w1 = _mm_mul_ps(_mm_sub_ps(_mm_set1_ps(k->t1), _mm_mul_ps(_mm_set1_ps(k->e1y), _mm_sub_ps(px, _mm_set1_ps(k->cx)))),
+						   _mm_set1_ps(k->rarea));
+	__m128 w2 = _mm_sub_ps(_mm_sub_ps(one, w0), w1);
+	__m128 neg = _mm_or_ps(_mm_or_ps(_mm_cmplt_ps(w0, zero), _mm_cmplt_ps(w1, zero)), _mm_cmplt_ps(w2, zero));
+	unsigned cov = ~(unsigned)_mm_movemask_ps(neg) & (n >= 4 ? 15u : (1u << n) - 1);
+	if (!cov)
+		return;
+	__m128 den = _mm_add_ps(_mm_add_ps(_mm_mul_ps(w0, _mm_set1_ps(k->ra)), _mm_mul_ps(w1, _mm_set1_ps(k->rb))),
+							_mm_mul_ps(w2, _mm_set1_ps(k->rc)));
+	__m128 z = _mm_div_ps(one, den);
+	if (k->ztest)
+	{
+		cov &= ~(unsigned)_mm_movemask_ps(_mm_cmpge_ps(z, _mm_loadu_ps(k->zrow + x)));
+		if (!cov)
+			return;
+	}
+	float fw0[4], fw1[4], fw2[4], fz[4];
+	uint32_t fcol[4];
+
+	if (mode == NAT_FLAT)
+		fcol[0] = fcol[1] = fcol[2] = fcol[3] = k->flat;
+	else
+	{
+		__m128 fu = _mm_sub_ps(_mm_mul_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(w0, _mm_set1_ps(k->ua)), _mm_mul_ps(w1, _mm_set1_ps(k->ub))),
+													 _mm_mul_ps(w2, _mm_set1_ps(k->uc))), z), half_);
+		__m128 fv = _mm_sub_ps(_mm_mul_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(w0, _mm_set1_ps(k->va)), _mm_mul_ps(w1, _mm_set1_ps(k->vb))),
+													 _mm_mul_ps(w2, _mm_set1_ps(k->vc))), z), half_);
+		__m128i iu = _mm_cvttps_epi32(fu), iv = _mm_cvttps_epi32(fv);
+		/* floor: one less where the truncation went up */
+		iu = _mm_add_epi32(iu, _mm_castps_si128(_mm_cmpgt_ps(_mm_cvtepi32_ps(iu), fu)));
+		iv = _mm_add_epi32(iv, _mm_castps_si128(_mm_cmpgt_ps(_mm_cvtepi32_ps(iv), fv)));
+		__m128 du = _mm_sub_ps(fu, _mm_cvtepi32_ps(iu)), dv = _mm_sub_ps(fv, _mm_cvtepi32_ps(iv));
+		int au[4], av[4];
+		uint32_t tex[4][4];
+
+		_mm_storeu_si128((__m128i*)au, iu);
+		_mm_storeu_si128((__m128i*)av, iv);
+		for (int i = 0; i < 4; i++)
+		{
+			if (!(cov >> i & 1))
+			{
+				tex[0][i] = tex[1][i] = tex[2][i] = tex[3][i] = 1;
+				continue;
+			}
+			int u0 = au[i] & tc.wm, u1 = (au[i] + 1) & tc.wm, s0 = 0, s1 = 0;
+			int32_t r0 = TexRowOffset(av[i]), r1 = TexRowOffset(av[i] + 1);
+
+			if (mode == NAT_PAL4)
+			{
+				s0 = (u0 & 3) * 4;
+				s1 = (u1 & 3) * 4;
+				u0 >>= 2;
+				u1 >>= 2;
+			}
+			else if (mode == NAT_PAL8)
+			{
+				s0 = (u0 & 1) * 8;
+				s1 = (u1 & 1) * 8;
+				u0 >>= 1;
+				u1 >>= 1;
+			}
+			int32_t a = (int32_t)Tsurf(tc.tx + u0), b = (int32_t)Tsurf(tc.tx + u1);
+
+			tex[0][i] = NatTexel(Tload(r0 + a), mode, s0);
+			tex[1][i] = NatTexel(Tload(r0 + b), mode, s1);
+			tex[2][i] = NatTexel(Tload(r1 + a), mode, s0);
+			tex[3][i] = NatTexel(Tload(r1 + b), mode, s1);
+		}
+		/* Mix4 */
+		const __m128 odu = _mm_sub_ps(one, du), odv = _mm_sub_ps(one, dv);
+		const __m128 wt[4] = {_mm_mul_ps(odu, odv), _mm_mul_ps(du, odv), _mm_mul_ps(odu, dv), _mm_mul_ps(du, dv)};
+		__m128i c[4], out = none, anyz = none;
+
+		for (int i = 0; i < 4; i++)
+		{
+			c[i] = _mm_loadu_si128((const __m128i*)tex[i]);
+			anyz = _mm_or_si128(anyz, _mm_cmpeq_epi32(c[i], none));
+		}
+#	define NAT_CHANNEL(shift) \
+		do \
+		{ \
+			__m128 acc = zero; \
+			for (int i = 0; i < 4; i++) \
+				acc = _mm_add_ps(acc, _mm_mul_ps(wt[i], _mm_cvtepi32_ps(_mm_and_si128(_mm_srli_epi32(c[i], shift), _mm_set1_epi32(31))))); \
+			out = _mm_or_si128(out, _mm_slli_epi32(_mm_cvttps_epi32(_mm_add_ps(acc, half_)), shift)); \
+		} while (0)
+		NAT_CHANNEL(0);
+		NAT_CHANNEL(5);
+		NAT_CHANNEL(10);
+		NAT_CHANNEL(16);
+#	undef NAT_CHANNEL
+		/* next to a transparent Texel the nearest one is taken instead */
+		if (_mm_movemask_epi8(anyz))
+		{
+			__m128i right = _mm_castps_si128(_mm_cmpge_ps(du, half_)), lower = _mm_castps_si128(_mm_cmpge_ps(dv, half_));
+			__m128i top = SEL4(right, c[1], c[0]), bottom = SEL4(right, c[3], c[2]);
+			__m128i nearest = SEL4(lower, bottom, top);
+
+			out = SEL4(anyz, nearest, out);
+		}
+		cov &= ~(unsigned)_mm_movemask_ps(_mm_castsi128_ps(_mm_cmpeq_epi32(out, none)));
+		if (!cov)
+			return;
+		_mm_storeu_si128((__m128i*)fcol, out);
+	}
+	_mm_storeu_ps(fw0, w0);
+	_mm_storeu_ps(fw1, w1);
+	_mm_storeu_ps(fw2, w2);
+	_mm_storeu_ps(fz, z);
+	for (int i = 0; i < 4; i++)
+		if (cov >> i & 1)
+			NatPlot(k, x + i, fcol[i], fz[i], fw0[i], fw1[i], fw2[i], shaded);
+}
+#endif
+
 typedef void (*NatGroupFn)(NatCtx*, int);
 
-GE_INLINE uint32_t NatRows(GE* g, const TriPrep* t, int yb, int ye, const int mode, const int shaded, const NatGroupFn grp)
+static int nat_vec = -1; /* 0 one pixel at a time, 1 SSE2, 2 AVX2 as well */
+
+GE_INLINE uint32_t NatRows(GE* g, const TriPrep* t, int yb, int ye, const int mode, const int shaded, const int vec, const NatGroupFn grp)
 {
 	const V3 a = t->a, b = t->b, c = t->c;
 	const float s0 = t->s0, s1 = t->s1, rarea = t->rarea;
@@ -2094,9 +2243,15 @@ GE_INLINE uint32_t NatRows(GE* g, const TriPrep* t, int yb, int ye, const int mo
 			k.run_ok = o_first < k.ram_limit && o_last < k.ram_limit;
 		}
 		int x = xs;
-		if (grp)
+		if (grp && nat_vec == 2)
 			for (; x + 7 <= xe; x += 8)
 				grp(&k, x);
+#ifdef GE_SSE2
+		if (vec)
+			for (; x <= xe && x <= 1020; x += 4)
+				NatGroup4(&k, x, xe - x + 1, mode, shaded);
+#endif
+		(void)vec;
 		for (; x <= xe; x++)
 			NatPix(&k, x, mode, shaded);
 	}
@@ -2120,27 +2275,25 @@ GE_INLINE uint32_t NatRows(GE* g, const TriPrep* t, int yb, int ye, const int mo
 	NAT_GROUP_FN(NAME##_shaded, MODE, 1) \
 	static uint32_t NAME##_plain(GE* g, const TriPrep* t, int yb, int ye) \
 	{ \
-		return NatRows(g, t, yb, ye, MODE, 0, NULL); \
+		return NatRows(g, t, yb, ye, MODE, 0, 0, NULL); \
 	} \
 	static uint32_t NAME##_shaded(GE* g, const TriPrep* t, int yb, int ye) \
 	{ \
-		return NatRows(g, t, yb, ye, MODE, 1, NULL); \
+		return NatRows(g, t, yb, ye, MODE, 1, 0, NULL); \
 	} \
 	static uint32_t NAME##_plain_v(GE* g, const TriPrep* t, int yb, int ye) \
 	{ \
-		return NatRows(g, t, yb, ye, MODE, 0, NAT_GROUP_REF(NAME##_plain)); \
+		return NatRows(g, t, yb, ye, MODE, 0, 1, NAT_GROUP_REF(NAME##_plain)); \
 	} \
 	static uint32_t NAME##_shaded_v(GE* g, const TriPrep* t, int yb, int ye) \
 	{ \
-		return NatRows(g, t, yb, ye, MODE, 1, NAT_GROUP_REF(NAME##_shaded)); \
+		return NatRows(g, t, yb, ye, MODE, 1, 1, NAT_GROUP_REF(NAME##_shaded)); \
 	}
 NAT_VARIANTS(NatFlat, NAT_FLAT)
 NAT_VARIANTS(NatPal4, NAT_PAL4)
 NAT_VARIANTS(NatPal8, NAT_PAL8)
 NAT_VARIANTS(NatC555, NAT_C555)
 NAT_VARIANTS(Nat4444, NAT_4444)
-
-static int nat_vec = -1;
 
 static int NatVecOn(void)
 {
@@ -2149,11 +2302,14 @@ static int NatVecOn(void)
 		const char* e = getenv("VFLASH_SIMD");
 
 		nat_vec = 0;
-#ifdef GE_AVX2
-		nat_vec = __builtin_cpu_supports("avx2") && !(e && atoi(e) == 0);
-#else
-		(void)e;
+#ifdef GE_SSE2
+		nat_vec = !(e && atoi(e) == 0);
 #endif
+#ifdef GE_AVX2
+		if (nat_vec && !(e && atoi(e) == 1) && __builtin_cpu_supports("avx2"))
+			nat_vec = 2;
+#endif
+		(void)e;
 	}
 	return nat_vec;
 }
@@ -2415,7 +2571,7 @@ SP_VARIANT(Sp4444, NAT_4444)
 
 static uint32_t SpriteNative(SpriteJob* j, int ya, int yb)
 {
-	const int vec = NatVecOn();
+	const int vec = NatVecOn() == 2;
 
 	if (j->tint || j->da || natslot >= 0 || watch_x >= 0 || j->g->ram_size < 4)
 		return SpriteNativeGeneric(j, ya, yb);

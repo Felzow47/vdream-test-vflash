@@ -841,14 +841,14 @@ void EmbeddedGameWidget::OnTick()
 		else
 		{
 			Core_SetFrameSkip(percent > 200 ? 7 : m_cfg.frameSkip);
-			uint32_t frames = (uint32_t)(m_credit / m_framePeriodNs);
+			/* A host too slow for the game always owes frames: running them all before showing one
+			 * left a few pictures a second. Two at a time, the rest waits for the next ticks. */
+			const uint32_t most = percent > 100 ? 8 : 2;
+			uint32_t frames		= (uint32_t)(m_credit / m_framePeriodNs);
 
-			if (frames > 8)
-			{
-				frames	 = 8;
-				m_credit = 0;
-			}
-			m_credit -= (double)frames * m_framePeriodNs;
+			if (frames > most)
+				frames = most;
+			m_credit = qMin(m_credit - (double)frames * m_framePeriodNs, 100000000.0);
 			RunFrames(frames);
 			produced = frames > 0;
 		}

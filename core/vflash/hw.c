@@ -2349,6 +2349,13 @@ static void Ge_Capture(HW* hw, uint32_t list)
 	fwrite(rec, 4, 4, f);
 }
 
+/* Pictures a game has finished and the screen has not shown yet. A game that does not wait for the
+ * vertical blank is held back by the graphics engine alone, and the real one is slower than the
+ * estimate in LcdRunList: Cars drew its menu five times per refresh, and its key repeat, which
+ * counts pictures (10 of them), moved several lines for one press. So with two pictures waiting
+ * the engine stays busy until the next vertical blank. Kept out of HW: older save states still load. */
+static int s_waiting;
+
 static void LcdRunList(HW* hw)
 {
 	uint32_t a = hw->lcd[0x28 >> 2];
@@ -2501,6 +2508,9 @@ static void VeWrite(HW* hw, uint32_t pa, uint32_t v)
 		VeIntCheck(hw);
 		return;
 	}
+	/* the kernel turns the blank interrupt on again each time a picture is ready */
+	if (off == 0x04 && (v & ~hw->ve[1] & 2))
+		s_waiting++;
 	if (off < 0x800)
 		r = &hw->ve[off >> 2];
 	else if (off >= 0x1000 && off < 0x2000)
@@ -3094,7 +3104,7 @@ static void LcdIntCheck(HW* hw);
 
 static void LcdPoll(HW* hw)
 {
-	if (hw->lcd_busy && Hw_Us(hw) >= hw->lcd_done_us)
+	if (hw->lcd_busy && s_waiting < 2 && Hw_Us(hw) >= hw->lcd_done_us)
 	{
 		hw->lcd_busy	   = 0;
 		hw->lcd[0x14 >> 2] = 0xFD08;
@@ -3111,6 +3121,8 @@ static void VeVblank(HW* hw)
 		PROF_END(PROF_VE, t0);
 	}
 	hw->vblanks++;
+	if (s_waiting > 0)
+		s_waiting--;
 	hw->ve[0] |= 2;
 	hw->touch++; /* a register the CPU may be polling changed */
 	VeIntCheck(hw);
@@ -3618,6 +3630,7 @@ void Hw_Write8(void* ctx, uint32_t va, uint8_t v)
 HW* Hw_Create(ARM9* cpu, const uint8_t* rom, uint32_t rom_size, struct CDROM* cd, uint32_t* framebuf)
 {
 	HW* hw		 = calloc(1, sizeof(HW));
+	s_waiting	 = 0;
 	hw->rtc_boot = ENVC("VFLASH_RTC") ? (time_t)strtoll(ENVC("VFLASH_RTC"), NULL, 10) : time(NULL);
 	hw->cpu		 = cpu;
 	hw->rom		 = rom;
@@ -4297,6 +4310,7 @@ bool Hw_LoadState(HW* hw, SaveStateReader read)
 	KeepLinks(hw, live);
 	KeepSession(hw, live);
 	free(live);
+	s_waiting = 0;
 	ArmJit_Modified();
 	if (!read(hw->ram, RAM_SIZE))
 		return false;

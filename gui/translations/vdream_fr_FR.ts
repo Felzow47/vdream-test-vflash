@@ -2298,11 +2298,11 @@ Sans indication de console, elle est déduite du fichier.</translation>
     </message>
     <message>
         <source>Select</source>
-        <translation>Sélectionner</translation>
+        <translation>Select</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation>Démarrer</translation>
+        <translation>Start</translation>
     </message>
     <message>
         <source>Guide</source>
@@ -2885,7 +2885,7 @@ Volumes dans /storage : %5</translation>
     </message>
     <message>
         <source>Internal resolution of V.Flash: the picture is drawn x-times larger than the console's own (Native x1, up to x%1), so edges and textures are sharper; it is not just stretched. Changes apply while a game runs.</source>
-        <translation>Résolution interne de la V.Flash : l'image est dessinée x fois plus grande que celle de la console (Native x1, jusqu'à x%1), ce qui rend les bords et les textures plus nets ; ce n'est pas un simple étirement. Les changements s'appliquent pendant l'exécution d'un jeu.</translation>
+        <translation>Résolution interne de la V.Flash : l'image est dessinée x fois plus grande que celle de la console (Natif x1, jusqu'à x%1), ce qui rend les bords et les textures plus nets ; ce n'est pas un simple étirement. Les changements s'appliquent pendant l'exécution d'un jeu.</translation>
     </message>
     <message>
         <source>Null: nothing is drawn or shown. The game runs with no video work at all, which is useful for tests and benchmarks.</source>

@@ -296,7 +296,10 @@ void CoverDownloader::Store(const GameEntry& game, const QByteArray& data)
 						store.SetCover(game, CoverStore::Vertical, vertical, nullptr);
 					if (!square.isEmpty() && store.FindFile(game, CoverStore::Square).isEmpty())
 						store.SetCover(game, CoverStore::Square, square, nullptr);
-					MarkLookedUp(game);
+					if (vertical.isEmpty()) /* an error page instead of a picture: not kept, tried again next time */
+						m_fetched.clear();
+					else if (!store.FindFile(game, CoverStore::Vertical).isEmpty())
+						MarkLookedUp(game);
 					Next();
 				},
 				Qt::QueuedConnection);

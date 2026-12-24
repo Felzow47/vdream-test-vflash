@@ -2298,7 +2298,7 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
     </message>
     <message>
         <source>Select</source>
-        <translation>Seleccionar</translation>
+        <translation>Select</translation>
     </message>
     <message>
         <source>Start</source>

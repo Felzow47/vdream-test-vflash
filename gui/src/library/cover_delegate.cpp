@@ -87,6 +87,12 @@ void CoverDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option,
 		target.moveCenter(box.center());
 		painter->drawImage(target, image);
 		painter->setClipping(false);
+
+		/* The console's icon stays in the corner, clear of the rounded edge. */
+		const int side  = qBound(24, box.width() / 4, 64);
+		const int inset = 6 + m_radius / 4;
+
+		IconFor(game.console).paint(painter, QRect(box.right() - inset - side, box.bottom() - inset - side, side, side));
 	}
 	else
 	{

@@ -4,6 +4,7 @@
 #include "library_delegate.h"
 #include "app_paths.h"
 #include "library_model.h"
+#include "settings/settings_manager.h"
 #include "theme/blue_style.h"
 #include "theme/theme_manager.h"
 #include "platform/mobile.h"
@@ -117,13 +118,16 @@ void LibraryDelegate::paint(QPainter* painter, const QStyleOptionViewItem& optio
 						   selected ? BlueStyle::State::Selected
 									: (hovered ? BlueStyle::State::Hover : BlueStyle::State::Normal));
 
-	const QRect iconRect(card.left() + 10, card.top() + (card.height() - kIconSize) / 2, kIconSize, kIconSize);
+	QRect iconRect(card.left() + 10, card.top() + (card.height() - kIconSize) / 2, kIconSize, kIconSize);
 
 	const QImage cover = index.data(LibraryModel::CoverRole).value<QImage>();
 
-	if (cover.isNull())
-		IconFor(index.data(LibraryModel::ConsoleRole).toInt()).paint(painter, iconRect);
-	else
+	IconFor(index.data(LibraryModel::ConsoleRole).toInt()).paint(painter, iconRect);
+	/* The cover's place is kept when a game has none, so that the names line up. */
+	if (SettingsManager::Instance().ShowCovers())
+		iconRect.translate(kIconSize + 10, 0);
+
+	if (!cover.isNull())
 	{
 		/* Reduced smoothly once: at this size the painter's own scaling is all jagged. */
 		const int side	  = qRound(kIconSize * painter->device()->devicePixelRatio());

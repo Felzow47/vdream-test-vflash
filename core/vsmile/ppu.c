@@ -22,8 +22,8 @@ void PPU_Cleanup()
 
 bool PPU_Reset()
 {
-	this.irqCtrl = 0xffff;
-	this.irqStat = 0xffff;
+	this.irqCtrl = 0;
+	this.irqStat = 0;
 	return (true);
 }
 
@@ -552,7 +552,8 @@ void PPU_DoDMA(uint16_t data)
 
 void PPU_SetIRQFlags(uint16_t data)
 {
-	this.irqStat |= data;
+	/* An event whose interrupt is off leaves no trace: Freds Zahlen Rallye trusts every bit it finds set. */
+	this.irqStat |= data & this.irqCtrl;
 	CPU_ActivatePendingIRQs();
 }
 

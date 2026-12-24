@@ -27,7 +27,8 @@ set(VDREAM_DEP_DEFS "")
 # --- zlib + liblzma, needed by libarchive for .zip/.gz and .7z/.xz ----------
 macro(vdream_fetch_compression_libs)
 	find_package(ZLIB QUIET)
-	if (NOT ZLIB_FOUND)
+	# The cached names below make later configures "find" these libraries without their targets.
+	if (NOT ZLIB_FOUND OR ZLIB_LIBRARY STREQUAL "zlibstatic")
 		set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 		set(ZLIB_BUILD_SHARED   OFF CACHE BOOL "" FORCE)
 		set(ZLIB_BUILD_STATIC   ON  CACHE BOOL "" FORCE)
@@ -42,7 +43,7 @@ macro(vdream_fetch_compression_libs)
 		set(ZLIB_LIBRARY_RELEASE zlibstatic CACHE STRING "" FORCE)
 	endif()
 	find_package(LibLZMA QUIET)
-	if (NOT LIBLZMA_FOUND)
+	if (NOT LIBLZMA_FOUND OR LIBLZMA_LIBRARY STREQUAL "liblzma")
 		# xz registers 13 tests of its own with ctest, whose programs are not built here
 		set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 		set(XZ_TOOL_XZ OFF CACHE BOOL "" FORCE)

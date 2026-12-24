@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "trace.h"
+#include "dynarec.h"
 #include "zevio_dsp.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,6 +99,7 @@ static void Transfer(ZevioDSP* z, unsigned channel)
 						dp[i * di]	   = lo;
 						dp[i * di + 1] = hi;
 					}
+				ArmJit_Wrote(dp, dspan);
 				src += n * si;
 				dst += n * di;
 				z->words += n;
@@ -114,6 +116,7 @@ static void Transfer(ZevioDSP* z, unsigned channel)
 				Zsp400_CodeChanged();
 			d[0] = lo;
 			d[1] = hi;
+			ArmJit_Wrote(d, 2);
 			src += si;
 			dst += di;
 			++z->words;
@@ -263,6 +266,7 @@ static void CoreWrite(void* ctx, uint16_t a, uint16_t v, int program)
 			Zsp400_CodeChanged();
 		p[0] = v;
 		p[1] = v >> 8;
+		ArmJit_Wrote(p, 2);
 		return;
 	}
 	z->core.fault	 = 3;

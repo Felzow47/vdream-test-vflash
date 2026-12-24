@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+uint8_t ArmJit_CodeLines[ARMJIT_LINES];
+
 #if HOST_CAN_JIT
 
 #define MAX_BLOCK_INSNS 32
@@ -78,8 +80,10 @@ typedef struct
 	uint32_t pc;
 	uint32_t epoch;
 	uint32_t gen;
-	uint32_t pad;
+	uint32_t cyc_guard; /* copies of the block's own, to leave the block out of the cache */
+	jit_fn fn;
 	block_t* blk;
+	const uint8_t* host;
 } front_t;
 
 typedef struct
@@ -113,7 +117,6 @@ static struct
 	heat_t* heat;
 	front_t* front;
 	const block_t* cur;
-	const uint8_t* cur_host;
 	const void* stub_probe[4];
 	const void* stub_fl_add;
 	const void* stub_fl_sub;
@@ -147,6 +150,29 @@ bool ArmJit_Available(void)
 	return jit_host_supported();
 }
 
+void ArmJit_Modified(void)
+{
+	g.epoch++;
+}
+
+void ArmJit_WrotePages(const void* host, uint32_t len)
+{
+	uintptr_t page = (uintptr_t)host >> 12 & ~(uintptr_t)7, last = ((uintptr_t)host + len - 1) >> 12;
+
+	for (; page <= last; page += 8)
+	{
+		uint8_t* p = &g.code_map[page & (CODE_MAP_SIZE - 1)];
+		uint64_t eight;
+
+		memcpy(&eight, p, 8);
+		if (!eight)
+			continue;
+		/* blocks are checked again before they run, which marks their page again */
+		memset(p, 0, 8);
+		g.epoch++;
+	}
+}
+
 static uint32_t helper_exec(ARM9* cpu, uint32_t insn, uint32_t pc, uint32_t pending)
 {
 	uint32_t gen = cpu->cp15.tlb_gen;
@@ -168,17 +194,9 @@ static uint32_t helper_exec_chk(ARM9* cpu, uint32_t insn, uint32_t pc, uint32_t 
 	uint32_t stop = helper_exec(cpu, insn, pc, pending);
 	uint32_t next = (pc - g.cur->pc) / 4 + 1;
 
-	if (!stop && next < g.cur->n && memcmp(g.cur_host + 4 * next, g.cur->words + next, 4u * (g.cur->n - next)))
+	if (!stop && next < g.cur->n && memcmp(g.cur->host + 4 * next, g.cur->words + next, 4u * (g.cur->n - next)))
 		stop = 1;
 	return stop;
-}
-
-/* Instructions that cannot change memory, a device or the translation of
- * addresses. Everything else, once run through the interpreter, may have
- * rewritten code, so blocks have to be checked against memory again. */
-static bool pure_compute(uint32_t insn)
-{
-	return (insn & 0x0FC000F0) == 0x00000090 || (insn & 0x0F8000F0) == 0x00800090 || (insn & 0x0FFF0FF0) == 0x016F0F10;
 }
 
 #define SITE_CHK (1u << 31)
@@ -200,8 +218,6 @@ static uint32_t helper_site(ARM9* cpu, uint32_t insn, uint32_t pc, uint32_t pack
 	g.st_helpers++;
 	cpu->cycles += pending;
 	stop = (packed & SITE_CHK) ? helper_exec_chk(cpu, insn, pc, 0) : helper_exec(cpu, insn, pc, 0);
-	if (!pure_compute(insn))
-		g.epoch++;
 	if (stop || (packed & SITE_ENDER))
 	{
 		cpu->cycles += cost;
@@ -1400,11 +1416,16 @@ static inline uint32_t hash_pc(uint32_t pc)
 	return x ^ (x >> 11) ^ (x >> 17);
 }
 
-/* Marks the host page a block was read from as holding code, so a store to
- * it takes the slow path and is noticed. */
-static void mark_code(const uint8_t* host, uint32_t pc)
+/* Marks the host memory a block was read from as holding code: the page, so a
+ * translated store to it takes the slow path, and the lines, so that path can
+ * tell a store to code from one to the data next to it. */
+static void mark_code(const uint8_t* host, const block_t* blk)
 {
-	g.code_map[((uintptr_t)(host - (pc & 0xFFFu)) >> 12) & (CODE_MAP_SIZE - 1)] = 1;
+	uintptr_t first = (uintptr_t)host >> ARMJIT_LINE_SHIFT, last = ((uintptr_t)host + 4 * blk->n - 1) >> ARMJIT_LINE_SHIFT;
+
+	g.code_map[((uintptr_t)(host - (blk->pc & 0xFFFu)) >> 12) & (CODE_MAP_SIZE - 1)] = 1;
+	for (; first <= last; first++)
+		ArmJit_CodeLines[first & (ARMJIT_LINES - 1)] = 1;
 }
 
 /* Hotness counters live in two-way sets: an address uses the way that already
@@ -1455,6 +1476,9 @@ static inline block_t* remember(front_t* f, ARM9* cpu, uint32_t pc, block_t* blk
 	f->epoch = g.epoch;
 	f->gen	 = cpu->cp15.tlb_gen;
 	f->blk	 = blk;
+	f->fn	 = blk->fn;
+	f->host	 = blk->host;
+	f->cyc_guard = blk->cyc_guard;
 	return blk;
 }
 
@@ -1554,22 +1578,27 @@ static void precompile(ARM9* cpu, const block_t* root)
 		blk->epoch		  = g.epoch;
 		blk->gen		  = cpu->cp15.tlb_gen;
 		blk->host		  = h;
-		mark_code(h, pc);
+		mark_code(h, blk);
 		successors(blk, queue, &tail);
 	}
 }
 
-static block_t* lookup(ARM9* cpu, uint32_t pc)
+static block_t* lookup(ARM9* cpu, uint32_t pc, front_t* front)
 {
-	front_t* front = front_of(pc);
 	uint32_t bucket, in_page, want;
 	block_t *stale = NULL, *blk;
 	const uint8_t* h = NULL;
 	uint32_t words[MAX_BLOCK_INSNS];
 	heat_t* heat;
 
-	if (front->pc == pc && front->epoch == g.epoch && front->gen == cpu->cp15.tlb_gen)
+	/* Games drop their TLB hundreds of times a frame without moving the code:
+	 * if the page is still where it was, so is the block. */
+	if (front->pc == pc && front->epoch == g.epoch && (h = Arm9_FetchPtr(cpu, pc)) != NULL && h == front->host)
+	{
+		front->gen = cpu->cp15.tlb_gen;
 		return front->blk;
+	}
+	h	   = NULL;
 	bucket = hash_pc(pc) & g.bucket_mask;
 	for (uint32_t i = g.buckets[bucket]; i; i = blk->next)
 	{
@@ -1583,13 +1612,19 @@ static block_t* lookup(ARM9* cpu, uint32_t pc)
 		h = blk->gen == cpu->cp15.tlb_gen ? blk->host : Arm9_FetchPtr(cpu, pc);
 		if (!h)
 			return NULL;
+		/* only the generation moved on: the same unwritten memory is still there */
+		if (blk->epoch == g.epoch && blk->host == h)
+		{
+			blk->gen = cpu->cp15.tlb_gen;
+			return remember(front, cpu, pc, blk);
+		}
 		g.st_revalidated++;
 		if (same_code(h, blk))
 		{
 			blk->epoch = g.epoch;
 			blk->gen   = cpu->cp15.tlb_gen;
 			blk->host  = h;
-			mark_code(h, pc);
+			mark_code(h, blk);
 			return remember(front, cpu, pc, blk);
 		}
 		stale = blk;
@@ -1638,7 +1673,7 @@ static block_t* lookup(ARM9* cpu, uint32_t pc)
 			blk->epoch = g.epoch;
 			blk->gen   = cpu->cp15.tlb_gen;
 			blk->host  = h;
-			mark_code(h, pc);
+			mark_code(h, blk);
 			remember(front, cpu, pc, blk);
 			if (fresh)
 				precompile(cpu, blk);
@@ -1667,7 +1702,6 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 	if (!init())
 		return Jit_RunLean(cpu, stop, irqLines, irq, ctx);
 	g.irq = irqLines;
-	g.epoch++;
 	if (++g.calls % JIT_LOG_INTERVAL == 0)
 	{
 		Log_Info("V.Flash JIT",
@@ -1688,17 +1722,29 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 	}
 	while (cpu->cycles < stop)
 	{
-		block_t* blk = NULL;
+		front_t* front = NULL;
 
 		/* Blocks start at branch targets, so while cold code is being
 		 * interpreted in a straight line there is nothing to look up. */
 		if (!straight && !(irqLines[0] | irqLines[1]) && !(cpu->cpsr & ARM9_FLAG_T) && !(cpu->r[15] & 3))
-			blk = lookup(cpu, cpu->r[15]);
-		if (blk && cpu->cycles + blk->cyc_guard < stop)
 		{
-			g.cur	   = blk;
-			g.cur_host = blk->host;
-			uint32_t ran = blk->fn(cpu);
+			uint32_t pc = cpu->r[15];
+
+			front = front_of(pc);
+			if ((front->pc != pc || front->epoch != g.epoch || front->gen != cpu->cp15.tlb_gen) && !lookup(cpu, pc, front))
+				front = NULL;
+		}
+#ifdef DYN_CHECK
+		if (front && !same_code(Arm9_FetchPtr(cpu, cpu->r[15]), front->blk))
+		{
+			fprintf(stderr, "stale block %08X cycles %llu\n", front->pc, (unsigned long long)cpu->cycles);
+			abort();
+		}
+#endif
+		if (front && cpu->cycles + front->cyc_guard < stop)
+		{
+			g.cur		 = front->blk;
+			uint32_t ran = front->fn(cpu);
 
 			g.st_blocks++;
 			g.st_block_insns += ran;
@@ -1708,10 +1754,9 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 		else
 		{
 			uint32_t before = cpu->r[15];
-			bool cold		= !blk && !straight;
+			bool cold		= !front && !straight;
 
 			Arm9_Step(cpu);
-			g.epoch++;
 			g.st_stepped++;
 			n++;
 			if (irqLines[0] | irqLines[1])
@@ -1730,6 +1775,16 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
 bool ArmJit_Available(void)
 {
 	return false;
+}
+
+void ArmJit_Modified(void)
+{
+}
+
+void ArmJit_WrotePages(const void* host, uint32_t len)
+{
+	(void)host;
+	(void)len;
 }
 
 uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq, void* ctx)

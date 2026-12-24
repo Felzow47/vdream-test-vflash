@@ -1185,7 +1185,7 @@ QWidget* SettingsDialog::BuildEmulationGroup(int g)
 
 	w.threads = new QSpinBox(page);
 	w.threads->setRange(0, 64);
-	w.threads->setSpecialValueText(tr("All processor threads"));
+	w.threads->setSpecialValueText(tr("Automatic"));
 	w.threads->setValue(GroupValue("Emulation", g, "Threads", "0").toInt());
 	form->addRow(tr("Worker threads:"), w.threads);
 

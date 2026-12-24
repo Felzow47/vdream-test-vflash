@@ -45,6 +45,32 @@ uint64_t ArmJit_Run(ARM9* cpu, uint64_t stop, const int* irqLines, JitIrqFn irq,
  * instructions that went through the interpreter instead. */
 void ArmJit_GetStats(uint64_t* blocks, uint64_t* block_insns, uint64_t* stepped);
 
+/* Translated code stays valid until somebody writes to the memory it came
+ * from, so everything that writes guest memory has to say so: Wrote for a
+ * known range, Modified when the range is not known. The map holds one byte
+ * per 64-byte line of host memory that a valid block was read from. */
+#define ARMJIT_LINE_SHIFT 6
+#define ARMJIT_LINES (1u << 20)
+extern uint8_t ArmJit_CodeLines[ARMJIT_LINES];
+
+void ArmJit_Modified(void);
+
+/* For megabytes that may have been written: checks whole pages, a few too many. */
+void ArmJit_WrotePages(const void* host, uint32_t len);
+
+static inline void ArmJit_Wrote(const void* host, uint32_t len)
+{
+	uintptr_t first = (uintptr_t)host >> ARMJIT_LINE_SHIFT, last = ((uintptr_t)host + len - 1) >> ARMJIT_LINE_SHIFT;
+
+	for (; first <= last; first++)
+		if (ArmJit_CodeLines[first & (ARMJIT_LINES - 1)])
+		{
+			/* every block has to be checked again before it runs, which marks its lines again */
+			ArmJit_CodeLines[first & (ARMJIT_LINES - 1)] = 0;
+			ArmJit_Modified();
+		}
+}
+
 void ArmJit_Flush(void);
 void ArmJit_Shutdown(void);
 

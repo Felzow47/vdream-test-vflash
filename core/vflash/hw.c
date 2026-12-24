@@ -1489,6 +1489,7 @@ static void CdDeliver(HW* hw, int32_t lba)
 			return;
 		ptr		   = s[0x24 / 4];
 		int result = CddaDma_Sector(s, raw, hw->ram, RAM_SIZE, RAM_BASE);
+		ArmJit_Modified();
 		if (!(result & CDDA_DMA_DONE))
 			return;
 		if (result & CDDA_DMA_MARK)
@@ -1499,7 +1500,10 @@ static void CdDeliver(HW* hw, int32_t lba)
 		ptr		   = s[0x24 >> 2];
 		uint8_t* p = CdRam(hw, ptr, 4);
 		if (p)
+		{
 			memcpy(p, hdr, 4);
+			ArmJit_Wrote(p, 4);
+		}
 	}
 	else
 	{
@@ -1511,6 +1515,8 @@ static void CdDeliver(HW* hw, int32_t lba)
 		uint8_t* p = CdRam(hw, ptr, 2048);
 		if (p && !Cdrom_ReadSector(hw->cd, (uint32_t)lba, p))
 			memset(p, 0, 2048);
+		if (p)
+			ArmJit_Wrote(p, 2048);
 		dma += 2048;
 		if (dma + 2048 > end)
 			dma = start;
@@ -1550,6 +1556,7 @@ static void CdDeliver(HW* hw, int32_t lba)
 			memcpy(desc + 0x18, raw + 0x810, 0x120);
 		}
 	}
+	ArmJit_Wrote(desc, 0x138 + 294);
 	/* The target follows the Transfer, so a read that is paused and re-armed
 	 * (the driver backs off two tracks between bursts) picks up where it
 	 * left off. */
@@ -1735,7 +1742,11 @@ static void DmacRun(HW* hw, int ch)
 	uint32_t src = c[1], dst = c[2];
 	uint8_t *s = CdRam(hw, src, len), *d = CdRam(hw, dst, len);
 	if (s && d)
+	{
 		memmove(d, s, len);
+		if (len)
+			ArmJit_Wrote(d, len);
+	}
 	else
 	{
 		/* A device on one side: move it a word at a time over the Bus. */
@@ -3516,6 +3527,8 @@ void Hw_RamPoke(HW* hw, uint32_t offset, const void* data, uint32_t length)
 		return;
 	hw->touch++;
 	memcpy(hw->ram + offset, data, length);
+	if (length)
+		ArmJit_Wrote(hw->ram + offset, length);
 	for (uint32_t i = 0; i < length; i += 4)
 		PtStore(hw, RAM_BASE + offset + i);
 }
@@ -3529,6 +3542,7 @@ void Hw_Write32(void* ctx, uint32_t va, uint32_t v)
 	if (TLB_FAST(va, wr))
 	{
 		memcpy(TLB_HOST(va, wr), &v, 4);
+		ArmJit_Wrote(TLB_HOST(va, wr), 4);
 		return;
 	}
 	if (!TlbGet(hw, va, &pa))
@@ -3539,6 +3553,7 @@ void Hw_Write32(void* ctx, uint32_t va, uint32_t v)
 	if (p)
 	{
 		memcpy(p, &v, 4);
+		ArmJit_Wrote(p, 4);
 		PtStore(hw, pa);
 		return;
 	}
@@ -3554,6 +3569,7 @@ void Hw_Write16(void* ctx, uint32_t va, uint16_t v)
 	if (TLB_FAST(va, wr))
 	{
 		memcpy(TLB_HOST(va, wr), &v, 2);
+		ArmJit_Wrote(TLB_HOST(va, wr), 2);
 		return;
 	}
 	if (!TlbGet(hw, va, &pa))
@@ -3564,6 +3580,7 @@ void Hw_Write16(void* ctx, uint32_t va, uint16_t v)
 	if (p)
 	{
 		memcpy(p, &v, 2);
+		ArmJit_Wrote(p, 2);
 		PtStore(hw, pa);
 		return;
 	}
@@ -3578,6 +3595,7 @@ void Hw_Write8(void* ctx, uint32_t va, uint8_t v)
 	if (TLB_FAST(va, wr))
 	{
 		*TLB_HOST(va, wr) = v;
+		ArmJit_Wrote(TLB_HOST(va, wr), 1);
 		return;
 	}
 	if (!TlbGet(hw, va, &pa))
@@ -3588,6 +3606,7 @@ void Hw_Write8(void* ctx, uint32_t va, uint8_t v)
 	if (p)
 	{
 		*p = v;
+		ArmJit_Wrote(p, 1);
 		PtStore(hw, pa);
 		return;
 	}
@@ -4278,6 +4297,7 @@ bool Hw_LoadState(HW* hw, SaveStateReader read)
 	KeepLinks(hw, live);
 	KeepSession(hw, live);
 	free(live);
+	ArmJit_Modified();
 	if (!read(hw->ram, RAM_SIZE))
 		return false;
 

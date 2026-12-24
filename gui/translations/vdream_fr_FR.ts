@@ -1226,8 +1226,8 @@ Il a peut-être besoin du BIOS réel de la console, qui n'est pas configuré : a
         <translation>Threads :</translation>
     </message>
     <message>
-        <source>All processor threads</source>
-        <translation>Tous les threads du processeur</translation>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
     </message>
     <message>
         <source>Emulation speed:</source>
@@ -2716,8 +2716,8 @@ Sans indication de console, elle est déduite du fichier.</translation>
         <translation>Charger toute l'image disque en mémoire (démarrage plus lent, sans saccades de chargement ; nécessite jusqu'à environ 850 Mo de RAM)</translation>
     </message>
     <message>
-        <source>All processor threads</source>
-        <translation>Tous les threads du processeur</translation>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
     </message>
     <message>
         <source>Worker threads:</source>

@@ -59,7 +59,7 @@ extern "C"
 		int slowSpeed;
 		uint32_t frameSkip;
 		bool pauseOnFocusLoss;
-		int threads;	  /* 0 = every logical processor */
+		int threads;	  /* 0 = automatic */
 		bool skipIntro;	  /* V.Flash: skip the BIOS animation by itself */
 	} ConsoleSettings;
 

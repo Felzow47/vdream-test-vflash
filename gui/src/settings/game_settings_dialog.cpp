@@ -266,7 +266,7 @@ QWidget* GameSettingsDialog::BuildEmulationTab()
 		AddCheck(form, "Emulation", "PreloadDisc", tr("Load the disc into memory:"), false);
 		AddCheck(form, "Emulation", "SkipIntro", tr("Skip the boot intro:"), false);
 	}
-	AddSpin(form, "Emulation", "Threads", tr("Threads:"), 0, 64, 0, QString(), tr("All processor threads"));
+	AddSpin(form, "Emulation", "Threads", tr("Threads:"), 0, 64, 0, QString(), tr("Automatic"));
 	AddSpin(form, "Emulation", "Speed", tr("Emulation speed:"), 10, 800, 100, "%");
 	AddSpin(form, "Emulation", "FrameSkip", tr("Frame skip:"), 0, 9, 0);
 	AddCheck(form, "Emulation", "PauseOnFocusLoss", tr("Pause when the window loses focus:"), false);

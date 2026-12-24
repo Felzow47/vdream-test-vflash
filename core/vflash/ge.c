@@ -29,6 +29,7 @@
 #include "trace.h"
 #include "ge.h"
 #include "jit.h"
+#include "dynarec.h"
 #include "gpu_ge.h"
 #include "log.h"
 #include <stdio.h>
@@ -50,7 +51,10 @@ static void wr(GE* g, uint32_t a, uint32_t v)
 {
 	uint32_t o = a - RAM_BASE;
 	if (o < g->ram_size - 3)
+	{
 		memcpy(g->ram + o, &v, 4);
+		ArmJit_Wrote(g->ram + o, 4);
+	}
 }
 
 /* ---- internal resolution ------------------------------------------------
@@ -287,6 +291,9 @@ static uint16_t* HiPx(GE* g, int x, int y)
 #define ZAT(x, y) (pk > 1 ? &hz[(size_t)(y) * (size_t)ZDIM + (size_t)(x)] : &zbuf[(y) * 1024 + (x)])
 #define AAT(x, y) (pk > 1 ? &ha[(size_t)(y) * (size_t)ZDIM + (size_t)(x)] : &abuf[(y) * 1024 + (x)])
 
+#define SURFACE_ROWS 4096 /* the rows games use; anything drawn further down is reported in s_far */
+static int s_far;
+
 /* The guest's surface in RAM, whichever pass is running. Textures and
  * palettes are always read from here: they are guest data, and the shadow
  * (which has no palette rows and no uploaded textures) is only a draw target. */
@@ -294,6 +301,8 @@ static uint16_t* NatPx(GE* g, int x, int y)
 {
 	if (x < 0 || x > 1023 || y < g->top)
 		return NULL;
+	if (y >= SURFACE_ROWS)
+		s_far = 1;
 	uint32_t a = g->surface + (uint32_t)(y >> 3) * 16384 + (uint32_t)(x >> 5) * 512 + (uint32_t)(y & 7) * 64 +
 				 (uint32_t)(x & 31) * 2;
 	uint32_t o = a - RAM_BASE;
@@ -1427,6 +1436,8 @@ static uint32_t SpriteNativeGeneric(SpriteJob* j, int ya, int yb)
 
 		if (yy < g->top)
 			continue;
+		if (yy >= SURFACE_ROWS)
+			s_far = 1;
 		row = g->surface + (uint32_t)(yy >> 3) * 16384 + (uint32_t)(yy & 7) * 64 - RAM_BASE;
 		trow = tc.ok ? TexRowOffset(v0 + y) : 0;
 		for (int x = xs; x < w; x++)
@@ -4189,7 +4200,18 @@ void Ge_Run(GE* g, uint32_t list)
 	prev_w = prev_pc = 0;
 	if (list - RAM_BASE >= g->ram_size)
 		return; /* the ROM kicks list 0 at boot */
+	s_far = 0;
 	Run(g, list, 0, 0);
+	{
+		/* tell the translator which memory may have been drawn over */
+		uint32_t from = g->surface + (uint32_t)(g->top >> 3) * 16384 - RAM_BASE;
+		uint32_t len  = (uint32_t)(SURFACE_ROWS / 8 - (g->top >> 3)) * 16384;
+
+		if (s_far || g->top < 0 || g->top >= SURFACE_ROWS || from >= g->ram_size)
+			ArmJit_Modified();
+		else
+			ArmJit_WrotePages(g->ram + (from & ~0xFFFu), len < g->ram_size - from ? len + 0x1000 : g->ram_size - (from & ~0xFFFu));
+	}
 	if (gpu_on)
 		GpuGe_Flush();
 }

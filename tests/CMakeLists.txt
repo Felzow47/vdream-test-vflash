@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2025-2026 FODSOFT. Neo Fodere de Frutos
 # SPDX-License-Identifier: GPL-3.0+
 
+add_executable(vflash_bench EXCLUDE_FROM_ALL vflash_bench.c)
+target_link_libraries(vflash_bench PRIVATE vdreamcore_static)
+
 # The generators run on the machine that builds: with a target of another architecture (Windows on ARM
 # built on an x64 runner, for one) the compiler of the project makes programs that cannot run here.
 set(_vd_cross ${CMAKE_CROSSCOMPILING})

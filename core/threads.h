@@ -13,7 +13,7 @@ extern "C"
 
 	typedef void (*ThreadsRangeFn)(uint32_t begin, uint32_t end, void* user);
 
-	/* 0 uses every logical processor. Safe to call again with another count. */
+	/* 0 picks a sensible number for this processor. Safe to call again with another count. */
 	void Threads_Init(uint32_t count);
 	void Threads_Shutdown(void);
 	uint32_t Threads_Count(void);

@@ -1226,8 +1226,8 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
         <translation>Hilos:</translation>
     </message>
     <message>
-        <source>All processor threads</source>
-        <translation>Todos los hilos del procesador</translation>
+        <source>Automatic</source>
+        <translation>Automático</translation>
     </message>
     <message>
         <source>Emulation speed:</source>
@@ -2716,8 +2716,8 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
         <translation>Cargar toda la imagen del disco en memoria (arranca más lento, sin tirones de carga; necesita hasta unos 850 MB de RAM)</translation>
     </message>
     <message>
-        <source>All processor threads</source>
-        <translation>Todos los hilos del procesador</translation>
+        <source>Automatic</source>
+        <translation>Automático</translation>
     </message>
     <message>
         <source>Worker threads:</source>

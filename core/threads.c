@@ -52,6 +52,7 @@ typedef CONDITION_VARIABLE Cond;
 #		define COND_DESTROY(c) ((void)0)
 #		define COND_WAIT(c, m) SleepConditionVariableCS(c, m, INFINITE)
 #		define COND_WAKE_ALL(c) WakeAllConditionVariable(c)
+#		define COND_WAKE_ONE(c) WakeConditionVariable(c)
 #	else
 #		include <pthread.h>
 #		include <unistd.h>
@@ -66,11 +67,14 @@ typedef pthread_cond_t Cond;
 #		define COND_DESTROY(c) pthread_cond_destroy(c)
 #		define COND_WAIT(c, m) pthread_cond_wait(c, m)
 #		define COND_WAKE_ALL(c) pthread_cond_broadcast(c)
+#		define COND_WAKE_ONE(c) pthread_cond_signal(c)
 #	endif
 
 #	define MAX_WORKERS 63
-#	define SPIN_ITERATIONS 6000
+#	define SPIN_ITERATIONS 100
 #	define CHUNKS_PER_THREAD 4
+/* The loops are short: more threads than this spend more time waking up than working. */
+#	define AUTO_THREADS 4
 
 static inline void CpuRelax(void)
 {
@@ -208,7 +212,7 @@ void Threads_Init(uint32_t count)
 
 	Threads_Shutdown();
 	if (count == 0)
-		count = HostCount();
+		count = HostCount() < AUTO_THREADS ? HostCount() : AUTO_THREADS;
 	if (count > MAX_WORKERS + 1)
 		count = MAX_WORKERS + 1;
 	p->quit		  = 0;
@@ -267,7 +271,9 @@ void Threads_ParallelFor(uint32_t count, uint32_t minChunk, ThreadsRangeFn fn, v
 	p->next		= 0;
 	p->pending	= (count + p->chunk - 1) / p->chunk;
 	p->generation++;
-	COND_WAKE_ALL(&p->wake);
+	/* the caller works too; one left asleep simply joins a later loop */
+	for (uint32_t i = 1; i < parts; i++)
+		COND_WAKE_ONE(&p->wake);
 	MUTEX_UNLOCK(&p->lock);
 	Drain(p);
 	MUTEX_LOCK(&p->lock);

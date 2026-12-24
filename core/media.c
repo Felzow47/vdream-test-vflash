@@ -31,17 +31,30 @@ static const char* const s_archiveExt[] = {".zip", ".7z",  ".rar", ".tar", ".gz"
 										   ".xz",  ".txz", ".zst", ".lz",  ".lzma", ".cab", ".z",   NULL};
 
 #define MAX_TRACKED 256
-static char s_temp[MAX_TRACKED][1024]; /* extracted files, in creation order */
-static int	s_ntemp;
-static char s_dirs[MAX_TRACKED][1024];
-static int	s_ndirs;
-static char s_root[1024];
-static struct /* the archive the extracted files came from, and what was chosen in it */
+typedef struct
 {
-	char path[1024], out[1024];
-	long long size, mtime;
-	Console console;
-} s_last;
+	char temp[MAX_TRACKED][1024]; /* extracted files, in creation order */
+	int	 ntemp;
+	char dirs[MAX_TRACKED][1024];
+	int	 ndirs;
+	char root[1024];
+	struct /* the archive the extracted files came from, and what was chosen in it */
+	{
+		char path[1024], out[1024];
+		long long size, mtime;
+		Console console;
+	} last;
+	char buf[1 << 20];
+} Unpacked;
+
+/* The library checks archives in the background while a game may be running from its own unpacked files. */
+static Unpacked s_game, s_scan;
+static THREAD_LOCAL Unpacked* s_now = &s_game;
+
+void Media_UseScanFolder(bool enable)
+{
+	s_now = enable ? &s_scan : &s_game;
+}
 
 const char* Media_ArchiveExtensions(void)
 {
@@ -125,46 +138,47 @@ static void MakeDirs(const char* path)
 		{
 			char c = tmp[i];
 			tmp[i] = 0;
-			if (!IsDir(tmp) && MKDIR(tmp) == 0 && s_ndirs < MAX_TRACKED)
-				snprintf(s_dirs[s_ndirs++], sizeof s_dirs[0], "%s", tmp);
+			if (!IsDir(tmp) && MKDIR(tmp) == 0 && s_now->ndirs < MAX_TRACKED)
+				snprintf(s_now->dirs[s_now->ndirs++], sizeof s_now->dirs[0], "%s", tmp);
 			tmp[i] = c;
 		}
-	if (!IsDir(tmp) && MKDIR(tmp) == 0 && s_ndirs < MAX_TRACKED)
-		snprintf(s_dirs[s_ndirs++], sizeof s_dirs[0], "%s", tmp);
+	if (!IsDir(tmp) && MKDIR(tmp) == 0 && s_now->ndirs < MAX_TRACKED)
+		snprintf(s_now->dirs[s_now->ndirs++], sizeof s_now->dirs[0], "%s", tmp);
 }
 
 void Media_Cleanup(void)
 {
-	for (int i = s_ntemp - 1; i >= 0; i--)
-		remove(s_temp[i]);
-	for (int i = s_ndirs - 1; i >= 0; i--)
-		rmdir(s_dirs[i]);
-	if (*s_root)
-		rmdir(s_root);
-	s_ntemp = s_ndirs = 0;
-	s_root[0]		  = 0;
-	s_last.path[0]	  = 0;
+	for (int i = s_now->ntemp - 1; i >= 0; i--)
+		remove(s_now->temp[i]);
+	for (int i = s_now->ndirs - 1; i >= 0; i--)
+		rmdir(s_now->dirs[i]);
+	if (*s_now->root)
+		rmdir(s_now->root);
+	s_now->ntemp = s_now->ndirs = 0;
+	s_now->root[0]		  = 0;
+	s_now->last.path[0]	  = 0;
 }
 
 static bool MakeRoot(void)
 {
 	char base[1100];
 
-	if (*s_root)
+	if (*s_now->root)
 		return true;
 	Validate_TempDir(base, sizeof base);
-	if (strlen(base) > sizeof s_root - 32)
+	if (strlen(base) > sizeof s_now->root - 32)
 		return false;
 	for (char* p = base; *p; p++)
 		if (*p == '\\')
 			*p = '/';
 #ifdef _WIN32
-	snprintf(s_root, sizeof s_root, "%s/vdream-%lu", base, (unsigned long)GetCurrentProcessId());
+	snprintf(s_now->root, sizeof s_now->root, "%s/vdream-%lu%s", base, (unsigned long)GetCurrentProcessId(),
+			 s_now == &s_scan ? "-scan" : "");
 #else
-	snprintf(s_root, sizeof s_root, "%s/vdream-%ld", base, (long)getpid());
+	snprintf(s_now->root, sizeof s_now->root, "%s/vdream-%ld%s", base, (long)getpid(), s_now == &s_scan ? "-scan" : "");
 #endif
-	MakeDirs(s_root);
-	return IsDir(s_root);
+	MakeDirs(s_now->root);
+	return IsDir(s_now->root);
 }
 
 /* Archive paths are untrusted: refuse absolute paths, drive letters and "..". */
@@ -210,6 +224,64 @@ static Kind Classify(Console console, const char* name)
 	return KIND_NONE;
 }
 
+static uint32_t Le(const uint8_t* p, int bytes)
+{
+	uint32_t v = 0;
+
+	while (bytes--)
+		v = v << 8 | p[bytes];
+	return v;
+}
+
+/* A .zip lists the CRC-32 of every file in it, at its end: nothing has to be unpacked. */
+bool Media_ZipHasKnownGame(Console console, const char* path)
+{
+	uint8_t	 tail[22 + 4096], *dir = NULL;
+	uint32_t size = 0, start = 0, at = 0;
+	long	 end, from;
+	size_t	 got;
+	bool	 known = false;
+	FILE*	 f;
+
+	if (strcasecmp(Ext(path), ".zip") || !(f = FileOpen(path, "rb")))
+		return false;
+	/* shortcut: archives over 2 GB or with a comment over 4 KB are unpacked instead, read more if they turn up */
+	if (fseek(f, 0, SEEK_END) != 0 || (end = ftell(f)) < 22)
+		goto done;
+	from = end > (long)sizeof tail ? end - (long)sizeof tail : 0;
+	if (fseek(f, from, SEEK_SET) != 0 || (got = fread(tail, 1, sizeof tail, f)) < 22)
+		goto done;
+	for (size_t i = got - 22 + 1; i-- > 0 && !size;)
+		if (!memcmp(tail + i, "PK\5\6", 4))
+		{
+			size  = Le(tail + i + 12, 4);
+			start = Le(tail + i + 16, 4);
+		}
+	if (!size || size > (1u << 20) || start > (uint32_t)end || size > (uint32_t)end - start || !(dir = malloc(size)) ||
+		fseek(f, (long)start, SEEK_SET) != 0 || fread(dir, 1, size, f) != size)
+		goto done;
+	while (!known && size - at >= 46 && !memcmp(dir + at, "PK\1\2", 4))
+	{
+		const uint8_t* e = dir + at;
+		uint32_t	   n = Le(e + 28, 2), next = 46 + n + Le(e + 30, 2) + Le(e + 32, 2);
+		char		   name[1024];
+
+		if (next > size - at)
+			break;
+		if (n < sizeof name)
+		{
+			memcpy(name, e + 46, n);
+			name[n] = 0;
+			known	= Classify(console, name) != KIND_NONE && Validate_IsKnown(console, NULL, true, Le(e + 16, 4));
+		}
+		at += next;
+	}
+done:
+	free(dir);
+	fclose(f);
+	return known;
+}
+
 #ifdef VDREAM_HAVE_ARCHIVE
 
 typedef struct
@@ -224,13 +296,13 @@ typedef struct
 static bool ExtractEntry(struct archive* a, const char* dest, long long* size)
 {
 	FILE*	f = FileOpen(dest, "wb");
-	static char buf[1 << 20];
+	char*	buf = s_now->buf;
 	la_ssize_t n;
 	long long  total = 0;
 
 	if (!f)
 		return false;
-	while ((n = archive_read_data(a, buf, sizeof buf)) > 0)
+	while ((n = archive_read_data(a, buf, sizeof s_now->buf)) > 0)
 	{
 		if (fwrite(buf, 1, (size_t)n, f) != (size_t)n)
 		{
@@ -304,15 +376,15 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 				goto done;
 			}
 		}
-		if (nfound >= 64 || s_ntemp >= MAX_TRACKED - 1)
+		if (nfound >= 64 || s_now->ntemp >= MAX_TRACKED - 1)
 			break;
 		/* V.Flash: keep the sub-folders so a cue finds its bins. V.Smile: flat. */
 		if (wantAll)
-			snprintf(dest, sizeof dest, "%s/%s", s_root, name);
+			snprintf(dest, sizeof dest, "%s/%s", s_now->root, name);
 		else
 		{
 			const char* base = strrchr(name, '/');
-			snprintf(dest, sizeof dest, "%s/%d_%s", s_root, nfound, base ? base + 1 : name);
+			snprintf(dest, sizeof dest, "%s/%d_%s", s_now->root, nfound, base ? base + 1 : name);
 		}
 		for (char* p = dest; *p; p++)
 			if (*p == '\\')
@@ -332,7 +404,7 @@ static MediaStatus ResolveArchive(Console console, const char* path, char* out, 
 			long long sz  = 0;
 			Extracted* x = &found[nfound];
 
-			snprintf(s_temp[s_ntemp++], sizeof s_temp[0], "%s", dest);
+			snprintf(s_now->temp[s_now->ntemp++], sizeof s_now->temp[0], "%s", dest);
 			if (!ExtractEntry(a, dest, &sz))
 			{
 				Log_Warn("Media", "extracting %s failed: %s", name, archive_error_string(a));
@@ -413,20 +485,20 @@ MediaStatus Media_Resolve(Console console, const char* path, char* out, size_t o
 
 		if (stat(path, &st) != 0)
 			return MEDIA_NOT_FOUND;
-		if (*s_last.path && s_last.console == console && !strcmp(s_last.path, path) && s_last.size == (long long)st.st_size &&
-			s_last.mtime == (long long)st.st_mtime && stat(s_last.out, &st) == 0)
+		if (*s_now->last.path && s_now->last.console == console && !strcmp(s_now->last.path, path) && s_now->last.size == (long long)st.st_size &&
+			s_now->last.mtime == (long long)st.st_mtime && stat(s_now->last.out, &st) == 0)
 		{
-			snprintf(out, outSize, "%s", s_last.out);
+			snprintf(out, outSize, "%s", s_now->last.out);
 			return MEDIA_OK;
 		}
 		status = ResolveArchive(console, path, out, outSize);
 		if (status == MEDIA_OK)
 		{
-			snprintf(s_last.path, sizeof s_last.path, "%s", path);
-			snprintf(s_last.out, sizeof s_last.out, "%s", out);
-			s_last.size	   = (long long)st.st_size;
-			s_last.mtime   = (long long)st.st_mtime;
-			s_last.console = console;
+			snprintf(s_now->last.path, sizeof s_now->last.path, "%s", path);
+			snprintf(s_now->last.out, sizeof s_now->last.out, "%s", out);
+			s_now->last.size	   = (long long)st.st_size;
+			s_now->last.mtime   = (long long)st.st_mtime;
+			s_now->last.console = console;
 		}
 		return status;
 #else

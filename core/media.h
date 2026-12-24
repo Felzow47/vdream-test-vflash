@@ -43,6 +43,12 @@ const char* Media_StatusText(MediaStatus status);
 /* Deletes everything Media_Resolve extracted. */
 void Media_Cleanup(void);
 
+/* For the calling thread: unpack into a folder apart from the running game's. One thread at a time. */
+void Media_UseScanFolder(bool enable);
+
+/* True when a .zip says it holds a listed game, without unpacking it. False: not known this way. */
+bool Media_ZipHasKnownGame(Console console, const char* path);
+
 /* Extensions the library scanner and the file dialogs should accept, as a
  * space-separated list of "*.ext" patterns for the given console. */
 const char* Media_GameExtensions(Console console);

@@ -19,7 +19,6 @@ extern "C"
 #include <QPointer>
 #include <QSet>
 #include <QThreadPool>
-#include <QTimer>
 #include <algorithm>
 #include <functional>
 #include <utility>
@@ -39,7 +38,7 @@ struct ScanParams
 struct ScanResult
 {
 	QVector<GameEntry> found;
-	QVector<GameEntry> archives; /* not hashed by the worker: see LibraryModel::NextArchive */
+	QVector<GameEntry> archives; /* checked last: one that has to be unpacked takes seconds */
 };
 
 /* One answer per file and version of it, for the whole session. Disc images are
@@ -49,40 +48,22 @@ struct ScanResult
 QMutex s_hashLock;
 QHash<QString, bool> s_listed;
 
-enum class Probe
-{
-	Yes,
-	No,
-	Busy
-};
-
-/* Holds s_hashLock from construction (taken by the caller) to the end of the scope. */
-struct HashLockGuard
-{
-	~HashLockGuard() { s_hashLock.unlock(); }
-};
-
-Probe IsListed(Console console, const QFileInfo& info, bool wait)
+bool IsListed(Console console, const QFileInfo& info)
 {
 	const QString key = QString::number(console) + '|' + info.absoluteFilePath() + '|' + QString::number(info.size()) +
 						'|' + QString::number(info.lastModified().toMSecsSinceEpoch());
-
-	if (wait)
-		s_hashLock.lock();
-	else if (!s_hashLock.tryLock())
-		return (Probe::Busy);
-
-	HashLockGuard guard;
-	(void)guard;
+	const QMutexLocker guard(&s_hashLock);
 	const auto it = s_listed.constFind(key);
 
 	if (it != s_listed.constEnd())
-		return (it.value() ? Probe::Yes : Probe::No);
+		return (it.value());
 
+	Media_UseScanFolder(true);
 	const bool listed = Validate_GameCrc(console, info.absoluteFilePath().toUtf8().constData()) == VALIDATE_OK;
+	Media_UseScanFolder(false);
 
 	s_listed.insert(key, listed);
-	return (listed ? Probe::Yes : Probe::No);
+	return (listed);
 }
 
 bool IsArchive(const QFileInfo& info)
@@ -181,7 +162,7 @@ void ScanFolders(Console console, const ScanParams& params, const std::atomic_bo
 				out.archives.append(entry);
 				continue;
 			}
-			if (check && IsListed(console, info, true) != Probe::Yes)
+			if (check && !IsListed(console, info))
 			{
 				tick(0);
 				continue;
@@ -225,6 +206,12 @@ bool TitleLess(const GameEntry& a, const GameEntry& b)
 LibraryModel::LibraryModel(Console console, QObject* parent) : QAbstractListModel(parent), m_console(console)
 {
 	Rescan();
+}
+
+LibraryModel::~LibraryModel()
+{
+	if (m_cancel)
+		*m_cancel = true;
 }
 
 int LibraryModel::rowCount(const QModelIndex& parent) const
@@ -285,7 +272,6 @@ void LibraryModel::Rescan()
 	if (m_cancel)
 		*m_cancel = true; /* the scan in flight is out of date */
 	m_cancel = std::make_shared<std::atomic_bool>(false);
-	m_archives.clear();
 	++m_generation;
 	m_onlyKnown = !settings.ShowAllGames();
 	m_done		= 0;
@@ -307,7 +293,16 @@ void LibraryModel::Rescan()
 	const std::shared_ptr<std::atomic_bool> cancel		= m_cancel;
 	const QPointer<LibraryModel> self(this);
 
-	QThreadPool::globalInstance()->start(
+	/* One at a time: the tabs look at the same folders, and a small PC has other things to do. */
+	static QThreadPool* const pool = []()
+	{
+		QThreadPool* p = new QThreadPool(qApp);
+
+		p->setMaxThreadCount(1);
+		return (p);
+	}();
+
+	pool->start(
 		[params, cancel, generation, self]()
 		{
 			ScanResult result;
@@ -340,13 +335,53 @@ void LibraryModel::Rescan()
 			}
 			if (*cancel)
 				return;
-			std::sort(result.found.begin(), result.found.end(), TitleLess);
-			QMetaObject::invokeMethod(qApp, [self, generation, result]()
-									  {
-										  if (self)
-											  self->Finish(generation, result.found, result.archives);
-									  },
-									  Qt::QueuedConnection);
+
+			/* The list is shown once, complete, unless some archives take long: those are added one by one. */
+			auto show = [&](bool last)
+			{
+				QMetaObject::invokeMethod(qApp, [self, generation, found = result.found, last]()
+										  {
+											  if (self)
+												  self->Finish(generation, found, last);
+										  },
+										  Qt::QueuedConnection);
+			};
+			QElapsedTimer waited;
+			bool shown = false;
+
+			waited.start();
+			for (const GameEntry& entry : std::as_const(result.archives))
+			{
+				if (*cancel)
+					return;
+				if (!shown && waited.elapsed() > 300)
+				{
+					show(false);
+					shown = true;
+				}
+
+				const bool listed = IsListed(entry.console, QFileInfo(entry.filePath));
+
+				if (listed && !shown)
+					result.found.append(entry);
+				else if (listed)
+					QMetaObject::invokeMethod(qApp, [self, generation, entry]()
+											  {
+												  if (self && generation == self->m_generation)
+													  self->Insert(entry);
+											  },
+											  Qt::QueuedConnection);
+				tick(0);
+			}
+			if (!shown)
+				show(true);
+			else
+				QMetaObject::invokeMethod(qApp, [self, generation]()
+										  {
+											  if (self)
+												  self->Done(generation);
+										  },
+										  Qt::QueuedConnection);
 		});
 }
 
@@ -359,53 +394,36 @@ void LibraryModel::Progress(quint64 generation, int done, int total)
 	emit ScanStateChanged();
 }
 
-void LibraryModel::Finish(quint64 generation, const QVector<GameEntry>& found, const QVector<GameEntry>& archives)
+void LibraryModel::Finish(quint64 generation, const QVector<GameEntry>& found, bool last)
 {
 	if (generation != m_generation)
 		return;
-	QVector<GameEntry> entries = found;
+	QVector<GameEntry> entries;
+	QSet<QString> paths;
 
-	for (GameEntry& e : entries)
+	/* The same file may come from two consoles' folders (one root for everything). */
+	for (GameEntry e : found)
+	{
+		if (paths.contains(e.filePath))
+			continue;
+		paths.insert(e.filePath);
 		ApplyTitle(e);
+		entries.append(e);
+	}
 	std::sort(entries.begin(), entries.end(), TitleLess);
 	beginResetModel();
-	m_entries  = entries;
-	m_archives = archives;
+	m_entries = entries;
 	endResetModel();
-	m_scanning = !m_archives.isEmpty();
+	m_scanning = !last;
 	emit ScanStateChanged();
-	if (m_scanning)
-		QTimer::singleShot(0, this, [this, generation]() { NextArchive(generation); });
 }
 
-/* An archive is unpacked into a temporary folder by the core, which keeps one such
- * folder for the whole process: that has to stay on the UI thread, with the window
- * given a turn between two archives. */
-void LibraryModel::NextArchive(quint64 generation)
+void LibraryModel::Done(quint64 generation)
 {
-	if (generation != m_generation || m_archives.isEmpty())
+	if (generation != m_generation)
 		return;
-
-	const GameEntry entry = m_archives.takeFirst();
-	const Probe probe	  = IsListed(entry.console, QFileInfo(entry.filePath), false);
-
-	if (probe == Probe::Busy) /* another tab is hashing a disc: try this one again shortly */
-	{
-		m_archives.prepend(entry);
-		QTimer::singleShot(100, this, [this, generation]() { NextArchive(generation); });
-		return;
-	}
-	if (probe == Probe::Yes)
-		Insert(entry);
-	++m_done;
-	if (m_archives.isEmpty())
-	{
-		m_scanning = false;
-		emit ScanStateChanged();
-		return;
-	}
+	m_scanning = false;
 	emit ScanStateChanged();
-	QTimer::singleShot(0, this, [this, generation]() { NextArchive(generation); });
 }
 
 void LibraryModel::ApplyTitle(GameEntry& entry)

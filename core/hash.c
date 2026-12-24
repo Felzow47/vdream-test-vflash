@@ -164,7 +164,7 @@ bool Hash_File(const char* path, char sha1Hex[41], uint32_t* crc, uint64_t* size
 	uint32_t c = 0;
 	uint64_t n = 0;
 	size_t	 got;
-	static uint8_t buf[1 << 16];
+	uint8_t	 buf[1 << 14];
 
 	if (!f)
 		return false;

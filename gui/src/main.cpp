@@ -75,7 +75,7 @@ static void RemoveOldUnpackedGames()
 	for (const QFileInfo& dir : QDir(QString::fromUtf8(temp)).entryInfoList({"vdream-*"}, QDir::Dirs | QDir::NoSymLinks))
 	{
 		bool number		= false;
-		const uint pid = dir.fileName().mid(7).toUInt(&number);
+		const uint pid = dir.fileName().section('-', 1, 1).toUInt(&number);
 
 		if (!number || pid == 0)
 			continue;

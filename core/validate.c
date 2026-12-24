@@ -247,6 +247,8 @@ static ValidateResult CheckGame(Console console, const char* path, const char* u
 		mtime = (long long)st.st_mtime;
 		have  = CacheLookup(path, size, mtime, sha1, &crc);
 	}
+	if (!have && crcOnly && Media_ZipHasKnownGame(console, path)) /* the game itself is hashed when it is started */
+		return VALIDATE_OK;
 	if (!have)
 	{
 		char inner[1024];

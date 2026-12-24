@@ -50,6 +50,7 @@ class LibraryModel : public QAbstractListModel
 	};
 
 	explicit LibraryModel(Console console, QObject* parent = nullptr);
+	~LibraryModel() override;
 
 	int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 	QVariant data(const QModelIndex& index, int role) const override;
@@ -69,15 +70,14 @@ class LibraryModel : public QAbstractListModel
 	void ScanStateChanged(); /* started, moved on or finished */
 
   private:
-	void Finish(quint64 generation, const QVector<GameEntry>& found, const QVector<GameEntry>& archives);
-	void NextArchive(quint64 generation);
+	void Finish(quint64 generation, const QVector<GameEntry>& found, bool last);
+	void Done(quint64 generation);
 	void Progress(quint64 generation, int done, int total);
 	void Insert(GameEntry entry);
 	static void ApplyTitle(GameEntry& entry);
 
 	Console m_console;
 	QVector<GameEntry> m_entries;
-	QVector<GameEntry> m_archives; /* still to be checked here: archives are unpacked on the UI thread */
 	std::shared_ptr<std::atomic_bool> m_cancel;
 	quint64 m_generation = 0;
 	bool m_scanning		 = false;

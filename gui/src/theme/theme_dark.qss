@@ -211,8 +211,31 @@ QComboBox:focus, QLineEdit:focus {
 }
 QComboBox::drop-down {
 	border: none;
-	width: 20px;
+	width: 26px;
 }
+QComboBox::down-arrow {
+	image: url(:/theme/down_dark.png);
+	width: 10px;
+	height: 6px;
+}
+/* The native buttons do not follow the padding above: depending on the version of Windows and Qt they cut
+ * the number in half and kept the colours of the system's theme. */
+QSpinBox, QDoubleSpinBox {
+	padding-right: 30px;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::down-button {
+	subcontrol-origin: border;
+	width: 26px;
+	border: none;
+	background: transparent;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-position: top right; border-top-right-radius: 7px; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-position: bottom right; border-bottom-right-radius: 7px; }
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+	background: rgba(120, 120, 128, 0.3);
+}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url(:/theme/up_dark.png); width: 10px; height: 6px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url(:/theme/down_dark.png); width: 10px; height: 6px; }
 QComboBox QAbstractItemView {
 	background: rgba(44, 44, 46, 0.97);
 	border: 1px solid rgba(235, 235, 245, 0.15);
@@ -234,6 +257,7 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked {
 	background: #0A84FF;
 	border-color: #0A84FF;
 }
+QCheckBox::indicator:checked { image: url(:/theme/check.png); }
 
 QSlider::groove:horizontal {
 	height: 4px;

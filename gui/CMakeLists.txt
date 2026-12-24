@@ -126,7 +126,17 @@ qt_add_resources(vdream themes
 	FILES
 		src/theme/theme_light.qss
 		src/theme/theme_dark.qss
-		src/theme/theme_mobile.qss)
+		src/theme/theme_mobile.qss
+		src/theme/up_dark.png
+		src/theme/up_dark@2x.png
+		src/theme/down_dark.png
+		src/theme/down_dark@2x.png
+		src/theme/up_light.png
+		src/theme/up_light@2x.png
+		src/theme/down_light.png
+		src/theme/down_light@2x.png
+		src/theme/check.png
+		src/theme/check@2x.png)
 
 # Android has no folder next to the program for assets/ (icons, controller pictures): they go inside the app.
 if (ANDROID)

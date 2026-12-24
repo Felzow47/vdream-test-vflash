@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "platform/dialogs.h"
+#include "core_texts.h"
 #include "app_paths.h"
 #include "embedded_game_widget.h"
 #include "theme/blue_style.h"
@@ -820,7 +821,7 @@ void EmbeddedGameWidget::OnTick()
 								   {
 									   QMessageBox box(noBios ? QMessageBox::Critical : QMessageBox::Warning,
 													   noBios ? tr("BIOS missing") : tr("Cannot open the game"),
-													   QString::fromUtf8(Core_StatusText(st)), QMessageBox::Ok, window());
+													   CoreTexts::Shown(QString::fromUtf8(Core_StatusText(st))), QMessageBox::Ok, window());
 									   QPushButton* open = noBios ? box.addButton(tr("Open BIOS settings"), QMessageBox::ActionRole) : nullptr;
 
 									   Dialogs::Exec(&box);
@@ -844,7 +845,7 @@ void EmbeddedGameWidget::OnTick()
 	{
 		if (const char* fault = Core_GetFault())
 		{
-			const QString text = QString::fromUtf8(fault);
+			const QString text = CoreTexts::Shown(QString::fromUtf8(fault));
 
 			m_faultShown = true; /* the popup runs its own event loop: do not re-enter */
 			QTimer::singleShot(0, this, [this, text]() { ReportFault(text); });
@@ -1033,7 +1034,7 @@ void EmbeddedGameWidget::SaveSlot()
 {
 	const StateResult r = Core_SaveState(StatePath(m_slot).toUtf8().constData());
 
-	Message(r == STATE_OK ? tr("State saved to slot %1").arg(m_slot) : tr("Save failed: %1").arg(State_ResultText(r)));
+	Message(r == STATE_OK ? tr("State saved to slot %1").arg(m_slot) : tr("Save failed: %1").arg(CoreTexts::Shown(QString::fromUtf8(State_ResultText(r)))));
 }
 
 void EmbeddedGameWidget::LoadSlot()
@@ -1045,7 +1046,7 @@ void EmbeddedGameWidget::LoadSlot()
 	else if (r == STATE_ERR_IO)
 		Message(tr("Slot %1 is empty").arg(m_slot));
 	else
-		Message(tr("Cannot load slot %1: %2").arg(m_slot).arg(State_ResultText(r)));
+		Message(tr("Cannot load slot %1: %2").arg(m_slot).arg(CoreTexts::Shown(QString::fromUtf8(State_ResultText(r)))));
 }
 
 void EmbeddedGameWidget::Screenshot()
@@ -1183,7 +1184,7 @@ void EmbeddedGameWidget::HandleHotkey(Hotkey key)
 		case HK_NEXT_FILTER:
 			m_filter	 = (ScreenFilter)((m_filter + 1) % FILTER_COUNT);
 			m_needsScale = true;
-			Message(tr("Filter: %1").arg(ScreenFilter_Name(m_filter)));
+			Message(tr("Filter: %1").arg(CoreTexts::Shown(QString::fromUtf8(ScreenFilter_Name(m_filter)))));
 			break;
 		case HK_RESOLUTION_UP:
 			ChangeResolution(1);

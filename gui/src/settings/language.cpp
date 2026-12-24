@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "language.h"
-#include "settings_manager.h"
+#include "app_paths.h"
 #include <QCoreApplication>
 #include <QLibraryInfo>
 #include <QLocale>
+#include <QSettings>
 #include <QTranslator>
 
 namespace
@@ -39,7 +40,9 @@ QStringList Available()
 
 void Install()
 {
-	const QString name = Resolve(SettingsManager::Instance().Language());
+	/* Read straight from the file: the updater, which has no SettingsManager, uses this too. */
+	const QSettings settings(AppPaths::DataDir() + "/vdream.ini", QSettings::IniFormat);
+	const QString name = Resolve(settings.value("Interface/Language", "auto").toString());
 
 	if (name == "en")
 		return;

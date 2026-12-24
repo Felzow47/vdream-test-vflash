@@ -485,6 +485,74 @@
         <source>The file could not be written.</source>
         <translation>No se pudo escribir el archivo.</translation>
     </message>
+    <message>
+        <source>Cheats</source>
+        <translation>Trucos</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>En vivo</translation>
+    </message>
+    <message>
+        <source>Follow the game: the picture is renewed all the time. Picking a draw call turns it off.</source>
+        <translation>Sigue el juego: la imagen se renueva continuamente. Elegir una llamada de dibujo lo desactiva.</translation>
+    </message>
+    <message>
+        <source>On, every part sits where the scene puts it (a character shows assembled). Off, each part is shown in its own space, centred on its origin.</source>
+        <translation>Activado, cada parte se coloca donde la pone la escena (un personaje aparece montado). Desactivado, cada parte se muestra en su propio espacio, centrada en su origen.</translation>
+    </message>
+    <message>
+        <source>Capture frame</source>
+        <translation>Capturar fotograma</translation>
+    </message>
+    <message>
+        <source>Frame all</source>
+        <translation>Encuadrar todo</translation>
+    </message>
+    <message>
+        <source>All draw calls</source>
+        <translation>Todas las llamadas de dibujo</translation>
+    </message>
+    <message>
+        <source>Textured only</source>
+        <translation>Solo con textura</translation>
+    </message>
+    <message>
+        <source>Small objects (characters, items)</source>
+        <translation>Objetos pequeños (personajes, objetos)</translation>
+    </message>
+    <message>
+        <source>The scenery is made of the biggest draw calls; a character or an item is small and textured.</source>
+        <translation>El escenario lo forman las llamadas de dibujo más grandes; un personaje o un objeto es pequeño y tiene textura.</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Seleccionar todo</translation>
+    </message>
+    <message>
+        <source>Select same texture</source>
+        <translation>Seleccionar la misma textura</translation>
+    </message>
+    <message>
+        <source>Picks every draw call that uses the texture of the first one picked: the parts of a character share one.</source>
+        <translation>Elige todas las llamadas de dibujo que usan la textura de la primera elegida: las partes de un personaje comparten una.</translation>
+    </message>
+    <message>
+        <source>Capture a frame to see its models.</source>
+        <translation>Captura un fotograma para ver sus modelos.</translation>
+    </message>
+    <message>
+        <source>, texture %1x%2 (T%3)</source>
+        <translation>, textura %1x%2 (T%3)</translation>
+    </message>
+    <message>
+        <source>%1 draw calls captured, %2 shown, %3 triangles. Drag to orbit, right-drag to pan, wheel to zoom, WASD to fly, F to frame it.</source>
+        <translation>%1 llamadas de dibujo capturadas, %2 mostradas, %3 triángulos. Arrastra para girar, arrastra con el botón derecho para desplazar, rueda para el zoom, WASD para volar, F para encuadrar.</translation>
+    </message>
+    <message>
+        <source>No geometry has been captured. Turn on "Capture geometry" while a V.Flash game is drawing 3D, then press "Capture frame".</source>
+        <translation>No se ha capturado geometría. Activa «Capturar geometría» mientras un juego de V.Flash dibuja en 3D y pulsa «Capturar fotograma».</translation>
+    </message>
 </context>
 <context>
     <name>DiscFsDialog</name>
@@ -2019,6 +2087,22 @@ Compílala con '%2'.</translation>
         <source>About V.Dream</source>
         <translation>Acerca de V.Dream</translation>
     </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Oscuro</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Lista</translation>
+    </message>
+    <message>
+        <source>Covers</source>
+        <translation>Carátulas</translation>
+    </message>
 </context>
 <context>
     <name>ModelView</name>
@@ -2027,6 +2111,10 @@ Compílala con '%2'.</translation>
 Turn on capture and let a 3D scene run.</source>
         <translation>Aún no se ha capturado nada.
 Activa la captura y deja que se ejecute una escena 3D.</translation>
+    </message>
+    <message>
+        <source>Drag: orbit   Right drag: pan   Wheel: zoom   WASD: fly   F: frame all</source>
+        <translation>Arrastrar: girar   Botón derecho: desplazar   Rueda: zoom   WASD: volar   F: encuadrar todo</translation>
     </message>
 </context>
 <context>
@@ -2390,6 +2478,58 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
         <source>That file could not be read.</source>
         <translation>No se pudo leer ese archivo.</translation>
     </message>
+    <message>
+        <source>The installer could not be started (was the administrator prompt declined?).</source>
+        <translation>No se pudo iniciar el instalador (¿se rechazó la solicitud de administrador?).</translation>
+    </message>
+    <message>
+        <source>The installer finished with an error (code %1).</source>
+        <translation>El instalador terminó con un error (código %1).</translation>
+    </message>
+    <message>
+        <source>The program folder is write protected. Update with the installer package (vdream-x.y.z-windows-installer.exe) instead of the portable zip.</source>
+        <translation>La carpeta del programa está protegida contra escritura. Actualiza con el instalador (vdream-x.y.z-windows-installer.exe) en lugar del zip portátil.</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>sí</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>no</translation>
+    </message>
+    <message>
+        <source>Path: %1
+It exists: %2
+It can be read: %3
+Access to all files: %4
+Volumes in /storage: %5</source>
+        <translation>Ruta: %1
+Existe: %2
+Se puede leer: %3
+Acceso a todos los archivos: %4
+Volúmenes en /storage: %5</translation>
+    </message>
+    <message>
+        <source>(none visible)</source>
+        <translation>(ninguno visible)</translation>
+    </message>
+    <message>
+        <source>That file could not be read.
+
+%1</source>
+        <translation>No se pudo leer ese archivo.
+
+%1</translation>
+    </message>
+    <message>
+        <source>Files can only be saved in a folder of the phone's storage that V.Dream can read. Choose another folder.</source>
+        <translation>Los archivos solo se pueden guardar en una carpeta del almacenamiento del teléfono que V.Dream pueda leer. Elige otra carpeta.</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Atrás</translation>
+    </message>
 </context>
 <context>
     <name>RaDialog</name>
@@ -2717,7 +2857,7 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
     </message>
     <message>
         <source>4:3: keeps the console's picture shape. frame: keeps the pixel shape of the emulated frame. stretch: fills the whole window, with no black borders.</source>
-        <translation>4:3: mantiene la forma de imagen de la consola. frame: mantiene la forma de píxel del fotograma emulado. stretch: llena toda la ventana, sin bordes negros.</translation>
+        <translation>4:3: mantiene la forma de imagen de la consola. imagen: mantiene la forma de píxel del fotograma emulado. estirado: llena toda la ventana, sin bordes negros.</translation>
     </message>
     <message>
         <source>Aspect ratio (landscape):</source>
@@ -3183,6 +3323,34 @@ Sin indicar consola, se deduce del archivo.|Utilisation : vdream [-vsmile|-vsmil
         <source>Bottom:</source>
         <translation>Abajo:</translation>
     </message>
+    <message>
+        <source>Dead zone for a clip-on controller</source>
+        <translation>Zona muerta para un mando acoplable</translation>
+    </message>
+    <message>
+        <source>Reserves the part of the screen that a controller attached to the phone covers. The interface and the games are shown only in the rest of the screen, as if the phone had less of it. The most you can reserve is %1% for each side and %2% for the two sides of an axis together.</source>
+        <translation>Reserva la parte de la pantalla que cubre un mando acoplado al teléfono. La interfaz y los juegos se muestran solo en el resto de la pantalla, como si fuera más pequeña. Lo máximo que puedes reservar es %1% por lado y %2% para los dos lados de un mismo eje.</translation>
+    </message>
+    <message>
+        <source>Save states</source>
+        <translation>Estados guardados</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Velocidad</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Sonido</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Imagen</translation>
+    </message>
+    <message>
+        <source>Free camera</source>
+        <translation>Cámara libre</translation>
+    </message>
 </context>
 <context>
     <name>SystemSelectorBar</name>
@@ -3369,6 +3537,14 @@ pero no se encontró vdupdater junto al programa, así que no se puede instalar 
         <source>Cannot write to %1</source>
         <translation>No se puede escribir en %1</translation>
     </message>
+    <message>
+        <source>The downloaded file could not be checked.</source>
+        <translation>No se pudo comprobar el archivo descargado.</translation>
+    </message>
+    <message>
+        <source>The download does not match its published checksum (SHA-256) and was discarded. Try again.</source>
+        <translation>La descarga no coincide con su suma de comprobación publicada (SHA-256) y se descartó. Inténtalo de nuevo.</translation>
+    </message>
 </context>
 <context>
     <name>RaClient</name>
@@ -3438,6 +3614,763 @@ pero no se encontró vdupdater junto al programa, así que no se puede instalar 
     <message>
         <source>Restore Defaults</source>
         <translation>Restaurar valores</translation>
+    </message>
+</context>
+<context>
+    <name>CheatsView</name>
+    <message>
+        <source>1 byte</source>
+        <translation>1 byte</translation>
+    </message>
+    <message>
+        <source>1 byte signed</source>
+        <translation>1 byte con signo</translation>
+    </message>
+    <message>
+        <source>2 bytes</source>
+        <translation>2 bytes</translation>
+    </message>
+    <message>
+        <source>2 bytes signed</source>
+        <translation>2 bytes con signo</translation>
+    </message>
+    <message>
+        <source>4 bytes</source>
+        <translation>4 bytes</translation>
+    </message>
+    <message>
+        <source>4 bytes signed</source>
+        <translation>4 bytes con signo</translation>
+    </message>
+    <message>
+        <source>Float</source>
+        <translation>Decimal (float)</translation>
+    </message>
+    <message>
+        <source>value</source>
+        <translation>valor</translation>
+    </message>
+    <message>
+        <source>and</source>
+        <translation>y</translation>
+    </message>
+    <message>
+        <source>Hex</source>
+        <translation>Hex</translation>
+    </message>
+    <message>
+        <source>Type whole numbers in hexadecimal.</source>
+        <translation>Escribir los números enteros en hexadecimal.</translation>
+    </message>
+    <message>
+        <source>First scan</source>
+        <translation>Primera búsqueda</translation>
+    </message>
+    <message>
+        <source>New scan</source>
+        <translation>Nueva búsqueda</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>Tipo:</translation>
+    </message>
+    <message>
+        <source>Scan:</source>
+        <translation>Búsqueda:</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Dirección</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <source>Add selected to the table</source>
+        <translation>Añadir la selección a la tabla</translation>
+    </message>
+    <message>
+        <source>Double-click an address does the same.</source>
+        <translation>Hacer doble clic en una dirección hace lo mismo.</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Fijar</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Current</source>
+        <translation>Actual</translation>
+    </message>
+    <message>
+        <source>Value to hold</source>
+        <translation>Valor a fijar</translation>
+    </message>
+    <message>
+        <source>Add address...</source>
+        <translation>Añadir dirección...</translation>
+    </message>
+    <message>
+        <source>Remove selected</source>
+        <translation>Quitar la selección</translation>
+    </message>
+    <message>
+        <source>Save table...</source>
+        <translation>Guardar tabla...</translation>
+    </message>
+    <message>
+        <source>Load table...</source>
+        <translation>Cargar tabla...</translation>
+    </message>
+    <message>
+        <source>Exact value</source>
+        <translation>Valor exacto</translation>
+    </message>
+    <message>
+        <source>Not equal to</source>
+        <translation>Distinto de</translation>
+    </message>
+    <message>
+        <source>Bigger than</source>
+        <translation>Mayor que</translation>
+    </message>
+    <message>
+        <source>Smaller than</source>
+        <translation>Menor que</translation>
+    </message>
+    <message>
+        <source>Between</source>
+        <translation>Entre</translation>
+    </message>
+    <message>
+        <source>Unknown initial value</source>
+        <translation>Valor inicial desconocido</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Cambiado</translation>
+    </message>
+    <message>
+        <source>Unchanged</source>
+        <translation>Sin cambios</translation>
+    </message>
+    <message>
+        <source>Increased</source>
+        <translation>Aumentado</translation>
+    </message>
+    <message>
+        <source>Decreased</source>
+        <translation>Disminuido</translation>
+    </message>
+    <message>
+        <source>Increased by</source>
+        <translation>Aumentado en</translation>
+    </message>
+    <message>
+        <source>Decreased by</source>
+        <translation>Disminuido en</translation>
+    </message>
+    <message>
+        <source>Next scan</source>
+        <translation>Búsqueda siguiente</translation>
+    </message>
+    <message>
+        <source>Cheats</source>
+        <translation>Trucos</translation>
+    </message>
+    <message>
+        <source>Start a game first: the search works on its RAM.</source>
+        <translation>Inicia primero un juego: la búsqueda funciona sobre su RAM.</translation>
+    </message>
+    <message>
+        <source>That is not a valid value for this type.</source>
+        <translation>Ese valor no es válido para este tipo.</translation>
+    </message>
+    <message>
+        <source>The scan could not run.</source>
+        <translation>No se pudo realizar la búsqueda.</translation>
+    </message>
+    <message>
+        <source>Pick a type and a comparison, then press First scan.</source>
+        <translation>Elige un tipo y una comparación y pulsa Primera búsqueda.</translation>
+    </message>
+    <message>
+        <source>%1 addresses found; the first %2 are listed. Change the value in the game and scan again to narrow it down.</source>
+        <translation>%1 direcciones encontradas; se muestran las primeras %2. Cambia el valor en el juego y busca de nuevo para acotar.</translation>
+    </message>
+    <message>
+        <source>%1 addresses found.</source>
+        <translation>%1 direcciones encontradas.</translation>
+    </message>
+    <message>
+        <source>Add address</source>
+        <translation>Añadir dirección</translation>
+    </message>
+    <message>
+        <source>Address (hex):</source>
+        <translation>Dirección (hex):</translation>
+    </message>
+    <message>
+        <source>The table is full.</source>
+        <translation>La tabla está llena.</translation>
+    </message>
+    <message>
+        <source>Save cheat table</source>
+        <translation>Guardar tabla de trucos</translation>
+    </message>
+    <message>
+        <source>Cheat tables (*.cht)</source>
+        <translation>Tablas de trucos (*.cht)</translation>
+    </message>
+    <message>
+        <source>The file could not be written.</source>
+        <translation>No se pudo escribir el archivo.</translation>
+    </message>
+    <message>
+        <source>Load cheat table</source>
+        <translation>Cargar tabla de trucos</translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation>No se pudo leer el archivo.</translation>
+    </message>
+    <message>
+        <source>Start a game to search its memory.</source>
+        <translation>Inicia un juego para buscar en su memoria.</translation>
+    </message>
+</context>
+<context>
+    <name>CoreTexts</name>
+    <message>
+        <source>Up</source>
+        <translation>Arriba</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Abajo</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Izquierda</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Derecha</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rojo</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>Amarillo</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Azul</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ayuda</translation>
+    </message>
+    <message>
+        <source>Exit</source>
+        <translation>Salir</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Naranja</translation>
+    </message>
+    <message>
+        <source>Cloud</source>
+        <translation>Nube</translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation>Bola</translation>
+    </message>
+    <message>
+        <source>Mode1</source>
+        <translation>Modo 1</translation>
+    </message>
+    <message>
+        <source>Mode2</source>
+        <translation>Modo 2</translation>
+    </message>
+    <message>
+        <source>Mode3</source>
+        <translation>Modo 3</translation>
+    </message>
+    <message>
+        <source>Return</source>
+        <translation>Intro</translation>
+    </message>
+    <message>
+        <source>Escape</source>
+        <translation>Esc</translation>
+    </message>
+    <message>
+        <source>Space</source>
+        <translation>Espacio</translation>
+    </message>
+    <message>
+        <source>Tab</source>
+        <translation>Tab</translation>
+    </message>
+    <message>
+        <source>Backspace</source>
+        <translation>Retroceso</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supr</translation>
+    </message>
+    <message>
+        <source>Insert</source>
+        <translation>Insert</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <source>PageUp</source>
+        <translation>Re Pág</translation>
+    </message>
+    <message>
+        <source>PageDown</source>
+        <translation>Av Pág</translation>
+    </message>
+    <message>
+        <source>Left Shift</source>
+        <translation>Mayús izquierda</translation>
+    </message>
+    <message>
+        <source>Left Ctrl</source>
+        <translation>Ctrl izquierda</translation>
+    </message>
+    <message>
+        <source>Left Alt</source>
+        <translation>Alt izquierda</translation>
+    </message>
+    <message>
+        <source>CapsLock</source>
+        <translation>Bloq Mayús</translation>
+    </message>
+    <message>
+        <source>Keypad Enter</source>
+        <translation>Intro (tecl. num.)</translation>
+    </message>
+    <message>
+        <source>AC Back</source>
+        <translation>Atrás (Android)</translation>
+    </message>
+    <message>
+        <source>Left click</source>
+        <translation>Clic izquierdo</translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation>Clic central</translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation>Clic derecho</translation>
+    </message>
+    <message>
+        <source>X1 click</source>
+        <translation>Clic X1</translation>
+    </message>
+    <message>
+        <source>X2 click</source>
+        <translation>Clic X2</translation>
+    </message>
+    <message>
+        <source>Keypad %1</source>
+        <translation>%1 (tecl. num.)</translation>
+    </message>
+    <message>
+        <source>Pause / resume</source>
+        <translation>Pausar / reanudar</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Reiniciar</translation>
+    </message>
+    <message>
+        <source>Frame advance</source>
+        <translation>Avanzar un fotograma</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
+    </message>
+    <message>
+        <source>Save state</source>
+        <translation>Guardar estado</translation>
+    </message>
+    <message>
+        <source>Load state</source>
+        <translation>Cargar estado</translation>
+    </message>
+    <message>
+        <source>Next state slot</source>
+        <translation>Ranura siguiente</translation>
+    </message>
+    <message>
+        <source>Previous state slot</source>
+        <translation>Ranura anterior</translation>
+    </message>
+    <message>
+        <source>Screenshot</source>
+        <translation>Captura de pantalla</translation>
+    </message>
+    <message>
+        <source>Fast forward (hold)</source>
+        <translation>Avance rápido (mantener)</translation>
+    </message>
+    <message>
+        <source>Slow motion (hold)</source>
+        <translation>Cámara lenta (mantener)</translation>
+    </message>
+    <message>
+        <source>Speed up</source>
+        <translation>Acelerar</translation>
+    </message>
+    <message>
+        <source>Speed down</source>
+        <translation>Ralentizar</translation>
+    </message>
+    <message>
+        <source>Normal speed</source>
+        <translation>Velocidad normal</translation>
+    </message>
+    <message>
+        <source>Rewind (hold)</source>
+        <translation>Rebobinar (mantener)</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>Silenciar</translation>
+    </message>
+    <message>
+        <source>Volume up</source>
+        <translation>Subir volumen</translation>
+    </message>
+    <message>
+        <source>Volume down</source>
+        <translation>Bajar volumen</translation>
+    </message>
+    <message>
+        <source>Next screen filter</source>
+        <translation>Filtro de pantalla siguiente</translation>
+    </message>
+    <message>
+        <source>Bigger window</source>
+        <translation>Ventana más grande</translation>
+    </message>
+    <message>
+        <source>Smaller window</source>
+        <translation>Ventana más pequeña</translation>
+    </message>
+    <message>
+        <source>Higher resolution</source>
+        <translation>Aumentar resolución</translation>
+    </message>
+    <message>
+        <source>Lower resolution</source>
+        <translation>Reducir resolución</translation>
+    </message>
+    <message>
+        <source>Show FPS</source>
+        <translation>Mostrar FPS</translation>
+    </message>
+    <message>
+        <source>Free camera on / off</source>
+        <translation>Cámara libre: activar / desactivar</translation>
+    </message>
+    <message>
+        <source>Free camera: reset</source>
+        <translation>Cámara libre: restablecer</translation>
+    </message>
+    <message>
+        <source>Free camera: forward (hold)</source>
+        <translation>Cámara libre: avanzar (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: back (hold)</source>
+        <translation>Cámara libre: retroceder (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: left (hold)</source>
+        <translation>Cámara libre: izquierda (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: right (hold)</source>
+        <translation>Cámara libre: derecha (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: up (hold)</source>
+        <translation>Cámara libre: subir (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: down (hold)</source>
+        <translation>Cámara libre: bajar (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: look left (hold)</source>
+        <translation>Cámara libre: mirar a la izquierda (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: look right (hold)</source>
+        <translation>Cámara libre: mirar a la derecha (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: look up (hold)</source>
+        <translation>Cámara libre: mirar arriba (mantener)</translation>
+    </message>
+    <message>
+        <source>Free camera: look down (hold)</source>
+        <translation>Cámara libre: mirar abajo (mantener)</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Salir</translation>
+    </message>
+    <message>
+        <source>No console is selected.</source>
+        <translation>No hay ninguna consola seleccionada.</translation>
+    </message>
+    <message>
+        <source>The file could not be opened. Check that it exists and that you can read it.</source>
+        <translation>No se pudo abrir el archivo. Comprueba que existe y que puedes leerlo.</translation>
+    </message>
+    <message>
+        <source>The archive does not contain a game for this console. Only .bin / .rom / .vsm files (V.Smile) or .cue / .bin / .iso / .chd discs (V.Flash) are used.</source>
+        <translation>El archivo comprimido no contiene un juego para esta consola. Solo se usan archivos .bin / .rom / .vsm (V.Smile) o discos .cue / .bin / .iso / .chd (V.Flash).</translation>
+    </message>
+    <message>
+        <source>The archive could not be unpacked. It may be damaged, password protected, or the disk is full.</source>
+        <translation>No se pudo descomprimir el archivo. Puede estar dañado o protegido con contraseña, o el disco está lleno.</translation>
+    </message>
+    <message>
+        <source>This build of V.Dream was compiled without support for that kind of file.</source>
+        <translation>Esta versión de V.Dream se compiló sin soporte para ese tipo de archivo.</translation>
+    </message>
+    <message>
+        <source>This file is not in the list of known games for this console. It may be a bad dump, a modified game or a different console's game. To run homebrew, use Run Homebrew or the -homebrew flag.</source>
+        <translation>Este archivo no está en la lista de juegos conocidos de esta consola. Puede ser una mala copia, un juego modificado o un juego de otra consola. Para ejecutar homebrew, usa el menú de homebrew o la opción -homebrew.</translation>
+    </message>
+    <message>
+        <source>The game could not be read to check it. The file may be corrupt.</source>
+        <translation>No se pudo leer el juego para comprobarlo. El archivo puede estar dañado.</translation>
+    </message>
+    <message>
+        <source>The BIOS file is missing. Put it where Settings &gt; BIOS points to, or in the bios folder.</source>
+        <translation>Falta el archivo de BIOS. Ponlo donde indica Configuración &gt; BIOS o en la carpeta bios.</translation>
+    </message>
+    <message>
+        <source>This might not be a valid game or BIOS, or it may be corrupt.</source>
+        <translation>Puede que no sea un juego o una BIOS válidos, o que esté dañado.</translation>
+    </message>
+    <message>
+        <source>The game drew nothing; it may belong to another console</source>
+        <translation>El juego no mostró nada; puede ser de otra consola</translation>
+    </message>
+    <message>
+        <source>No game is running</source>
+        <translation>No hay ningún juego en marcha</translation>
+    </message>
+    <message>
+        <source>The state file cannot be read or written</source>
+        <translation>No se puede leer o escribir el archivo de estado</translation>
+    </message>
+    <message>
+        <source>Not a V.Dream state file</source>
+        <translation>No es un archivo de estado de V.Dream</translation>
+    </message>
+    <message>
+        <source>The state was made by an incompatible version</source>
+        <translation>El estado se creó con una versión incompatible</translation>
+    </message>
+    <message>
+        <source>The state belongs to a different console</source>
+        <translation>El estado pertenece a otra consola</translation>
+    </message>
+    <message>
+        <source>The state belongs to a different game</source>
+        <translation>El estado pertenece a otro juego</translation>
+    </message>
+    <message>
+        <source>The state was made with a different BIOS</source>
+        <translation>El estado se creó con otra BIOS</translation>
+    </message>
+    <message>
+        <source>The state file is damaged</source>
+        <translation>El archivo de estado está dañado</translation>
+    </message>
+    <message>
+        <source>Out of memory</source>
+        <translation>Memoria insuficiente</translation>
+    </message>
+    <message>
+        <source>Unknown error</source>
+        <translation>Error desconocido</translation>
+    </message>
+    <message>
+        <source>invalid opcode at %1</source>
+        <translation>instrucción no válida en %1</translation>
+    </message>
+    <message>
+        <source>invalid addressing mode at %1</source>
+        <translation>modo de direccionamiento no válido en %1</translation>
+    </message>
+    <message>
+        <source>nearest</source>
+        <translation>nítido (píxeles originales)</translation>
+    </message>
+    <message>
+        <source>linear</source>
+        <translation>suavizado (lineal)</translation>
+    </message>
+    <message>
+        <source>frame</source>
+        <translation>imagen (píxeles cuadrados)</translation>
+    </message>
+    <message>
+        <source>stretch</source>
+        <translation>estirado</translation>
+    </message>
+    <message>
+        <source>us</source>
+        <translation>inglés (EE. UU.)</translation>
+    </message>
+    <message>
+        <source>uk</source>
+        <translation>inglés (Reino Unido)</translation>
+    </message>
+    <message>
+        <source>french</source>
+        <translation>francés</translation>
+    </message>
+    <message>
+        <source>spanish</source>
+        <translation>español</translation>
+    </message>
+    <message>
+        <source>german</source>
+        <translation>alemán</translation>
+    </message>
+    <message>
+        <source>italian</source>
+        <translation>italiano</translation>
+    </message>
+    <message>
+        <source>dutch</source>
+        <translation>neerlandés</translation>
+    </message>
+    <message>
+        <source>portuguese</source>
+        <translation>portugués</translation>
+    </message>
+    <message>
+        <source>chinese</source>
+        <translation>chino</translation>
+    </message>
+</context>
+<context>
+    <name>UpdaterWindow</name>
+    <message>
+        <source>V.Dream updater</source>
+        <translation>Actualizador de V.Dream</translation>
+    </message>
+    <message>
+        <source>Checking for updates...</source>
+        <translation>Buscando actualizaciones...</translation>
+    </message>
+    <message>
+        <source>View release page</source>
+        <translation>Ver la página de la versión</translation>
+    </message>
+    <message>
+        <source>Download and install</source>
+        <translation>Descargar e instalar</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Waiting for V.Dream to close...</source>
+        <translation>Esperando a que V.Dream se cierre...</translation>
+    </message>
+    <message>
+        <source>Could not check for updates.</source>
+        <translation>No se pudieron buscar actualizaciones.</translation>
+    </message>
+    <message>
+        <source>V.Dream is up to date (version %1).</source>
+        <translation>V.Dream está actualizado (versión %1).</translation>
+    </message>
+    <message>
+        <source>Version %1 is available. You have %2.</source>
+        <translation>La versión %1 está disponible. Tienes la %2.</translation>
+    </message>
+    <message>
+        <source>The release has no package for this system: use the release page.</source>
+        <translation>Esta versión no tiene paquete para este sistema: use la página de la versión.</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation>Descargando %1...</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 de %2</translation>
+    </message>
+    <message>
+        <source>%1 seconds</source>
+        <translation>%1 segundos</translation>
+    </message>
+    <message>
+        <source>The download failed: %1</source>
+        <translation>La descarga ha fallado: %1</translation>
+    </message>
+    <message>
+        <source>Installing the update...</source>
+        <translation>Instalando la actualización...</translation>
+    </message>
+    <message>
+        <source>The update could not be installed.</source>
+        <translation>No se pudo instalar la actualización.</translation>
+    </message>
+    <message>
+        <source>V.Dream is up to date.</source>
+        <translation>V.Dream está actualizado.</translation>
     </message>
 </context>
 </TS>

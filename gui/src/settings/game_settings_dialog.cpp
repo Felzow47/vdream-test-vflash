@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "platform/dialogs.h"
+#include "core_texts.h"
 #include "game_settings_dialog.h"
 #include "core_settings.h"
 #include "game_settings.h"
@@ -95,7 +96,7 @@ QComboBox* GameSettingsDialog::AddCombo(QFormLayout* form, const char* base, con
 	QComboBox* combo	  = new QComboBox(this);
 
 	for (const auto& item : items)
-		combo->addItem(item.first, item.second);
+		combo->addItem(CoreTexts::Shown(item.first), item.second);
 	const int at = combo->findData(OverrideOr(section, key, def));
 
 	combo->setCurrentIndex(at < 0 ? 0 : at);

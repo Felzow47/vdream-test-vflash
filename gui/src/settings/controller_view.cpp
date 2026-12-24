@@ -3,6 +3,7 @@
 
 #include "controller_view.h"
 #include "app_paths.h"
+#include "core_texts.h"
 #include "input/key_names.h"
 
 #include <QAction>
@@ -153,9 +154,9 @@ const QSizeF kFlashSize(1156, 665);
 /* vsmile.png, 1129 x 690: the four edges of the stick's knob, the four lights, the OK pad and
  * the ?, door and ABC buttons. */
 const Target kSmileTargets[] = {
-	{"Red", GroupTop, 655, 98},		  {"Yellow", GroupTop, 788, 52}, {"Blue", GroupTop, 925, 62},
-	{"Green", GroupTop, 1038, 118},	  {"Up", GroupLeft, 150, 52},	  {"Right", GroupLeft, 296, 150},
-	{"Left", GroupLeft, 6, 185},	  {"Down", GroupLeft, 170, 303},  {"Enter", GroupRight, 900, 330},
+	{"Up", GroupTop, 150, 52},	  {"Right", GroupTop, 296, 150},  {"Red", GroupTop, 655, 98},
+	{"Yellow", GroupTop, 788, 52}, {"Blue", GroupTop, 925, 62},	  {"Green", GroupTop, 1038, 118},
+	{"Left", GroupLeft, 6, 185},  {"Down", GroupLeft, 170, 303},  {"Enter", GroupRight, 900, 330},
 	{"Help", GroupBottom, 570, 435},  {"Exit", GroupBottom, 615, 508}, {"ABC", GroupBottom, 775, 570},
 };
 const QSizeF kSmileSize(1129, 690);
@@ -235,9 +236,9 @@ QString ControllerView::TextFor(const Binding& b) const
 	{
 		for (const QString& k : b.key)
 			if (!k.trimmed().isEmpty())
-				parts << k.trimmed();
+				parts << CoreTexts::Shown(k.trimmed());
 		if (!b.mouse.trimmed().isEmpty())
-			parts << tr("%1 click").arg(b.mouse.trimmed());
+			parts << CoreTexts::Shown(b.mouse.trimmed() + " click");
 	}
 	else
 	{

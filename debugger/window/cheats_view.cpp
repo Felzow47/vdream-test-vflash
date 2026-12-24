@@ -26,8 +26,11 @@ extern "C"
 namespace
 {
 const int kMaxHits = 1000;
-const char* const kTypeNames[CHEAT_TYPE_COUNT] = {"1 byte", "1 byte signed", "2 bytes", "2 bytes signed",
-												  "4 bytes", "4 bytes signed", "Float"};
+const char* const kTypeNames[CHEAT_TYPE_COUNT] = {
+	QT_TRANSLATE_NOOP("CheatsView", "1 byte"),  QT_TRANSLATE_NOOP("CheatsView", "1 byte signed"),
+	QT_TRANSLATE_NOOP("CheatsView", "2 bytes"), QT_TRANSLATE_NOOP("CheatsView", "2 bytes signed"),
+	QT_TRANSLATE_NOOP("CheatsView", "4 bytes"), QT_TRANSLATE_NOOP("CheatsView", "4 bytes signed"),
+	QT_TRANSLATE_NOOP("CheatsView", "Float")};
 
 QString Hex(unsigned address)
 {

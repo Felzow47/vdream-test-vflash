@@ -3,6 +3,7 @@
 
 #include "platform/dialogs.h"
 #include "settings_dialog.h"
+#include "core_texts.h"
 #include "platform/device_orientation.h"
 #include "platform/android_storage.h"
 #include "platform/file_picker.h"
@@ -133,6 +134,8 @@ QString BackendLabel(const QString& name)
 /* Captures one key press; an empty result means "clear". */
 class KeyCaptureDialog : public QDialog
 {
+	Q_DECLARE_TR_FUNCTIONS(KeyCaptureDialog)
+
   public:
 	explicit KeyCaptureDialog(const QString& what, QWidget* parent) : QDialog(parent)
 	{
@@ -182,6 +185,14 @@ class KeyCaptureDialog : public QDialog
 	QLabel* m_label = nullptr;
 	QString m_name;
 };
+/* The values of an option of vdcore.ini, translated in the list and kept as data. */
+void FillValueCombo(QComboBox* combo, const QStringList& values, const QString& current)
+{
+	for (const QString& value : values)
+		combo->addItem(CoreTexts::Shown(value), value);
+	combo->setCurrentIndex(qMax(0, combo->findData(current)));
+}
+
 /* A combo of gamepad buttons, with the readable name shown and the SDL name kept as data. */
 void FillPadCombo(QComboBox* combo, const QString& current)
 {
@@ -201,6 +212,8 @@ void FillPadCombo(QComboBox* combo, const QString& current)
 /* One or two gamepad buttons (a combination is two held together). */
 class PadComboDialog : public QDialog
 {
+	Q_DECLARE_TR_FUNCTIONS(PadComboDialog)
+
   public:
 	static QString Pretty(const QString& text)
 	{
@@ -251,6 +264,8 @@ class PadComboDialog : public QDialog
 /* Everything one button of the controller can be assigned to, for the device being edited. */
 class BindingEditDialog : public QDialog
 {
+	Q_DECLARE_TR_FUNCTIONS(BindingEditDialog)
+
   public:
 	BindingEditDialog(const ControllerView::Binding& binding, ControllerView::Device device, QWidget* parent)
 		: QDialog(parent), m_b(binding)
@@ -291,7 +306,7 @@ class BindingEditDialog : public QDialog
 			}
 			m_mouse = new QComboBox(this);
 			for (const QString& name : kMouseNames)
-				m_mouse->addItem(name.isEmpty() ? tr("(none)") : name, name);
+				m_mouse->addItem(name.isEmpty() ? tr("(none)") : CoreTexts::Shown(name + " click"), name);
 			const int at = m_mouse->findData(m_b.mouse);
 
 			m_mouse->setCurrentIndex(at < 0 ? 0 : at);
@@ -331,7 +346,7 @@ class BindingEditDialog : public QDialog
 	{
 		for (int i = 0; i < 2; i++)
 			if (m_keyButton[i])
-				m_keyButton[i]->setText(m_b.key[i].isEmpty() ? tr("Click to set a key") : m_b.key[i]);
+				m_keyButton[i]->setText(m_b.key[i].isEmpty() ? tr("Click to set a key") : CoreTexts::Shown(m_b.key[i]));
 	}
 
 	ControllerView::Binding m_b;
@@ -781,21 +796,20 @@ QWidget* SettingsDialog::BuildGraphicsGroup(int g)
 	}
 
 	w.filter = new QComboBox(page);
-	w.filter->addItems({"nearest", "linear", "fxaa", "xbrz2", "xbrz3", "xbrz4"});
-	w.filter->setCurrentText(GroupValue("Graphics", g, "Filter", "linear"));
+	FillValueCombo(w.filter, {"nearest", "linear", "fxaa", "xbrz2", "xbrz3", "xbrz4"},
+				   GroupValue("Graphics", g, "Filter", "linear"));
 	w.filter->setToolTip(tr("How the picture is scaled to the window (applies while a game runs)."));
 	form->addRow(tr("Screen filter:"), w.filter);
 
 	w.aspect = new QComboBox(page);
-	w.aspect->addItems({"4:3", "frame", "stretch"});
-	w.aspect->setCurrentText(GroupValue("Graphics", g, "Aspect", "4:3"));
+	FillValueCombo(w.aspect, {"4:3", "frame", "stretch"}, GroupValue("Graphics", g, "Aspect", "4:3"));
 	w.aspect->setToolTip(tr("4:3: keeps the console's picture shape. frame: keeps the pixel shape of the "
 							"emulated frame. stretch: fills the whole window, with no black borders."));
 	form->addRow(tr("Aspect ratio (landscape):"), w.aspect);
 
 	w.aspectPortrait = new QComboBox(page);
-	w.aspectPortrait->addItems({"4:3", "frame", "stretch"});
-	w.aspectPortrait->setCurrentText(GroupValue("Graphics", g, "AspectPortrait", w.aspect->currentText()));
+	FillValueCombo(w.aspectPortrait, {"4:3", "frame", "stretch"},
+				   GroupValue("Graphics", g, "AspectPortrait", w.aspect->currentData().toString()));
 	w.aspectPortrait->setToolTip(tr("The same choice, used while the window is taller than it is wide."));
 	form->addRow(tr("Aspect ratio (portrait):"), w.aspectPortrait);
 
@@ -1103,8 +1117,8 @@ QWidget* SettingsDialog::BuildEmulationTab()
 
 	QFormLayout* form = new QFormLayout();
 	m_region		  = new QComboBox(page);
-	m_region->addItems({"us", "uk", "french", "spanish", "german", "italian", "dutch", "portuguese", "chinese"});
-	m_region->setCurrentText(Value("Emulation", "Region", "us"));
+	FillValueCombo(m_region, {"us", "uk", "french", "spanish", "german", "italian", "dutch", "portuguese", "chinese"},
+				   Value("Emulation", "Region", "us"));
 	m_region->setToolTip(tr("Language the BIOS menus use (read at boot, so it applies after a reset)."));
 	form->addRow(tr("BIOS language:"), m_region);
 
@@ -1310,7 +1324,7 @@ QWidget* SettingsDialog::BuildControlsTab()
 								 "player 2 on V.Smile."),
 							  page);
 	help->setWordWrap(true);
-	help->setStyleSheet("color: palette(mid);");
+	help->setStyleSheet("color: palette(placeholder-text);");
 	right->addWidget(help);
 	root->addLayout(right, 1);
 
@@ -1354,6 +1368,8 @@ void SettingsDialog::FillControlsTable()
 		/* the V.Flash pad calls the button that V.Smile calls ABC (the book) Menu */
 		if (m_shownConsole == CONSOLE_VFLASH && name == QLatin1String("ABC"))
 			b.label = tr("Menu");
+		else
+			b.label = CoreTexts::Shown(name);
 		b.key[0] = keys.value(0).trimmed();
 		b.key[1] = keys.value(1).trimmed();
 		b.pad[0] = pads.value(0).trimmed().toLower();
@@ -1478,7 +1494,7 @@ QWidget* SettingsDialog::BuildHotkeysTab()
 	k->setFixedWidth(170);
 	p->setFixedWidth(150);
 	for (QLabel* l : {a, k, p})
-		l->setStyleSheet("color: palette(mid); font-weight: bold;");
+		l->setStyleSheet("color: palette(placeholder-text); font-weight: bold;");
 	heads->addWidget(a, 1);
 	heads->addWidget(k);
 	heads->addWidget(p);
@@ -1496,7 +1512,7 @@ QWidget* SettingsDialog::BuildHotkeysTab()
 		"QPushButton#chip{background:palette(window);border:1px solid palette(mid);border-radius:7px;"
 		"padding:5px 10px;min-height:20px;}"
 		"QPushButton#chip:hover{border-color:palette(highlight);}"
-		"QPushButton#chip[empty=\"true\"]{color:palette(mid);border-style:dashed;}");
+		"QPushButton#chip[empty=\"true\"]{color:palette(placeholder-text);border-style:dashed;}");
 	m_hotkeyLayout = new QVBoxLayout(m_hotkeyHost);
 	m_hotkeyLayout->setContentsMargins(2, 0, 8, 8);
 	m_hotkeyLayout->setSpacing(5);
@@ -1507,7 +1523,7 @@ QWidget* SettingsDialog::BuildHotkeysTab()
 								 "needs both buttons held."),
 							  page);
 	help->setWordWrap(true);
-	help->setStyleSheet("color: palette(mid);");
+	help->setStyleSheet("color: palette(placeholder-text);");
 	layout->addWidget(help);
 	FillHotkeysTable();
 	return (page);
@@ -1548,7 +1564,7 @@ void SettingsDialog::FillHotkeysTable()
 
 			row.index	= index;
 			row.group	= groupIndex;
-			row.label	= QString::fromUtf8(defs[index].label);
+			row.label	= CoreTexts::Shown(QString::fromUtf8(defs[index].label));
 			row.keyText = Value("Hotkeys", name, QString::fromUtf8(defs[index].key)).trimmed();
 			row.padText = Value("HotkeysPad", name, QString::fromUtf8(defs[index].pad)).trimmed().toLower();
 			row.frame	= new QFrame(m_hotkeyHost);
@@ -1567,7 +1583,7 @@ void SettingsDialog::FillHotkeysTable()
 			}
 			row.key->setFixedWidth(170);
 			row.pad->setFixedWidth(150);
-			SetChipText(row.key, row.keyText);
+			SetChipText(row.key, CoreTexts::ShownKeys(row.keyText));
 			SetChipText(row.pad, PadComboDialog::Pretty(row.padText));
 			h->addWidget(row.key);
 			h->addWidget(row.pad);
@@ -1584,7 +1600,7 @@ void SettingsDialog::FillHotkeysTable()
 						if (Dialogs::Exec(&dialog) == QDialog::Accepted)
 						{
 							r.keyText = dialog.Name();
-							SetChipText(r.key, r.keyText);
+							SetChipText(r.key, CoreTexts::ShownKeys(r.keyText));
 						}
 					});
 			connect(row.pad, &QPushButton::clicked, this,
@@ -1614,7 +1630,7 @@ void SettingsDialog::FilterHotkeys(const QString& text)
 	for (const HotkeyRow& r : m_hotkeyRows)
 	{
 		const bool match = needle.isEmpty() || r.label.contains(needle, Qt::CaseInsensitive) ||
-						   r.keyText.contains(needle, Qt::CaseInsensitive) ||
+						   CoreTexts::ShownKeys(r.keyText).contains(needle, Qt::CaseInsensitive) ||
 						   PadComboDialog::Pretty(r.padText).contains(needle, Qt::CaseInsensitive);
 
 		r.frame->setVisible(match);
@@ -1849,9 +1865,9 @@ void SettingsDialog::OnApply()
 
 		if (w.backend)
 			PutGroup("Graphics", g, "Backend", w.backend->currentData().toString());
-		PutGroup("Graphics", g, "Filter", w.filter->currentText());
-		PutGroup("Graphics", g, "Aspect", w.aspect->currentText());
-		PutGroup("Graphics", g, "AspectPortrait", w.aspectPortrait->currentText());
+		PutGroup("Graphics", g, "Filter", w.filter->currentData().toString());
+		PutGroup("Graphics", g, "Aspect", w.aspect->currentData().toString());
+		PutGroup("Graphics", g, "AspectPortrait", w.aspectPortrait->currentData().toString());
 		if (w.rasterizer)
 		{
 			PutGroup("Graphics", g, "Renderer", w.rasterizer->currentData().toString());
@@ -1896,7 +1912,7 @@ void SettingsDialog::OnApply()
 		else
 			Put("Emulation", "SkipIntro", tf(w.skipIntro->isChecked())); /* read by the V.Smile BIOS */
 	}
-	Put("Emulation", "Region", m_region->currentText());
+	Put("Emulation", "Region", m_region->currentData().toString());
 	Put("Emulation", "AutoDetectConsole", m_autoDetect->isChecked() ? "true" : "false");
 	Put("Emulation", "AutoFallback", m_autoFallback->isChecked() ? "true" : "false");
 

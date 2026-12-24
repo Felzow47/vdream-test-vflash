@@ -48,9 +48,17 @@ if (NOT ANDROID)
 	# With Qt Widgets the program opens a window with a progress bar; without it, it stays a console tool.
 	find_package(Qt6 QUIET COMPONENTS Widgets)
 	if (TARGET Qt6::Widgets)
-		qt_add_executable(vdupdater WIN32 main.cpp updater_window.cpp ${VDUPDATER_RC})
+		qt_add_executable(vdupdater WIN32 main.cpp updater_window.cpp ${CMAKE_SOURCE_DIR}/gui/src/settings/language.cpp
+			${VDUPDATER_RC})
+		target_include_directories(vdupdater PRIVATE ${CMAKE_SOURCE_DIR}/gui/src/settings)
 		target_link_libraries(vdupdater PRIVATE Qt6::Widgets)
 		target_compile_definitions(vdupdater PRIVATE VDUPDATER_WIDGETS)
+		find_package(Qt6 QUIET OPTIONAL_COMPONENTS LinguistTools)
+		if (TARGET Qt6::lrelease)
+			qt_add_translations(vdupdater
+				TS_FILES ${CMAKE_SOURCE_DIR}/gui/translations/vdream_es_ES.ts ${CMAKE_SOURCE_DIR}/gui/translations/vdream_fr_FR.ts
+				RESOURCE_PREFIX /i18n)
+		endif()
 	else()
 		qt_add_executable(vdupdater main.cpp ${VDUPDATER_RC})
 	endif()

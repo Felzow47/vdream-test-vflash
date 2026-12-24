@@ -47,6 +47,7 @@ set(VDREAM_GUI_SOURCES
 	src/library/cover_store.cpp
 	src/library/cover_delegate.cpp
 	src/input/key_names.cpp
+	src/core_texts.cpp
 	src/input/input_mapper.cpp
 	src/input/gamepad_poller.cpp
 	src/tools/log_hwinfo_panel.cpp

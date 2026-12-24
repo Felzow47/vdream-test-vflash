@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "platform/dialogs.h"
+#include "core_texts.h"
 #include "app_paths.h"
 #include "core_bridge.h"
 #include "embedded_game_widget.h"
@@ -214,7 +215,7 @@ void CoreBridge::ShowStartError(CoreStatus status, const QString& what, QWidget*
 	const bool noBios = status == CORE_ERR_NO_BIOS;
 	QMessageBox box(noBios ? QMessageBox::Critical : QMessageBox::Warning,
 					noBios ? QObject::tr("BIOS missing") : QObject::tr("Cannot open the game"),
-					QString::fromUtf8(Core_StatusText(status)), QMessageBox::Ok, parentWindow);
+					CoreTexts::Shown(QString::fromUtf8(Core_StatusText(status))), QMessageBox::Ok, parentWindow);
 	QPushButton* anyway		= nullptr;
 	QPushButton* openBios	= nullptr;
 

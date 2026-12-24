@@ -13,6 +13,7 @@
  */
 #include "updater.h"
 #ifdef VDUPDATER_WIDGETS
+#	include "language.h"
 #	include "updater_window.h"
 #	include <QApplication>
 #	include <QIcon>
@@ -53,6 +54,7 @@ static int RunWindow(int argc, char** argv)
 	QApplication app(argc, argv);
 
 	QApplication::setApplicationName("V.Dream updater");
+	Language::Install();
 	app.setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/assets/desktop/icon/vdupdater.ico"));
 
 	const QStringList args = app.arguments();

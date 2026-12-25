@@ -2,16 +2,20 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "bindings.h"
+#include "config.h"
+#include <stdio.h>
+#include <string.h>
 
+/* Gamepad colours follow the ones printed on an Xbox pad: Y yellow, X blue, B red, A green. */
 static const BindingDef s_smile[] = {
 	{"Up", INPUT_UP, "Up", "dpup", ""},
 	{"Down", INPUT_DOWN, "Down", "dpdown", ""},
 	{"Left", INPUT_LEFT, "Left", "dpleft", ""},
 	{"Right", INPUT_RIGHT, "Right", "dpright", ""},
-	{"Red", INPUT_RED, "Z", "a", ""},
-	{"Yellow", INPUT_YELLOW, "X", "b", ""},
+	{"Red", INPUT_RED, "Z", "b", ""},
+	{"Yellow", INPUT_YELLOW, "X", "y", ""},
 	{"Blue", INPUT_BLUE, "C", "x", ""},
-	{"Green", INPUT_GREEN, "V", "y", ""},
+	{"Green", INPUT_GREEN, "V", "a", ""},
 	{"Enter", INPUT_ENTER, "Return,Keypad Enter", "start", ""},
 	{"Help", INPUT_HELP, "H", "leftshoulder", ""},
 	{"Exit", INPUT_EXIT, "Backspace", "back", ""},
@@ -23,10 +27,10 @@ static const BindingDef s_flash[] = {
 	{"Down", INPUT_DOWN, "Down", "dpdown", ""},
 	{"Left", INPUT_LEFT, "Left", "dpleft", ""},
 	{"Right", INPUT_RIGHT, "Right", "dpright", ""},
-	{"Red", INPUT_RED, "Z", "a", ""},
-	{"Yellow", INPUT_YELLOW, "X", "b", ""},
+	{"Red", INPUT_RED, "Z", "b", ""},
+	{"Yellow", INPUT_YELLOW, "X", "y", ""},
 	{"Blue", INPUT_BLUE, "C", "x", ""},
-	{"Green", INPUT_GREEN, "V", "y", ""},
+	{"Green", INPUT_GREEN, "V", "a", ""},
 	{"Enter", INPUT_ENTER, "Return,Keypad Enter", "start", ""},
 	{"Help", INPUT_HELP, "H", "", ""},
 	{"Exit", INPUT_EXIT, "Backspace", "back", ""},
@@ -38,9 +42,9 @@ static const BindingDef s_flash[] = {
 };
 
 static const BindingDef s_baby[] = {
-	{"Yellow", INPUT_BABY_YELLOW, "Z", "x", ""},	  {"Blue", INPUT_BABY_BLUE, "X", "y", ""},
-	{"Orange", INPUT_BABY_ORANGE, "C", "b", ""},	  {"Green", INPUT_BABY_GREEN, "V", "a", ""},
-	{"Red", INPUT_BABY_RED, "B", "leftshoulder", ""}, {"Cloud", INPUT_BABY_CLOUD, "A", "rightshoulder", ""},
+	{"Yellow", INPUT_BABY_YELLOW, "Z", "y", ""},	  {"Blue", INPUT_BABY_BLUE, "X", "x", ""},
+	{"Orange", INPUT_BABY_ORANGE, "C", "leftshoulder", ""}, {"Green", INPUT_BABY_GREEN, "V", "a", ""},
+	{"Red", INPUT_BABY_RED, "B", "b", ""},	  {"Cloud", INPUT_BABY_CLOUD, "A", "rightshoulder", ""},
 	{"Ball", INPUT_BABY_BALL, "S", "dpup", ""},		  {"Exit", INPUT_BABY_EXIT, "Backspace", "back", ""},
 	{"Mode1", INPUT_BABY_MODE1, "1", "", ""},		  {"Mode2", INPUT_BABY_MODE2, "2", "", ""},
 	{"Mode3", INPUT_BABY_MODE3, "3", "", ""},
@@ -100,6 +104,40 @@ const BindingDef* Bindings_Get(Console console, int* count)
 	}
 	*count = (int)(sizeof(s_smile) / sizeof(s_smile[0]));
 	return (s_smile);
+}
+
+void Bindings_UpgradePads(void)
+{
+	static const char* const old[CONSOLE_COUNT][5][2] = {
+		[CONSOLE_VSMILE]	 = {{"Red", "a"}, {"Yellow", "b"}, {"Blue", "x"}, {"Green", "y"}},
+		[CONSOLE_VFLASH]	 = {{"Red", "a"}, {"Yellow", "b"}, {"Blue", "x"}, {"Green", "y"}},
+		[CONSOLE_VSMILEBABY] = {{"Yellow", "x"}, {"Blue", "y"}, {"Orange", "b"}, {"Green", "a"}, {"Red", "leftshoulder"}},
+	};
+
+	if (Config_GetInt("Gamepad", "Layout", 1) >= 2)
+		return;
+	for (int c = CONSOLE_VSMILE; c < CONSOLE_COUNT; c++)
+	{
+		int count;
+		const BindingDef* defs = Bindings_Get((Console)c, &count);
+		char section[64];
+		bool untouched = true;
+
+		snprintf(section, sizeof(section), "Gamepad.%s", Console_Key((Console)c));
+		/* two passes: change nothing unless every colour is still on the old default */
+		for (int pass = 0; pass < 2; pass++)
+			for (int i = 0; i < count && untouched; i++)
+				for (int k = 0; k < 5 && old[c][k][0]; k++)
+				{
+					if (strcmp(defs[i].name, old[c][k][0]) != 0)
+						continue;
+					if (pass)
+						Config_SetString(section, defs[i].name, defs[i].pad);
+					else if (strcmp(Config_GetStringGlobal(section, defs[i].name, defs[i].pad), old[c][k][1]) != 0)
+						untouched = false;
+				}
+	}
+	Config_SetInt("Gamepad", "Layout", 2);
 }
 
 const HotkeyDef* Hotkeys_Get(int* count)

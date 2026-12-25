@@ -10,6 +10,7 @@
 #include "core.h"
 #include "cpuinfo.h"
 #include "debugger.h"
+#include "bindings.h"
 #include "input.h"
 #include "log.h"
 #include "platform.h"
@@ -985,6 +986,7 @@ static void ReloadSettingsIfChanged(App* app)
 		return;
 	app->iniStamp = stamp;
 	Config_Load(app->iniPath);
+	Bindings_UpgradePads();
 	LoadSettings(&n, app->console, app->args, app->base);
 	n.backend = app->cfg.backend; /* needs a new window: next start */
 	ApplySettings(app, &n);
@@ -1233,6 +1235,7 @@ int main(int argc, char** argv)
 	else
 		snprintf(iniPath, sizeof(iniPath), "%svdcore.ini", base);
 	Config_Load(iniPath);
+	Bindings_UpgradePads();
 	snprintf(app.iniPath, sizeof(app.iniPath), "%s", iniPath);
 	if (args.romPath && !args.bootBios)
 	{

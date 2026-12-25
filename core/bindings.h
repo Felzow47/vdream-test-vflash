@@ -81,6 +81,8 @@ extern "C"
 
 	const BindingDef* Bindings_Get(Console console, int* count);
 	const HotkeyDef* Hotkeys_Get(int* count);
+	/* Call after Config_Load: moves a saved gamepad still on the first default colours to the current ones, once. */
+	void Bindings_UpgradePads(void);
 
 #ifdef __cplusplus
 }

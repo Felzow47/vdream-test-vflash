@@ -8,6 +8,7 @@
 
 extern "C"
 {
+#include "bindings.h"
 #include "config.h"
 }
 
@@ -27,6 +28,7 @@ void CoreSettings::Load()
 		return;
 	s_loaded = true;
 	Config_Load(IniPath().toUtf8().constData());
+	Bindings_UpgradePads();
 }
 
 bool CoreSettings::Save()

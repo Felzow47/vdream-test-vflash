@@ -15,6 +15,13 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 > [!IMPORTANT]
 > **Aucun jeu ni BIOS n'est fourni.** Il faut utiliser vos propres copies.
 
+> [!CAUTION]
+> **Disclaimer - usage d'IA**
+>
+> Les changements de ce fork ont été écrits en grande partie **avec l'aide d'outils d'IA**.
+>
+> Le résultat reste un outil maison : il peut contenir des bugs, des régressions, ou des choix discutables. **Les retours, issues et PR sont les bienvenus** - surtout si vous préférez corriger à la main plutôt que via un prompt.
+
 ---
 
 ## Sommaire

@@ -15,6 +15,13 @@ repository, so the fork now lives its own life.
 > [!IMPORTANT]
 > **No game or BIOS is included.** You need your own copies.
 
+> [!CAUTION]
+> **Disclaimer - AI usage**
+>
+> Most of the changes in this fork were written **with the help of AI tools**.
+>
+> The result is still a homemade tool: it may contain bugs, regressions, or debatable choices. **Feedback, issues, and PRs are welcome** - especially if you prefer fixing things by hand rather than via a prompt.
+
 ---
 
 ## Contents

@@ -73,8 +73,8 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
 | Console | Testé | Résultat |
 |---|---|---|
-| **V.Smile** | 227 fichiers de jeu (toutes langues), 90 s chacun, avec un vrai BIOS | ✅ 224 s'affichent et répondent à la manette ; les 3 autres sont des copies incomplètes ou abîmées |
-| **V.Smile Baby** | 28 fichiers de jeu, 90 s chacun, avec un vrai BIOS | ✅ tous tournent |
+| **V.Smile** | 226 fichiers de jeu (toutes langues), 90 s chacun, avec un vrai BIOS | ✅ 223 s'affichent et répondent à la manette ; les 3 autres sont des copies incomplètes ou abîmées |
+| **V.Smile Baby** | 29 fichiers de jeu, 90 s chacun, avec un vrai BIOS | ✅ tous tournent |
 | **V.Flash / V.Smile Pro** | 50 jeux, 2 min chacun, avec un vrai BIOS, avec et sans appui sur les touches | ✅ tous démarrent, répondent aux touches, aucun plantage |
 
 Ce sont des tests automatiques : ils ouvrent chaque jeu, appuient sur les boutons, et vérifient l'image, le

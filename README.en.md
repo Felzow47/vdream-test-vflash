@@ -73,8 +73,8 @@ repository, so the fork now lives its own life.
 
 | Console | Tested | Result |
 |---|---|---|
-| **V.Smile** | 227 game files (all languages), 90 s each, with a real BIOS | ✅ 224 display and answer the controller; the other 3 are incomplete or damaged copies |
-| **V.Smile Baby** | 28 game files, 90 s each, with a real BIOS | ✅ all of them run |
+| **V.Smile** | 226 game files (all languages), 90 s each, with a real BIOS | ✅ 223 display and answer the controller; the other 3 are incomplete or damaged copies |
+| **V.Smile Baby** | 29 game files, 90 s each, with a real BIOS | ✅ all of them run |
 | **V.Flash / V.Smile Pro** | 50 games, 2 min each, with a real BIOS, with and without button presses | ✅ all of them start and answer the buttons, no crash |
 
 These are automatic tests: they open each game, press the buttons, and check the picture, the sound and

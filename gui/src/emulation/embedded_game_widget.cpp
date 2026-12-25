@@ -17,6 +17,7 @@
 #include "settings/game_settings.h"
 #include "settings/settings_manager.h"
 #include "threads.h"
+#include "tools/game_shortcut.h"
 #include "settings.h"
 
 #include <QAudioFormat>
@@ -130,10 +131,8 @@ EmbeddedGameWidget::EmbeddedGameWidget(QWidget* parent) : QWidget(parent)
 	connect(&CoverStore::Instance(), &CoverStore::CoversChanged, this,
 			[this]()
 			{
-				bool isIcon;
-
 				if (m_loadingTimer->isActive())
-					m_loadingImage = GameImage(&isIcon);
+					RefreshLoading();
 				if (m_quickMenuOpen)
 				{
 					RefreshMenuCover();
@@ -1603,17 +1602,25 @@ void EmbeddedGameWidget::paintEvent(QPaintEvent*)
 
 void EmbeddedGameWidget::ShowLoading(Console console, const QString& path)
 {
-	bool isIcon;
-
 	m_console		= console;
 	m_romPath		= path;
 	m_bootBios		= !QFileInfo::exists(path);
 	m_quickMenuOpen = false;
 	m_native		= QImage();
-	m_loadingImage	= GameImage(&isIcon);
+	m_loadingConsole = console;
+	RefreshLoading();
 	m_touch->hide();
 	m_loadingTimer->start();
 	update();
+}
+
+/* The cover with the console's logo in its corner, or that logo alone when there is no cover. */
+void EmbeddedGameWidget::RefreshLoading()
+{
+	bool isIcon;
+
+	m_loadingImage = GameImage(m_loadingConsole, &isIcon);
+	m_loadingLogo  = isIcon || m_loadingConsole == CONSOLE_NONE ? QImage() : QImage(GameShortcut::IconPath(m_loadingConsole));
 }
 
 void EmbeddedGameWidget::EndLoading()
@@ -1631,6 +1638,11 @@ void EmbeddedGameWidget::DrawLoading(QPainter& painter)
 	const QRect box((width() - side) / 2, top, side, side);
 	QFont font = painter.font();
 
+	if (m_console != CONSOLE_NONE && m_console != m_loadingConsole)
+	{
+		m_loadingConsole = m_console;
+		RefreshLoading();
+	}
 	painter.fillRect(rect(), QColor(10, 14, 24));
 	painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
 	if (!m_loadingImage.isNull())
@@ -1639,6 +1651,12 @@ void EmbeddedGameWidget::DrawLoading(QPainter& painter)
 
 		at.moveCenter(box.center());
 		painter.drawImage(at, m_loadingImage);
+		if (!m_loadingLogo.isNull())
+		{
+			const int logo = side * 3 / 10;
+
+			painter.drawImage(QRect(at.right() - logo - 6, at.bottom() - logo - 6, logo, logo), m_loadingLogo);
+		}
 	}
 	font.setPixelSize(20);
 	font.setBold(true);
@@ -1923,7 +1941,7 @@ void EmbeddedGameWidget::ShowFocusedRow()
 
 /* The game's cover next to its name, or the console's own picture when it has none. */
 /* The game's cover, or its console's picture. */
-QImage EmbeddedGameWidget::GameImage(bool* isIcon) const
+QImage EmbeddedGameWidget::GameImage(Console console, bool* isIcon) const
 {
 	QImage image;
 
@@ -1935,18 +1953,14 @@ QImage EmbeddedGameWidget::GameImage(bool* isIcon) const
 		game.filePath = m_romPath;
 		game.fileName = QFileInfo(m_romPath).fileName();
 		game.title	  = QFileInfo(m_romPath).completeBaseName();
-		game.console  = m_console;
+		game.console  = console;
 		image		  = CoverStore::Instance().Cover(game, CoverStore::Square);
 		if (image.isNull())
 			image = CoverStore::Instance().Cover(game, CoverStore::Vertical);
 	}
 	if (image.isNull())
 	{
-		const char* file = m_console == CONSOLE_VFLASH		 ? "vflash.png"
-						   : m_console == CONSOLE_VSMILEBABY ? "vsmilebaby.png"
-															 : "vsmile.png";
-
-		image	= QImage(AppPaths::AssetDir() + "/img/" + file);
+		image	= QImage(GameShortcut::IconPath(console));
 		*isIcon = true;
 	}
 	return (image);
@@ -1963,7 +1977,7 @@ void EmbeddedGameWidget::RefreshMenuCover()
 {
 	const int side	   = qMax(16, m_menuHeader.height() * 8 / 10);
 	const qreal dpr	   = devicePixelRatioF();
-	const QImage image = GameImage(&m_menuCoverIsIcon);
+	const QImage image = GameImage(m_console, &m_menuCoverIsIcon);
 
 	if (image.isNull())
 	{

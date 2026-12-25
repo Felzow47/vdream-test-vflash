@@ -145,7 +145,8 @@ class EmbeddedGameWidget : public QWidget
 	void ScrollMenu(int offset);
 	void ShowFocusedRow();
 	void RefreshMenuCover();
-	QImage GameImage(bool* isIcon) const;
+	QImage GameImage(Console console, bool* isIcon) const;
+	void RefreshLoading();
 	QString GameTitle() const;
 	void DrawLoading(class QPainter& painter);
 	void EndLoading();
@@ -206,7 +207,8 @@ class EmbeddedGameWidget : public QWidget
 	QPixmap m_menuCover; /* cover art or the console's picture, already scaled */
 	QElapsedTimer m_idlePaint;
 	QTimer* m_loadingTimer = nullptr; /* active while the loading screen shows; turns its ring */
-	QImage m_loadingImage;
+	QImage m_loadingImage, m_loadingLogo;
+	Console m_loadingConsole = CONSOLE_NONE; /* the last one known: m_console is empty while the file is checked */
 	bool m_messageShown = false;
 	SDL_AudioStream* m_sdlStream = nullptr;
 	cubeb_stream* m_cubebStream	 = nullptr;

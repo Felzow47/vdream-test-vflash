@@ -45,5 +45,5 @@ linuxdeploy --appdir "$appdir" \
 	--plugin qt \
 	--output appimage
 
-mv ./V.Dream*.AppImage "$out/vdream-$version-linux-x64.AppImage"
+mv ./VDream_Reborn*.AppImage "$out/vdream-$version-linux-x64.AppImage"
 echo "==> $out/vdream-$version-linux-x64.AppImage"

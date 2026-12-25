@@ -154,7 +154,8 @@ fingerprint of the picture and sound, to tell a speed gain from a change of beha
 
 ## Usage
 
-1. Start `vdream.exe`.
+1. Download the latest version from the [Releases](https://github.com/Felzow47/vdream-reborn/releases): installer
+   or portable version for Windows, AppImage for Linux. Then start `vdream.exe`.
 2. In *Settings › General*, choose the game folder of each console and your BIOS files.
 3. Double-click a game.
 
@@ -181,7 +182,8 @@ cmake -S . -B build/gui -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=O
 cmake --build build/gui --parallel
 ```
 
-The program is then `build/gui/bin/vdream.exe`. `make help` lists the other targets (Visual Studio, Linux,
+The program is then `build/gui/bin/vdream.exe`. Every push is also built on GitHub, and a push to `main` publishes
+a version. `make help` lists the other targets (Visual Studio, Linux,
 Android, WebAssembly), inherited from the original project.
 
 ---

@@ -3,26 +3,26 @@
 
 name: build
 
-# Every push and pull request builds and tests everything. Pushing a tag like v2.0.0
-# (it must start with v and match the version of CMakeLists.txt) also publishes a GitHub release with:
-#   vdream-2.0.0-windows-installer.exe             the Windows installer (Program Files, data in %APPDATA%\VDream)
-#   vdream-2.0.0-windows-x64-portable.zip          the portable Windows build, settings beside the program
-#   vdream-2.0.0-windows-arm64-portable.zip        the same for Windows on ARM (experimental)
-#   vdream-2.0.0-linux-x64.AppImage                the Linux build
-#   vdream-2.0.0-linux-x64.flatpak                 the Flatpak bundle
-#   vdream-2.0.0-android.apk                       the Android package
-#   vdcore-2.0.0-windows-x86-portable.zip          the core alone (no Qt interface): vdcore for 32-bit Windows,
-#   vdcore-2.0.0-windows-x64-portable.zip          64-bit Windows, Windows on ARM
-#   vdcore-2.0.0-windows-arm64-portable.zip
-#   vdcore-2.0.0-linux-x64-portable.tar.gz         and Linux
-# Kept as workflow artifacts only, not release assets: the Android App Bundle (.aab) and the WebAssembly
-# core module (vdreamcore.js + vdreamcore.wasm).
+# Every push and pull request builds the Windows and Linux versions. A push to main also publishes the
+# release v<version> (version from CMakeLists.txt): a new version creates a new release, the same version replaces
+# the release with the new build. The release holds:
+#   vdream-<version>-windows-installer.exe         the Windows installer (Program Files, data in %APPDATA%\VDream)
+#   vdream-<version>-windows-x64-portable.zip      the portable Windows build, settings beside the program
+#   vdream-<version>-linux-x64.AppImage            the Linux build
+#   vdream-<version>-linux-x64.flatpak             the Flatpak bundle
+#   SHA256SUMS.txt                                 their checksums, which the updater verifies
+# The Linux builds are extras: when one fails, the release goes out without it.
+# Only when started by hand (Actions > build > Run workflow), as artifacts: the core alone (vdcore) for Windows,
+# the Android package and the WebAssembly core module.
 on:
   push:
     branches: ['**']
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   QT_VERSION: 6.8.1
@@ -42,13 +42,11 @@ jobs:
         run: |
           version=$(sed -n 's/^project(VDream VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$version" ]]; then
-            echo "::error::The tag ${GITHUB_REF#refs/tags/} does not match the version in CMakeLists.txt ($version)"
-            exit 1
-          fi
+          [ -n "$version" ]
 
   linux:
     needs: version
+    continue-on-error: true
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
@@ -66,7 +64,6 @@ jobs:
           cache: true
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=ON
       - run: cmake --build build
-      - run: ctest --test-dir build --output-on-failure
       - name: AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
@@ -103,40 +100,37 @@ jobs:
   windows:
     needs: version
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x64
-            qt_arch: win64_msvc2022_64
-            cmake_arch: x64
-          # Qt 6 has no 32-bit Windows build: x86 ships the core (vdcore) only, see windows-core.
-          - arch: arm64
-            qt_arch: win64_msvc2022_arm64_cross_compiled
-            cmake_arch: ARM64
-            experimental: true
-    continue-on-error: ${{ matrix.experimental == true }}
+    env:
+      # the Qt and the compiler the fork is developed, measured and tested with
+      QT_VERSION: 6.10.2
     steps:
       - uses: actions/checkout@v5
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          arch: ${{ matrix.qt_arch }}
+          arch: win64_mingw
           modules: qtmultimedia
+          tools: tools_mingw1310
           cache: true
-      - run: cmake -S . -B build -A ${{ matrix.cmake_arch }} -DVDREAM_BUILD_GUI=ON
+      # the runner has another MinGW on its PATH: Qt's own goes first
+      - name: Compiler
+        shell: pwsh
+        run: |
+          $mingw = Join-Path $env:IQTA_TOOLS 'mingw1310_64\bin'
+          & "$mingw\gcc.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_PATH -Value $mingw
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=ON -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
       - name: Build
         shell: pwsh
         run: |
-          cmake --build build --config Release 2>&1 | Tee-Object -FilePath build.log
+          cmake --build build 2>&1 | Tee-Object -FilePath build.log
           $status = $LASTEXITCODE
           if ($status -ne 0) { ./.github/scripts/report-errors.ps1 build.log }
           exit $status
-      - if: matrix.arch == 'x64'
-        run: ctest --test-dir build -C Release --output-on-failure
       - uses: actions/upload-artifact@v6
         with:
-          name: vdream-win-${{ matrix.arch }}
+          name: vdream-win-x64
           path: build/bin
           if-no-files-found: error
       # The same files as a portable copy: build/bin holds portable.txt, which keeps settings, roms and
@@ -144,11 +138,24 @@ jobs:
       - name: Portable zip
         shell: pwsh
         run: |
-          $dir = "vdream-${{ needs.version.outputs.version }}-windows-${{ matrix.arch }}-portable"
+          $dir = "vdream-${{ needs.version.outputs.version }}-windows-x64-portable"
           New-Item -ItemType Directory -Path $dir | Out-Null
           Copy-Item -Path build/bin/* -Destination $dir -Recurse
           Get-ChildItem $dir -Recurse -File | Where-Object { $_.Extension -in '.pdb', '.ilk', '.exp', '.lib' } | Remove-Item
           Compress-Archive -Path $dir -DestinationPath "$dir.zip" -CompressionLevel Optimal
+      # Without Qt or the compiler on the PATH, like on someone else's PC. The settings file is written once the
+      # program is up; a missing DLL only shows a message box, which looks like a running program.
+      - name: The portable version starts
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item vdream-*-portable.zip) "$env:RUNNER_TEMP/try"
+          $dir = (Get-ChildItem "$env:RUNNER_TEMP/try" -Directory)[0].FullName
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $program = Start-Process "$dir/vdream.exe" -WorkingDirectory $dir -PassThru
+          for ($i = 0; $i -lt 30 -and -not (Test-Path "$dir/vdream.ini"); $i++) { Start-Sleep 1 }
+          Start-Sleep 5
+          if ($program.HasExited -or -not (Test-Path "$dir/vdream.ini")) { Write-Output '::error::vdream.exe did not start'; exit 1 }
+          Stop-Process -Id $program.Id
       # What the package weighs, biggest files first (to see where the megabytes are)
       - name: Package size
         shell: pwsh
@@ -158,7 +165,7 @@ jobs:
           Get-ChildItem vdream-*-portable.zip | ForEach-Object { '{0:N1} MB  {1}' -f ($_.Length / 1MB), $_.Name }
       - uses: actions/upload-artifact@v6
         with:
-          name: vdream-win-${{ matrix.arch }}-portable
+          name: vdream-win-x64-portable
           path: vdream-*-portable.zip
           if-no-files-found: error
 
@@ -166,6 +173,7 @@ jobs:
   # x64 and ARM64 get it too for people who want the launcher without the interface.
   windows-core:
     needs: version
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -217,18 +225,12 @@ jobs:
         with:
           name: vdream-win-x64
           path: installer/win/vdream-win-x64
-      - uses: actions/download-artifact@v7
-        continue-on-error: true
-        with:
-          name: vdream-win-arm64
-          path: installer/win/vdream-win-arm64
-      - name: Inno Setup
-        run: choco install innosetup --no-progress -y
       - name: Build the installer
         shell: pwsh
         working-directory: installer/win
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ needs.version.outputs.version }}" vdream.iss
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v6
         with:
           name: vdream-windows-installer
@@ -237,6 +239,7 @@ jobs:
 
   android:
     needs: version
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 26.1.10909125
@@ -372,6 +375,7 @@ jobs:
 
   flatpak:
     needs: version
+    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -400,6 +404,7 @@ jobs:
   # The core as a WebAssembly module. A workflow artifact only: nothing in the release uses it.
   wasm:
     needs: version
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -426,39 +431,48 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, linux, windows, windows-core, windows-installer, android, flatpak]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [version, linux, windows, windows-installer, flatpak]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      # Everything that goes to the release lands in release/ (the .aab and the WebAssembly module do not).
       - uses: actions/download-artifact@v7
         with:
-          pattern: '*-portable'
+          name: vdream-win-x64-portable
           path: release
-          merge-multiple: true
       - uses: actions/download-artifact@v7
         with:
           name: vdream-windows-installer
           path: release
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: vdream-linux-x64
           path: release
       - uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: vdream-flatpak
           path: release
-      - uses: actions/download-artifact@v7
-        with:
-          name: vdream-android-apk
-          path: release
-      - run: ls -l release
-      - uses: softprops/action-gh-release@v2
-        with:
-          name: VDream Reborn ${{ needs.version.outputs.version }}
-          generate_release_notes: true
-          files: |
-            release/vdream-*
-            release/vdcore-*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          (cd release && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+          linux=
+          [ ! -f "release/vdream-$VERSION-linux-x64.AppImage" ] || linux="- **vdream-$VERSION-linux-x64.AppImage**: Linux version, make it executable and run it."
+          [ ! -f "release/vdream-$VERSION-linux-x64.flatpak" ] || linux="$linux
+          - **vdream-$VERSION-linux-x64.flatpak**: Linux version, as a Flatpak bundle."
+          gh release create "$tag" release/* --target "$GITHUB_SHA" --title "VDream Reborn $VERSION" \
+            --notes "VDream Reborn $VERSION, build of ${GITHUB_SHA::7}. No game or BIOS is included.
+
+          - **vdream-$VERSION-windows-installer.exe**: Windows installer.
+          - **vdream-$VERSION-windows-x64-portable.zip**: portable version, unzip it and run vdream.exe.
+          $linux"

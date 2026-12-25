@@ -73,8 +73,8 @@ repository, so the fork now lives its own life.
 
 | Console | Tested | Result |
 |---|---|---|
-| **V.Smile** | 89 games, 90 s each, with a real BIOS | ✅ all of them display and answer the controller |
-| **V.Smile Baby** | 11 games, 90 s each, with and without a BIOS | ✅ all of them run |
+| **V.Smile** | 227 game files (all languages), 90 s each, with a real BIOS | ✅ 224 display and answer the controller; the other 3 are incomplete or damaged copies |
+| **V.Smile Baby** | 28 game files, 90 s each, with a real BIOS | ✅ all of them run |
 | **V.Flash / V.Smile Pro** | 50 games, 2 min each, with a real BIOS, with and without button presses | ✅ all of them start and answer the buttons, no crash |
 
 These are automatic tests: they open each game, press the buttons, and check the picture, the sound and
@@ -100,7 +100,8 @@ crashes. **They do not tell whether a game can be finished.**
 
 ### V.Smile and V.Smile Baby
 
-- **Controller ignored by 29 games out of 89** (Wall-E, Ratatouille, Up, Mickey…): the pad signalled itself
+- **16 MB cartridges**: *Cars 2*, *Shrek Forever After*, *Toy Story 3* and *Super WHY!* stayed on a black screen.
+- **Controller ignored by 29 of the first 89 games tested** (Wall-E, Ratatouille, Up, Mickey…): the pad signalled itself
   only once, sometimes before the game was listening.
 - **Freds Zahlen Rallye** no longer crashes at start.
 - **23 V.Smile Baby cartridges** were taken for V.Smile games: they now open on the right console.

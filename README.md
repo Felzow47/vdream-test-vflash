@@ -73,8 +73,8 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
 | Console | Testé | Résultat |
 |---|---|---|
-| **V.Smile** | 89 jeux, 90 s chacun, avec un vrai BIOS | ✅ tous s'affichent et répondent à la manette |
-| **V.Smile Baby** | 11 jeux, 90 s chacun, avec et sans BIOS | ✅ tous tournent |
+| **V.Smile** | 227 fichiers de jeu (toutes langues), 90 s chacun, avec un vrai BIOS | ✅ 224 s'affichent et répondent à la manette ; les 3 autres sont des copies incomplètes ou abîmées |
+| **V.Smile Baby** | 28 fichiers de jeu, 90 s chacun, avec un vrai BIOS | ✅ tous tournent |
 | **V.Flash / V.Smile Pro** | 50 jeux, 2 min chacun, avec un vrai BIOS, avec et sans appui sur les touches | ✅ tous démarrent, répondent aux touches, aucun plantage |
 
 Ce sont des tests automatiques : ils ouvrent chaque jeu, appuient sur les boutons, et vérifient l'image, le
@@ -100,7 +100,8 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 
 ### V.Smile et V.Smile Baby
 
-- **Manette ignorée par 29 jeux sur 89** (Wall-E, Ratatouille, Là-haut, Mickey…) : la manette ne se signalait
+- **Cartouches de 16 Mo** : *Cars 2*, *Shrek 4*, *Toy Story 3* et *Super WHY!* restaient sur un écran noir.
+- **Manette ignorée par 29 des 89 premiers jeux testés** (Wall-E, Ratatouille, Là-haut, Mickey…) : la manette ne se signalait
   qu'une fois, parfois avant que le jeu ne l'écoute.
 - **Freds Zahlen Rallye** ne plante plus au démarrage.
 - **23 cartouches V.Smile Baby** étaient prises pour des jeux V.Smile : elles s'ouvrent sur la bonne console.

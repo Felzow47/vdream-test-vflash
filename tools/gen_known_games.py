@@ -5,6 +5,7 @@
 # Generates core/known_games.c from the DAT files in tools/data/.
 #   V.Smile       No-Intro DAT (clrmamepro format), SHA-1 of the ROM file
 #   V.Smile Baby  MAME software list vsmileb_cart.xml, SHA-1 of the ROM file
+#   both of them  VDream Reborn.dat, good games the lists above miss
 #   V.Flash       MAMERedump DAT, SHA-1 of the raw 2352-byte first data track
 import os
 import re
@@ -17,6 +18,7 @@ OUT = os.path.join(ROOT, "core", "known_games.c")
 
 SMILE_DAT = "VTech - V.Smile.dat"
 BABY_XML = "vsmileb_cart.xml"
+EXTRA_DAT = "VDream Reborn.dat"
 FLASH_DAT = "VTech - V.Flash & V.dat"
 
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
@@ -116,7 +118,7 @@ def emit_table(out, ident, entries):
 
 def main():
     # The No-Intro DAT also holds V.Smile Baby cartridges, told apart only by their name.
-    smile = parse_clrmame(os.path.join(DATA, SMILE_DAT))
+    smile = parse_clrmame(os.path.join(DATA, SMILE_DAT)) + parse_clrmame(os.path.join(DATA, EXTRA_DAT))
     baby = [g for g in smile if "(V.Smile Baby)" in g[0]]
     sets = [
         ("vsmile", unique([g for g in smile if g not in baby])),

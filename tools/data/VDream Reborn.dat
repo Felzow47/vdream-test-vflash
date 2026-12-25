@@ -1,0 +1,29 @@
+clrmamepro (
+	name "VDream Reborn"
+	description "Good games missing from the other lists, each tested in VDream Reborn"
+)
+
+game (
+	name "Football Club (Italy) (Alt)"
+	rom ( name "Football Club (Italy) (Alt).bin" size 8388608 crc E1C8ED7A md5 9590EF6D622DCEC5BE9F047DD43F6753 sha1 B03BF9AC043DA77E3E42F12CE92859BD37E410D2 )
+)
+
+game (
+	name "Learn & Discover Home (Sweden) (V.Smile Baby)"
+	rom ( name "Learn & Discover Home (Sweden) (V.Smile Baby).bin" size 8388608 crc 8B464B19 md5 525E518D73A56A81B469917B0AADCF39 sha1 CEA304BA886C39E86906AAD3DCE17D5FFF7CFCBE )
+)
+
+game (
+	name "Pooh - Aventuras en el Bosque de los Cien Acres (Spain) (V.Smile Baby)"
+	rom ( name "Pooh - Aventuras en el Bosque de los Cien Acres (Spain) (V.Smile Baby).bin" size 8388608 crc A1926654 md5 480ABF5DA49C782A59E9D9EEFA864AEB sha1 A8CCBE29235BB44FAEF77B1E7D73A20221B005C2 )
+)
+
+game (
+	name "Puuhs Hundert-Morgen-Wald (Germany) (V.Smile Baby)"
+	rom ( name "Puuhs Hundert-Morgen-Wald (Germany) (V.Smile Baby).bin" size 8388608 crc 22261569 md5 FA883D0BA2853A758AA252E785540B79 sha1 8918A905AF4BB186BEB5577B1D295D9C037584F7 )
+)
+
+game (
+	name "Winnie et ses amis dans la Foret des Reves Bleus (France) (V.Smile Baby)"
+	rom ( name "Winnie et ses amis dans la Foret des Reves Bleus (France) (V.Smile Baby).bin" size 8388608 crc 3DFA2ACB md5 F65B6658DDC0177161A9612A18BBA390 sha1 9B3A34DAE5475F0C82187CB0C62183B46344B7AD )
+)

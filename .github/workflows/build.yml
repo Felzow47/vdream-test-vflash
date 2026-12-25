@@ -3,9 +3,11 @@
 
 name: build
 
-# Every push and pull request builds the Windows and Linux versions. A push to main, or a run started by hand on main, also publishes the
-# release v<version> (version from CMakeLists.txt): a new version creates a new release, the same version replaces
-# the release with the new build. The release holds:
+# A push alone builds nothing. Two ways to publish a version, 3.1.0 for example:
+#   git tag v3.1.0 && git push origin v3.1.0
+#   or Actions > build > Run workflow, with 3.1.0 as the version (left empty: builds without publishing)
+# That number goes into the program, whatever CMakeLists.txt says. A version already released is never replaced: the run
+# stops at once. The release holds:
 #   vdream-<version>-windows-installer.exe         the Windows installer (Program Files, data in %APPDATA%\VDream)
 #   vdream-<version>-windows-x64-portable.zip      the portable Windows build, settings beside the program
 #   vdream-<version>-linux-x64.AppImage            the Linux build
@@ -16,14 +18,17 @@ name: build
 # the Android package and the WebAssembly core module.
 on:
   push:
-    branches: ['**']
-  pull_request:
+    tags: ['v[0-9]*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, 3.1.0 for example (empty: build without publishing)'
+        required: false
+        default: ''
 
 concurrency:
   group: build-${{ github.ref }}
-  # never on main: a run cancelled while it replaces a release would leave none to download
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 env:
   QT_VERSION: 6.8.1
@@ -36,14 +41,32 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.read.outputs.version }}
+      publish: ${{ steps.read.outputs.publish }}
     steps:
       - uses: actions/checkout@v5
       - id: read
-        name: Version from CMakeLists.txt
+        name: Version to build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ASKED: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
         run: |
-          version=$(sed -n 's/^project(VDream VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          version=${ASKED#v}
+          publish=true
+          if [ -z "$version" ]; then
+            version=$(sed -n 's/^project(VDream VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+            publish=false
+          fi
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$version' is not a version: three numbers are needed, like 3.1.0"
+            exit 1
+          fi
+          if [ "$publish" = true ] && gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Version $version is already released, and a release is never replaced: choose a higher number"
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          [ -n "$version" ]
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
   linux:
     needs: version
@@ -51,6 +74,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - name: Build dependencies
         run: |
           sudo apt-get update
@@ -107,6 +133,9 @@ jobs:
       QT_VERSION: 6.10.2
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
@@ -193,6 +222,9 @@ jobs:
     continue-on-error: ${{ matrix.experimental == true }}
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - run: cmake -S . -B build -A ${{ matrix.cmake_arch }} -DVDREAM_BUILD_GUI=OFF
       - name: Build
         shell: pwsh
@@ -250,6 +282,9 @@ jobs:
       BUILD_TOOLS: 35.0.0
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -383,6 +418,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - name: Flatpak tools
         run: |
           sudo apt-get update
@@ -412,6 +450,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Version number
+        shell: bash
+        run: sed -i "s/^project(VDream VERSION [0-9.]*/project(VDream VERSION ${{ needs.version.outputs.version }}/" CMakeLists.txt
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 3.1.74
@@ -435,7 +476,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: needs.version.outputs.publish == 'true'
     needs: [version, linux, windows, windows-installer, flatpak]
     runs-on: ubuntu-latest
     permissions:
@@ -467,9 +508,6 @@ jobs:
         run: |
           tag="v$VERSION"
           (cd release && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release delete "$tag" --yes --cleanup-tag
-          fi
           linux=
           [ ! -f "release/vdream-$VERSION-linux-x64.AppImage" ] || linux="- **vdream-$VERSION-linux-x64.AppImage**: Linux version, make it executable and run it."
           [ ! -f "release/vdream-$VERSION-linux-x64.flatpak" ] || linux="$linux

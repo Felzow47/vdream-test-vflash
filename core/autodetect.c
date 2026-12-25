@@ -18,7 +18,7 @@
 #	include <strings.h>
 #endif
 
-#define STARTUP_FRAMES 600				 /* ten seconds: a wrong console halts sooner */
+#define STARTUP_FRAMES 780 /* longer than BLANK_SCREEN_FRAMES in core.c, so a blank game is tried elsewhere */
 
 static struct
 {

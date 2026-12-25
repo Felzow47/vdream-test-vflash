@@ -47,8 +47,9 @@ static bool s_bootBios;
 static uint32_t s_framesSinceLoad;
 static bool s_pictureSeen;
 
-/* A game started on the wrong V.Smile model does not halt, it just never draws. */
-#define BLANK_SCREEN_FRAMES 420
+/* A game started on the wrong V.Smile model does not halt, it just never draws. Twelve seconds: the
+ * US Little Red Riding Hood takes ten to show its first picture. */
+#define BLANK_SCREEN_FRAMES 720
 #define PICTURE_SAMPLE_FRAMES 8
 static bool s_freeCam;
 static float s_pan[2]; /* V.Smile family: pixels, x right / y down */

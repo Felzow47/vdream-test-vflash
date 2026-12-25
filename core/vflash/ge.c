@@ -939,7 +939,11 @@ static void Sprite(GE* g, uint32_t hdr, uint32_t pc)
 	uint32_t cw = (f & 4) ? rd(g, pc + ((f & 1) ? 20 : 16)) : 0xFFFFFFu;
 	int tint	= (f & 1) && (cw & 0xFFFFFF) != 0xFFFFFF;
 	int t4444	= (f & 1) && (g->tex_fmt & 0x100);
-	int da		= dsta && (f & 1) && !t4444 && (blend & 0x43) == 0x42;
+	/* A picture over the whole screen is a fade between two scenes (Bratz, Defis Sports): it shows everywhere, not
+	 * only over what a 4444 texture drew. shortcut: told by its size, until opaque pixels leave a full alpha as
+	 * the hardware seems to, in the CPU paths and the GPU shaders alike. */
+	int full	= w - xs > g->clip_x1 - g->clip_x0 && h - ys > g->clip_y1 - g->clip_y0;
+	int da		= dsta && (f & 1) && !t4444 && !full && (blend & 0x43) == 0x42;
 	int slot	= hk > 1 ? ShadowSelect(g) : -1;
 	SpriteJob job = {g, f, cw, pc, x0, y0, w, h, xs, ys, u0, v0, sdepth, tint, t4444, da, slot, sz, 0, 0, 0};
 	uint64_t pixels = (uint64_t)(w - xs > 0 ? w - xs : 0) * (uint64_t)(h - ys > 0 ? h - ys : 0);

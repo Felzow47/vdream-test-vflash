@@ -40,11 +40,27 @@ repository, so the fork now lives its own life.
 
 ## Screenshots
 
-| V.Flash | V.Smile |
+### Game list
+
+| List | Covers |
 |---|---|
-| ![V.Flash controls](assets/captures/controls_vflash_en.png) | ![V.Smile controls](assets/captures/controls_vsmile_en.png) |
-| **V.Smile Baby** | **About** |
-| ![V.Smile Baby controls](assets/captures/controls_vsmilebaby_en.png) | ![About](assets/captures/about_en.png) |
+| ![List](assets/captures/library_list_en.png) | ![Covers](assets/captures/library_covers_en.png) |
+
+### In game
+
+| V.Flash: *Cars* | V.Smile: *Cars* | V.Smile Baby: *Mickey* |
+|---|---|---|
+| ![Cars, V.Flash](assets/captures/game_vflash.png) | ![Cars, V.Smile](assets/captures/game_vsmile.png) | ![Mickey, V.Smile Baby](assets/captures/game_vsmilebaby.png) |
+
+### Controls
+
+| V.Flash | V.Smile | V.Smile Baby |
+|---|---|---|
+| ![V.Flash](assets/captures/controls_vflash_en.png) | ![V.Smile](assets/captures/controls_vsmile_en.png) | ![V.Smile Baby](assets/captures/controls_vsmilebaby_en.png) |
+
+### About
+
+<img src="assets/captures/about_en.png" width="376" alt="About">
 
 ---
 

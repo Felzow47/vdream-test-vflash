@@ -40,11 +40,27 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
 ## Captures
 
-| V.Flash | V.Smile |
+### Liste des jeux
+
+| Liste | Jaquettes |
 |---|---|
-| ![Commandes V.Flash](assets/captures/controls_vflash_fr.png) | ![Commandes V.Smile](assets/captures/controls_vsmile_fr.png) |
-| **V.Smile Baby** | **À propos** |
-| ![Commandes V.Smile Baby](assets/captures/controls_vsmilebaby_fr.png) | ![À propos](assets/captures/about_fr.png) |
+| ![Liste](assets/captures/library_list_fr.png) | ![Jaquettes](assets/captures/library_covers_fr.png) |
+
+### En jeu
+
+| V.Flash : *Cars* | V.Smile : *Cars* | V.Smile Baby : *Mickey* |
+|---|---|---|
+| ![Cars, V.Flash](assets/captures/game_vflash.png) | ![Cars, V.Smile](assets/captures/game_vsmile.png) | ![Mickey, V.Smile Baby](assets/captures/game_vsmilebaby.png) |
+
+### Commandes
+
+| V.Flash | V.Smile | V.Smile Baby |
+|---|---|---|
+| ![V.Flash](assets/captures/controls_vflash_fr.png) | ![V.Smile](assets/captures/controls_vsmile_fr.png) | ![V.Smile Baby](assets/captures/controls_vsmilebaby_fr.png) |
+
+### À propos
+
+<img src="assets/captures/about_fr.png" width="376" alt="À propos">
 
 ---
 

@@ -291,6 +291,14 @@ void LibraryView::OnScanStateChanged()
 	UpdateEmptyState();
 }
 
+/* A wrapped label asks for a width that can be too narrow for its own lines, which then get cut. */
+void LibraryView::SetEmptyText(const QString& text)
+{
+	m_emptyText->ensurePolished();
+	m_emptyText->setMinimumWidth(qMin(m_emptyText->fontMetrics().horizontalAdvance(text) + 4, 310));
+	m_emptyText->setText(text);
+}
+
 void LibraryView::UpdateEmptyState()
 {
 	const bool empty = m_proxyModel->rowCount() == 0;
@@ -307,7 +315,7 @@ void LibraryView::UpdateEmptyState()
 
 	if (m_sourceModel->rowCount() > 0) /* games exist, the search hides them all */
 	{
-		m_emptyText->setText(tr("Nothing matches \"%1\".").arg(m_searchBox->text()));
+		SetEmptyText(tr("Nothing matches \"%1\".").arg(m_searchBox->text()));
 		m_emptyButtons->hide();
 		return;
 	}
@@ -323,12 +331,12 @@ void LibraryView::UpdateEmptyState()
 	m_emptyIcon->setPixmap(QPixmap(AppPaths::AssetDir() + "/img/" + iconName + ".png"));
 	if (m_sourceModel->Scanning()) /* the answer is not in yet: no "add a folder" prompt */
 	{
-		m_emptyText->setText(tr("Looking for games..."));
+		SetEmptyText(tr("Looking for games..."));
 		m_emptyButtons->hide();
 		return;
 	}
 	m_emptyButtons->show();
-	m_emptyText->setText(m_console == CONSOLE_NONE
+	SetEmptyText(m_console == CONSOLE_NONE
 							 ? tr("No games yet")
 							 : tr("No games yet for %1").arg(QString::fromUtf8(Console_Name(m_console))));
 
@@ -341,7 +349,7 @@ void LibraryView::UpdateEmptyState()
 		allow->setMinimumWidth(240);
 		connect(allow, &QPushButton::clicked, this, []() { AndroidStorage::RequestAllFilesAccess(); });
 		m_emptyButtonLayout->addWidget(allow);
-		m_emptyText->setText(tr("VDream Reborn needs access to your files to find the games on your storage, SD card or USB "
+		SetEmptyText(tr("VDream Reborn needs access to your files to find the games on your storage, SD card or USB "
 								"drive."));
 	}
 

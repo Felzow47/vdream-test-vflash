@@ -69,6 +69,7 @@ class LibraryView : public QWidget
   private:
 	void BuildEmptyPage();
 	void UpdateEmptyState();
+	void SetEmptyText(const QString& text);
 	void UpdateLayoutForSize();
 
 	Console m_console;

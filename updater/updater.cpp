@@ -126,15 +126,12 @@ QStringList Updater::VersionUrls()
 
 	if (!custom.isEmpty())
 		urls << custom;
-	/* The address the site is documented under, then the other form it is also reachable by. */
-	urls << QStringLiteral("https://resources.fodsoft.com/check-version/vdream-latest")
-		 << QStringLiteral("https://resources.fodsoft.com/current-version/vdream-latest");
 	return urls;
 }
 
 QString Updater::ReleasesApiUrl()
 {
-	return Ini().value("Updates/ReleasesApi", "https://api.github.com/repos/fodsoft/vdream/releases/latest").toString();
+	return Ini().value("Updates/ReleasesApi", "https://api.github.com/repos/Felzow47/vdream-reborn/releases/latest").toString();
 }
 
 QString Updater::PlatformKeyword()
@@ -166,8 +163,8 @@ void Updater::Check()
 	AskVersion(0);
 }
 
-/* The website's answer is a version, possibly with a missing last number ("2.0"), possibly
- * wrapped in JSON. Whatever the format, the first version-looking number is taken. */
+/* The address set in vdream.ini, if any, answers with a version, possibly wrapped in JSON: the first
+ * version-looking number is taken. Without one, the tag of the latest GitHub release is the version. */
 void Updater::AskVersion(int urlIndex)
 {
 	const QStringList urls = VersionUrls();
@@ -177,8 +174,7 @@ void Updater::AskVersion(int urlIndex)
 		UpdateInfo info;
 
 		info.current = CurrentVersion();
-		info.error	 = tr("The version server could not be reached.");
-		emit CheckFinished(info);
+		AskRelease(info);
 		return;
 	}
 	QNetworkReply* reply = Get(QUrl(urls.at(urlIndex)));
@@ -223,14 +219,21 @@ void Updater::AskRelease(UpdateInfo info)
 			{
 				const QByteArray body = reply->readAll();
 				const bool ok    = reply->error() == QNetworkReply::NoError;
+				const bool missing	  = reply->error() == QNetworkReply::ContentNotFoundError;
 
 				reply->deleteLater();
-				info.releasePage = QStringLiteral("https://github.com/fodsoft/vdream/releases");
+				info.releasePage = QStringLiteral("https://github.com/Felzow47/vdream-reborn/releases");
 				if (ok)
 				{
 					const QJsonObject release = QJsonDocument::fromJson(body).object();
 					const QString tag    = release.value("tag_name").toString();
 
+					if (info.latest.isEmpty())
+					{
+						info.latest			 = Normalise(tag);
+						info.ok				 = !info.latest.isEmpty();
+						info.updateAvailable = info.ok && Compare(info.current, info.latest) < 0;
+					}
 					info.releaseNotes = release.value("body").toString();
 					if (!release.value("html_url").toString().isEmpty())
 						info.releasePage = release.value("html_url").toString();
@@ -292,6 +295,9 @@ void Updater::AskRelease(UpdateInfo info)
 						}
 					}
 				}
+				if (!info.ok)
+					info.error = missing ? tr("No version of VDream Reborn has been published yet.")
+										 : tr("The version server could not be reached.");
 				emit CheckFinished(info);
 			});
 }

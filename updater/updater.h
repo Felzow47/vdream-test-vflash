@@ -23,7 +23,7 @@ class QNetworkReply;
  *
  * The newest version is asked of the website; if it is newer than the one
  * running, the release with that version is looked up on the GitHub releases
- * of fodsoft/vdream and the package for this system is downloaded from it.
+ * of Felzow47/vdream-reborn and the package for this system is downloaded from it.
  */
 struct UpdateInfo
 {

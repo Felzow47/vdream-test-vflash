@@ -109,6 +109,7 @@ jobs:
         with:
           version: ${{ env.QT_VERSION }}
           arch: win64_mingw
+          aqtversion: '==3.3.0'
           modules: qtmultimedia
           tools: tools_mingw1310
           cache: true

@@ -66,7 +66,7 @@ crashes. **They do not tell whether a game can be finished.**
 - **In-game loading** is shorter, and no longer endless with a disc speed above 4x.
 - **Cars**: the doors and numbers of the question trucks were transparent.
 - **Fades between two scenes** covered only part of the picture. A pink pattern stayed on the characters of
-  *Bratz*, and the title picture of *Défis Sports* never appeared.
+  *Bratz*, and the white fades of *Défis Sports* were missing.
 
 ### V.Smile and V.Smile Baby
 

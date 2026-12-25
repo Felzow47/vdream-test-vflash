@@ -66,7 +66,7 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 - **Chargements en jeu** plus courts, et plus de chargement sans fin au-delà de la vitesse de disque 4x.
 - **Cars** : les portes et les chiffres des camions, au moment des questions, étaient transparents.
 - **Fondus entre deux scènes** : ils ne couvraient qu'une partie de l'image. Un motif rose restait sur les
-  personnages de *Bratz*, et l'image de titre de *Défis Sports* n'apparaissait jamais.
+  personnages de *Bratz*, et les fondus au blanc de *Défis Sports* manquaient.
 
 ### V.Smile et V.Smile Baby
 

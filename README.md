@@ -8,6 +8,9 @@
 (2006) et **V.Flash / V.Smile Pro** (2006). Le but est de garder jouable ce morceau de patrimoine, y
 compris sur un PC modeste. L'interface est en **français, anglais et espagnol**.
 
+Il n'est pas fait pour un jeu en particulier : Disney, Shrek, Bratz, Spider-Man, Scooby-Doo, Dora, Bob
+l'éponge… Les jeux testés sur chaque console sont comptés dans [État](#état).
+
 **VDream Reborn est un fork de [V.Dream](https://github.com/fodsoft/vdream)**, créé par FODSOFT (Néo
 Foderé de Frutos). À la base, je voulais proposer ces corrections en pull request, mais elles sont
 désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
@@ -48,9 +51,11 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
 ### En jeu
 
-| V.Flash : *Cars* | V.Smile : *Cars* | V.Smile Baby : *Mickey* |
+| V.Flash | V.Smile | V.Smile Baby |
 |---|---|---|
-| ![Cars, V.Flash](assets/captures/game_vflash.png) | ![Cars, V.Smile](assets/captures/game_vsmile.png) | ![Mickey, V.Smile Baby](assets/captures/game_vsmilebaby.png) |
+| ![Shrek le Troisième](assets/captures/game_vflash_2.png)<br>*Shrek le Troisième* | ![La Petite Sirène](assets/captures/game_vsmile_3.png)<br>*La Petite Sirène* | ![L'Arche de Noé](assets/captures/game_vsmilebaby_2.png)<br>*L'Arche de Noé* |
+| ![Bratz Fashion Pixiez](assets/captures/game_vflash_3.png)<br>*Bratz Fashion Pixiez* | ![Superman](assets/captures/game_vsmile_2.png)<br>*Superman* | ![Un Jour à la Ferme](assets/captures/game_vsmilebaby_3.png)<br>*Un Jour à la Ferme* |
+| ![Cars](assets/captures/game_vflash.png)<br>*Cars* | ![Cars](assets/captures/game_vsmile.png)<br>*Cars* | ![Mickey](assets/captures/game_vsmilebaby.png)<br>*Mickey* |
 
 ### Commandes
 
@@ -87,7 +92,9 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 - **Menus** : ils étaient dessinés 5 à 6 fois par image affichée. Un appui bref comptait donc pour 2 ou 3.
 - **Lancement** : un double-clic lançait le jeu deux fois, et chaque ouverture décompressait le `.zip` 4 fois.
 - **Chargements en jeu** plus courts, et plus de chargement sans fin au-delà de la vitesse de disque 4x.
-- **Cars** : les portes et les chiffres des camions, au moment des questions, étaient transparents.
+- **Boutons A, B, C et D** de la manette : ils n'existaient pas, donc certaines questions restaient sans réponse
+  possible. Ce sont les touches 1, 2, 3 et 4, modifiables dans *Paramètres › Commandes*.
+- **Objets transparents** : par exemple les portes et les chiffres des camions dans *Cars*.
 - **Fondus entre deux scènes** : ils ne couvraient qu'une partie de l'image. Un motif rose restait sur les
   personnages de *Bratz*, et les fondus au blanc de *Défis Sports* manquaient.
 
@@ -120,7 +127,8 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 ## Mesures
 
 Sur un PC de bureau puissant (24 threads). « 2 cœurs » veut dire que l'émulateur était limité à 2 cœurs de ce
-PC : **un vrai petit PC sera plus lent**.
+PC : **un vrai petit PC sera plus lent**. *Cars* sert d'exemple, car le travail a
+commencé avec lui ; les mêmes corrections servent à tous les jeux V.Flash.
 
 | Mesure | Avant | Après |
 |---|---|---|
@@ -144,7 +152,7 @@ empreinte de l'image et du son, pour distinguer un gain de vitesse d'un changeme
 - **Langue du BIOS** : le réglage agit sur la V.Smile, pas sur la V.Smile Baby ni sur la V.Flash. Il ne traduit
   pas les jeux.
 - **Carte graphique** : en résolution x1, c'est le processeur qui dessine tout, donc DirectX, OpenGL et Vulkan
-  ne changent rien. En x2, *Cars* tourne environ deux fois moins vite.
+  ne changent rien. En x2, un jeu V.Flash tourne environ deux fois moins vite (mesuré sur *Cars*).
 - **Jaquettes** : pour la V.Flash, ce sont des photos de disques et aucune n'est française. Aucune source trouvée
   pour la V.Smile Baby.
 - **Fenêtre séparée** : les messages affichés dans le jeu restent en anglais.
@@ -165,7 +173,7 @@ empreinte de l'image et du son, pour distinguer un gain de vitesse d'un changeme
 |---|---|---|
 | V.Smile | `.bin`, `.rom`, `.vsm` | fortement conseillé |
 | V.Smile Baby | `.bin`, `.rom`, `.vsm` | facultatif |
-| V.Flash / V.Smile Pro | `.cue` + `.bin`, `.iso`, `.img`, `.chd` | **obligatoire** (`70004.bin`) |
+| V.Flash / V.Smile Pro | `.cue` + `.bin`, `.iso`, `.img`, `.chd` | **obligatoire** |
 
 Les archives (`.zip`, `.7z`, `.rar`…) sont acceptées pour les trois consoles.
 

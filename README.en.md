@@ -125,7 +125,7 @@ crashes. **They do not tell whether a game can be finished.**
 - **Automatic covers** for V.Smile and V.Flash, downloaded in the background. Your own pictures are never
   replaced, and it can all be turned off in *Settings › General*. The console's logo stays visible with the cover.
 - **Flickering covers**: they reloaded for ever when too many were on screen.
-- **Controls**: V.Smile Baby has its picture, and each arrow points at the right button without crossing another.
+- **Controls**: V.Smile Baby has its picture, and each arrow points at the right button.
 - **Gamepad**: the colours follow those of an Xbox pad (Y yellow, X blue, B red, A green), L2 and R2 are recognised, and
   the three modes of the V.Smile Baby have a button. It can all be changed in *Settings › Controls*.
 - **Translations** completed in French, English and Spanish.
@@ -209,6 +209,7 @@ Android, WebAssembly), inherited from the original project.
 becomes the program's:
 
 ```powershell
+git push origin main
 git tag v3.1.0
 git push origin v3.1.0
 ```

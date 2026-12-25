@@ -125,7 +125,7 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 - **Jaquettes automatiques** pour V.Smile et V.Flash, téléchargées en arrière-plan. Vos propres images ne sont
   jamais remplacées, et tout se coupe dans *Paramètres › Général*. Le logo de la console reste affiché avec la jaquette.
 - **Jaquettes qui clignotent** : elles se rechargeaient sans fin quand il y en avait trop à l'écran.
-- **Commandes** : la V.Smile Baby a sa photo, et chaque flèche vise le bon bouton sans en croiser une autre.
+- **Commandes** : la V.Smile Baby a sa photo, et chaque flèche vise le bon bouton.
 - **Manette** : les couleurs suivent celles d'une manette Xbox (Y jaune, X bleu, B rouge, A vert), L2 et R2 sont
   reconnus, et les trois modes de la V.Smile Baby ont une touche. Tout se change dans *Paramètres › Commandes*.
 - **Traductions** complétées en français, en anglais et en espagnol.
@@ -211,6 +211,7 @@ Linux, Android, WebAssembly), héritées du projet d'origine.
 son numéro devient celui du programme :
 
 ```powershell
+git push origin main
 git tag v3.1.0
 git push origin v3.1.0
 ```

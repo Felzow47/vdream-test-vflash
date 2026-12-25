@@ -81,7 +81,7 @@ enum Column
 };
 
 const QStringList kPadNames = {
-	"",			 "a",		   "b",	   "x",		 "y",	   "back",	 "start", "guide", "leftshoulder", "rightshoulder",
+	"",			 "a",		   "b",	   "x",		 "y",	   "back",	 "start", "guide", "leftshoulder", "rightshoulder", "lefttrigger", "righttrigger",
 	"leftstick", "rightstick", "dpup", "dpdown", "dpleft", "dpright"};
 const QStringList kMouseNames = {"", "Left", "Middle", "Right", "X1", "X2"};
 

@@ -102,8 +102,16 @@ static void ParseKeys(const char* text, SDL_Scancode out[ALTS])
 	}
 }
 
+/* SDL reports the triggers as axes; here they are buttons, numbered after SDL's own. */
+#define PAD_LEFT_TRIGGER ((SDL_GamepadButton)SDL_GAMEPAD_BUTTON_COUNT)
+#define PAD_RIGHT_TRIGGER ((SDL_GamepadButton)(SDL_GAMEPAD_BUTTON_COUNT + 1))
+
 static SDL_GamepadButton ParseButton(const char* name)
 {
+	if (!strcasecmp(name, "lefttrigger"))
+		return (PAD_LEFT_TRIGGER);
+	if (!strcasecmp(name, "righttrigger"))
+		return (PAD_RIGHT_TRIGGER);
 	SDL_GamepadButton button = SDL_GetGamepadButtonFromString(name);
 
 	if (button == SDL_GAMEPAD_BUTTON_INVALID)
@@ -311,6 +319,15 @@ static uint32_t ReadKeyboardAndMouse(void)
 	return (mask);
 }
 
+static bool PadDown(SDL_Gamepad* pad, SDL_GamepadButton button)
+{
+	if (button == PAD_LEFT_TRIGGER)
+		return (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > DEADZONE);
+	if (button == PAD_RIGHT_TRIGGER)
+		return (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > DEADZONE);
+	return (SDL_GetGamepadButton(pad, button));
+}
+
 /* The left stick always acts as a d-pad: a bind on a d-pad direction is also
  * triggered by pushing the stick that way. */
 static bool ButtonHeld(SDL_Gamepad* pad, SDL_GamepadButton button, Sint16 x, Sint16 y)
@@ -325,7 +342,7 @@ static bool ButtonHeld(SDL_Gamepad* pad, SDL_GamepadButton button, Sint16 x, Sin
 		return (true);
 	if (button == SDL_GAMEPAD_BUTTON_DPAD_RIGHT && x > DEADZONE)
 		return (true);
-	return (SDL_GetGamepadButton(pad, button));
+	return (PadDown(pad, button));
 }
 
 static uint32_t ReadGamepad(SDL_Gamepad* pad)
@@ -398,7 +415,7 @@ void Input_PollHotkeys(uint64_t* held, uint64_t* pressed)
 					if (button == SDL_GAMEPAD_BUTTON_INVALID)
 						break;
 					n++;
-					ok += SDL_GetGamepadButton(s_pads[p].handle, button) ? 1 : 0;
+					ok += PadDown(s_pads[p].handle, button) ? 1 : 0;
 				}
 				down = n > 0 && ok == n;
 			}

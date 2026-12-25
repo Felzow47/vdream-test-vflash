@@ -85,6 +85,10 @@ QString ControllerView::PadLabel(const QString& name)
 		return "L1";
 	if (n == "rightshoulder")
 		return "R1";
+	if (n == "lefttrigger")
+		return "L2";
+	if (n == "righttrigger")
+		return "R2";
 	if (n == "leftstick")
 		return "L3";
 	if (n == "rightstick")

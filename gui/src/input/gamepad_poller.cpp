@@ -78,6 +78,11 @@ bool GamepadPoller::Held(int pad, const QString& buttonName) const
 	if (pad < 0 || pad >= kMaxPads || !s_pads[pad] || buttonName.isEmpty())
 		return (false);
 
+	if (buttonName == "lefttrigger")
+		return (SDL_GetGamepadAxis(s_pads[pad], SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > kDeadzone);
+	if (buttonName == "righttrigger")
+		return (SDL_GetGamepadAxis(s_pads[pad], SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > kDeadzone);
+
 	const SDL_GamepadButton button = SDL_GetGamepadButtonFromString(buttonName.toUtf8().constData());
 	const Sint16 x				   = SDL_GetGamepadAxis(s_pads[pad], SDL_GAMEPAD_AXIS_LEFTX);
 	const Sint16 y				   = SDL_GetGamepadAxis(s_pads[pad], SDL_GAMEPAD_AXIS_LEFTY);

@@ -39,7 +39,8 @@ static const char s_header[] =
 	"; Graphics.Scale   : window size multiplier, 1-12 on V.Smile and 1-8 on V.Flash\n"
 	"; Keyboard.*       : SDL key names (Z, Up, Return, Left Shift...); up to two, comma separated\n"
 	"; Mouse.*          : Left, Middle, Right, X1, X2\n"
-	"; Gamepad.*        : a b x y back start leftshoulder rightshoulder leftstick rightstick\n"
+	"; Gamepad.*        : a b x y back start leftshoulder rightshoulder lefttrigger righttrigger\n"
+	";                    leftstick rightstick\n"
 	";                    dpup dpdown dpleft dpright; empty = unbound\n"
 	"; HotkeysPad.*     : same button names; join with + for a combination (back+start)\n";
 

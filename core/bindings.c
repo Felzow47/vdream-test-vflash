@@ -32,9 +32,9 @@ static const BindingDef s_flash[] = {
 	{"Blue", INPUT_BLUE, "C", "x", ""},
 	{"Green", INPUT_GREEN, "V", "a", ""},
 	{"Enter", INPUT_ENTER, "Return,Keypad Enter", "start", ""},
-	{"Help", INPUT_HELP, "H", "", ""},
+	{"Help", INPUT_HELP, "H", "lefttrigger", ""},
 	{"Exit", INPUT_EXIT, "Backspace", "back", ""},
-	{"ABC", INPUT_ABC, "A", "", ""},
+	{"ABC", INPUT_ABC, "A", "righttrigger", ""},
 	{"A", INPUT_A, "1", "leftshoulder", ""},
 	{"B", INPUT_B, "2", "rightshoulder", ""},
 	{"C", INPUT_C, "3", "leftstick", ""},
@@ -106,20 +106,24 @@ const BindingDef* Bindings_Get(Console console, int* count)
 	return (s_smile);
 }
 
-/* The V.Flash's A and B took L1 and R1, which Help and Menu (unused by the console) had in older settings;
- * the V.Smile Baby's three modes had no button. */
-static void UpgradeShoulders(void)
+/* The V.Flash's A and B took L1 and R1, which Help and Menu had in older settings: those move to L2 and R2
+ * (layout 3 had left them with nothing). The V.Smile Baby's three modes had no button. */
+static void UpgradeShoulders(int layout)
 {
-	static const char* const shared[2][3] = {{"Help", "A", "leftshoulder"}, {"ABC", "B", "rightshoulder"}};
+	static const char* const shared[2][4] = {{"Help", "A", "leftshoulder", "lefttrigger"}, {"ABC", "B", "rightshoulder", "righttrigger"}};
 	static const char* const modes[3]	  = {"dpleft", "dpdown", "dpright"};
 	const char* flash = "Gamepad.VFlash";
 	const char* baby  = "Gamepad.VSmileBaby";
 	bool room = true;
 
 	for (int i = 0; i < 2; i++)
-		if (strcmp(Config_GetStringGlobal(flash, shared[i][0], ""), shared[i][2]) == 0 &&
-			strcmp(Config_GetStringGlobal(flash, shared[i][1], shared[i][2]), shared[i][2]) == 0)
-			Config_SetString(flash, shared[i][0], "");
+	{
+		const char* now = Config_GetStringGlobal(flash, shared[i][0], shared[i][3]);
+
+		if ((layout == 3 && !now[0]) ||
+			(strcmp(now, shared[i][2]) == 0 && strcmp(Config_GetStringGlobal(flash, shared[i][1], shared[i][2]), shared[i][2]) == 0))
+			Config_SetString(flash, shared[i][0], shared[i][3]);
+	}
 	for (size_t i = 0; i < sizeof(s_baby) / sizeof(s_baby[0]); i++)
 	{
 		const char* pad = Config_GetStringGlobal(baby, s_baby[i].name, s_baby[i].pad);
@@ -149,7 +153,7 @@ void Bindings_UpgradePads(void)
 
 	const int layout = Config_GetInt("Gamepad", "Layout", 1);
 
-	if (layout >= 3)
+	if (layout >= 4)
 		return;
 	for (int c = CONSOLE_VSMILE; layout < 2 && c < CONSOLE_COUNT; c++)
 	{
@@ -172,8 +176,8 @@ void Bindings_UpgradePads(void)
 						untouched = false;
 				}
 	}
-	UpgradeShoulders();
-	Config_SetInt("Gamepad", "Layout", 3);
+	UpgradeShoulders(layout);
+	Config_SetInt("Gamepad", "Layout", 4);
 }
 
 const HotkeyDef* Hotkeys_Get(int* count)

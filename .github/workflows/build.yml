@@ -65,6 +65,7 @@ jobs:
           cache: true
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=ON
       - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
       - name: AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
@@ -130,6 +131,7 @@ jobs:
           $status = $LASTEXITCODE
           if ($status -ne 0) { ./.github/scripts/report-errors.ps1 build.log }
           exit $status
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
       - uses: actions/upload-artifact@v6
         with:
           name: vdream-win-x64

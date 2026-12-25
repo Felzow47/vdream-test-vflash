@@ -37,6 +37,7 @@
 
 #define PPU_SPRITE_ENABLE 0x2842
 #define PPU_SPRITE_SEG 0x2822
+#define PPU_IRQ_ENABLE 0x2862
 #define PPU_IRQ_STATUS 0x2863
 #define PPU_PALETTE 0x2b00
 #define PPU_SPRITES 0x2c00
@@ -298,6 +299,7 @@ int main(int argc, char** argv)
 	entry = (uint16_t)s_pc;
 	StoreImm(PPU_SPRITE_SEG, SPRITE_SEG);
 	StoreImm(PPU_SPRITE_ENABLE, 1);
+	StoreImm(PPU_IRQ_ENABLE, 1); /* the vertical blank flag below is only recorded when its interrupt is on */
 	for (int i = 0; i < palCount; i++)
 		StoreImm((uint16_t)(PPU_PALETTE + i), palette[i]);
 	tile = 1;

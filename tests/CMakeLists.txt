@@ -68,3 +68,12 @@ add_custom_command(
 	COMMENT "Generating the V.Flash test ROM"
 	VERBATIM)
 add_custom_target(vflash_testrom_bin ALL DEPENDS ${VFLASH_TESTROM})
+
+# Kept out of bin/, which is what gets packaged.
+add_executable(vsmile_smoke vsmile_smoke.c)
+target_link_libraries(vsmile_smoke PRIVATE vdreamcore_static)
+foreach (config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+	set_target_properties(vsmile_smoke PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${config} ${CMAKE_CURRENT_BINARY_DIR})
+endforeach()
+add_test(NAME vsmile_smoke COMMAND vsmile_smoke ${VSMILE_TESTROM})
+set_tests_properties(vsmile_smoke PROPERTIES TIMEOUT 60)

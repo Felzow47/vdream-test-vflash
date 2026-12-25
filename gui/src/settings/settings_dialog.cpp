@@ -544,7 +544,7 @@ QWidget* SettingsDialog::BuildGeneralTab()
 	launchForm->addRow(tr("Run games:"), m_launchMode);
 #endif
 #ifdef VDREAM_HAVE_UPDATER
-	m_checkUpdates = new QCheckBox(tr("Check for updates when V.Dream starts"), page);
+	m_checkUpdates = new QCheckBox(tr("Check for updates when VDream Reborn starts"), page);
 	m_checkUpdates->setChecked(settings.CheckUpdatesOnStartup());
 	launchForm->addRow(QString(), m_checkUpdates);
 #endif
@@ -562,9 +562,9 @@ QWidget* SettingsDialog::BuildGeneralTab()
 	m_language->addItem(QString::fromUtf8("Français (France)"), "fr_FR");
 	m_language->setCurrentIndex(qMax(0, m_language->findData(settings.Language())));
 #ifdef VDREAM_MOBILE_UI
-	m_language->setToolTip(tr("Restart V.Dream to apply the language."));
+	m_language->setToolTip(tr("Restart VDream Reborn to apply the language."));
 #else
-	m_language->setToolTip(tr("V.Dream restarts by itself to apply the language."));
+	m_language->setToolTip(tr("VDream Reborn restarts by itself to apply the language."));
 #endif
 	launchForm->addRow(tr("Language:"), m_language);
 #ifdef VDREAM_MOBILE_UI

@@ -200,7 +200,7 @@ jobs:
           Copy-Item build/bin/vdcore.exe -Destination $dir
           # the packaging step that writes portable.txt is skipped when cross compiling (ARM64)
           if (Test-Path build/bin/portable.txt) { Copy-Item build/bin/portable.txt -Destination $dir }
-          else { Set-Content -Path "$dir/portable.txt" -Value "This file makes this copy of V.Dream portable: settings, roms, bios and saves stay in this folder." }
+          else { Set-Content -Path "$dir/portable.txt" -Value "This file makes this copy of VDream Reborn portable: settings, roms, bios and saves stay in this folder." }
           Compress-Archive -Path $dir -DestinationPath "$dir.zip" -CompressionLevel Optimal
       - uses: actions/upload-artifact@v6
         with:
@@ -457,7 +457,7 @@ jobs:
       - run: ls -l release
       - uses: softprops/action-gh-release@v2
         with:
-          name: V.Dream ${{ needs.version.outputs.version }}
+          name: VDream Reborn ${{ needs.version.outputs.version }}
           generate_release_notes: true
           files: |
             release/vdream-*

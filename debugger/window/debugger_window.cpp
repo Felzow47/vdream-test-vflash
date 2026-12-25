@@ -48,7 +48,7 @@ extern "C"
 
 DebuggerWindow::DebuggerWindow(QWidget* parent) : QMainWindow(parent)
 {
-	setWindowTitle(tr("V.Dream Debugger"));
+	setWindowTitle(tr("VDream Reborn Debugger"));
 	resize(920, 640);
 
 	addToolBar(Qt::TopToolBarArea, (QToolBar*)BuildToolbar());
@@ -767,7 +767,7 @@ void DebuggerWindow::OnExportObj(bool all)
 	QSet<int> written;
 	int vertexBase = 0;
 
-	o << "# Exported by V.Dream (V.Flash graphics engine capture)\nmtllib " << stem << ".mtl\n";
+	o << "# Exported by VDream Reborn (V.Flash graphics engine capture)\nmtllib " << stem << ".mtl\n";
 	m << "newmtl mat_none\nKd 0.8 0.8 0.8\n\n";
 	for (int index : chosen)
 	{

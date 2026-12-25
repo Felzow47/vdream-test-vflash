@@ -190,7 +190,7 @@ static bool MakeInstance(VkInstance* inst)
 	VkApplicationInfo ai	= {VK_STRUCTURE_TYPE_APPLICATION_INFO};
 	VkInstanceCreateInfo ci = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
 
-	ai.pApplicationName = "V.Dream";
+	ai.pApplicationName = "VDream Reborn";
 	ai.apiVersion		= VK_API_VERSION_1_0;
 	ci.pApplicationInfo = &ai;
 	if (vk.CreateInstance(&ci, NULL, inst) != VK_SUCCESS)

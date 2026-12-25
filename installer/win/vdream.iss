@@ -14,20 +14,20 @@
 #endif
 
 [Setup]
-AppId={{8D3A5E52-6C1B-4F0A-9B7E-2F4C1A9D7E10}
-AppName=V.Dream
+AppId={{5B1F0C7A-93E4-4D52-A6C8-71E0D3B94F26}
+AppName=VDream Reborn
 AppVersion={#AppVersion}
-AppVerName=V.Dream {#AppVersion}
-AppPublisher=FODSOFT™
-AppPublisherURL=https://fodsoft.com
-AppSupportURL=https://github.com/fodsoft/vdream/issues
-AppUpdatesURL=https://github.com/fodsoft/vdream/releases
+AppVerName=VDream Reborn {#AppVersion}
+AppPublisher=Felzow47
+AppPublisherURL=https://github.com/Felzow47
+AppSupportURL=https://github.com/Felzow47/vdream-reborn/issues
+AppUpdatesURL=https://github.com/Felzow47/vdream-reborn/releases
 VersionInfoVersion={#AppVersion}
 SetupIconFile=vdream.ico
-UninstallDisplayIcon={userappdata}\FODSOFT\V.Dream\icons\vdream_uninstaller.ico
-UninstallDisplayName=V.Dream
-DefaultDirName={autopf}\VDream
-DefaultGroupName=V.Dream
+UninstallDisplayIcon={userappdata}\VDream Reborn\icons\vdream_uninstaller.ico
+UninstallDisplayName=VDream Reborn
+DefaultDirName={autopf}\VDream Reborn
+DefaultGroupName=VDream Reborn
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -42,7 +42,7 @@ UsePreviousAppDir=no
 CloseApplications=yes
 RestartApplications=no
 LicenseFile=..\..\LICENSE
-AppCopyright=© 2026 FODSOFT™. Néo Foderé de Frutos.
+AppCopyright=© 2026 FODSOFT™. Néo Foderé de Frutos. VDream Reborn fork © 2026 Felzow47.
 
 [Messages]
 SetupWindowTitle=%1 Installer
@@ -98,16 +98,16 @@ Source: "vdream-win-x64\*"; DestDir: "{app}"; Excludes: "portable.txt,*.pdb,*.il
 #if DirExists("vdream-win-arm64")
 Source: "vdream-win-arm64\*"; DestDir: "{app}"; Excludes: "portable.txt,*.pdb,*.ilk,*.exp,*.lib"; Flags: recursesubdirs createallsubdirs ignoreversion; Check: IsArm64
 #endif
-Source: "vdream_uninstaller.ico"; DestDir: "{userappdata}\FODSOFT\V.Dream\icons"; Flags: ignoreversion
+Source: "vdream_uninstaller.ico"; DestDir: "{userappdata}\VDream Reborn\icons"; Flags: ignoreversion
 
 [Icons]
-Name: "{autodesktop}\V.Dream"; Filename: "{app}\vdream.exe"; Tasks: desktopicon
-Name: "{group}\V.Dream"; Filename: "{app}\vdream.exe"
-Name: "{group}\Update V.Dream"; Filename: "{app}\vdupdater.exe"
-Name: "{group}\Uninstall V.Dream"; Filename: "{uninstallexe}"; IconFilename: "{userappdata}\FODSOFT\V.Dream\icons\vdream_uninstaller.ico"
+Name: "{autodesktop}\VDream Reborn"; Filename: "{app}\vdream.exe"; Tasks: desktopicon
+Name: "{group}\VDream Reborn"; Filename: "{app}\vdream.exe"
+Name: "{group}\Update VDream Reborn"; Filename: "{app}\vdupdater.exe"
+Name: "{group}\Uninstall VDream Reborn"; Filename: "{uninstallexe}"; IconFilename: "{userappdata}\VDream Reborn\icons\vdream_uninstaller.ico"
 
 [Run]
-Filename: "{app}\vdream.exe"; Description: "{cm:LaunchProgram,V.Dream}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\vdream.exe"; Description: "{cm:LaunchProgram,VDream Reborn}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\*.old"

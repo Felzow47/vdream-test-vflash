@@ -65,7 +65,7 @@ bool Alive(qint64 pid)
 
 UpdaterWindow::UpdaterWindow(const Job& job, QWidget* parent) : QWidget(parent), m_updater(this), m_job(job)
 {
-	setWindowTitle(tr("V.Dream updater"));
+	setWindowTitle(tr("VDream Reborn updater"));
 	setStyleSheet(kStyle);
 	resize(540, 400);
 
@@ -151,7 +151,7 @@ void UpdaterWindow::Start()
 	{
 		/* Started by V.Dream: its files are free once it has exited. */
 		m_close->setEnabled(false);
-		Show(tr("Waiting for V.Dream to close..."), QString());
+		Show(tr("Waiting for VDream Reborn to close..."), QString());
 		QTimer::singleShot(0, this,
 						   [this]()
 						   {
@@ -183,7 +183,7 @@ void UpdaterWindow::OnChecked(const UpdateInfo& info)
 		m_bar->setRange(0, 1000);
 		m_bar->setValue(1000);
 		m_bar->hide();
-		Show(tr("V.Dream is up to date (version %1).").arg(info.current), QString());
+		Show(tr("VDream Reborn is up to date (version %1).").arg(info.current), QString());
 		return;
 	}
 	m_bar->hide();
@@ -273,7 +273,7 @@ void UpdaterWindow::Apply(const QString& package)
 	}
 	QFile::remove(package);
 	m_bar->setValue(1000);
-	Finish(true, tr("V.Dream is up to date."), QString());
+	Finish(true, tr("VDream Reborn is up to date."), QString());
 	if (!m_job.restart.isEmpty())
 		QTimer::singleShot(1200, this,
 						   [this]()

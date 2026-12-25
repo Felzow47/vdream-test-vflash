@@ -4,20 +4,20 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <source>About V.Dream</source>
-        <translation>À propos de V.Dream</translation>
+        <source>About VDream Reborn</source>
+        <translation>À propos de VDream Reborn</translation>
     </message>
     <message>
-        <source>&lt;span style="font-size:15pt;font-weight:600"&gt;V.Dream&lt;/span&gt; &lt;span style="font-size:12pt"&gt;v%1&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:15pt;font-weight:600"&gt;V.Dream&lt;/span&gt; &lt;span style="font-size:12pt"&gt;v%1&lt;/span&gt;</translation>
+        <source>&lt;span style="font-size:15pt;font-weight:600"&gt;VDream Reborn&lt;/span&gt; &lt;span style="font-size:12pt"&gt;v%1&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:15pt;font-weight:600"&gt;VDream Reborn&lt;/span&gt; &lt;span style="font-size:12pt"&gt;v%1&lt;/span&gt;</translation>
     </message>
     <message>
-        <source>V.Dream is a free and open-source emulator and debugger for the VTech V.Smile family systems: V.Smile (2004), V.Smile Baby (2006) and V.Flash / V.Smile Pro (2006). It runs original games and homebrew, either as a core embedded in this window or as an external process, with a library for each system and a settings menu that spares you from editing .ini files. It is developed and published by &lt;b&gt;FODSOFT&lt;/b&gt; for Microsoft Windows, GNU/Linux and Android.</source>
-        <translation>V.Dream est un émulateur et débogueur libre et open source pour les systèmes de la famille VTech V.Smile : V.Smile (2004), V.Smile Baby (2006) et V.Flash / V.Smile Pro (2006). Il exécute des jeux originaux et des homebrews, soit sous forme de cœur intégré à cette fenêtre, soit comme processus externe, avec une bibliothèque pour chaque système et un menu de paramètres qui vous évite d'éditer des fichiers .ini. Il est développé et publié par &lt;b&gt;FODSOFT&lt;/b&gt; pour Microsoft Windows, GNU/Linux et Android.</translation>
+        <source>VDream Reborn is a free and open-source emulator and debugger for the VTech V.Smile family systems: V.Smile (2004), V.Smile Baby (2006) and V.Flash / V.Smile Pro (2006). It runs original games and homebrew, either as a core embedded in this window or as an external process, with a library for each system and a settings menu that spares you from editing .ini files.</source>
+        <translation>VDream Reborn est un émulateur et débogueur libre et open source pour les systèmes de la famille VTech V.Smile : V.Smile (2004), V.Smile Baby (2006) et V.Flash / V.Smile Pro (2006). Il exécute des jeux originaux et des homebrews, soit sous forme de cœur intégré à cette fenêtre, soit comme processus externe, avec une bibliothèque pour chaque système et un menu de paramètres qui vous évite d'éditer des fichiers .ini.</translation>
     </message>
     <message>
-        <source>Website</source>
-        <translation>Site web</translation>
+        <source>VDream Reborn is a fork by %1, based on %2 by &lt;b&gt;FODSOFT&lt;/b&gt; (N&amp;eacute;o Foder&amp;eacute; de Frutos).</source>
+        <translation>VDream Reborn est un fork de %1, basé sur %2 de &lt;b&gt;FODSOFT&lt;/b&gt; (N&amp;eacute;o Foder&amp;eacute; de Frutos).</translation>
     </message>
     <message>
         <source>Compatibility</source>
@@ -32,8 +32,8 @@
         <translation>Licence</translation>
     </message>
     <message>
-        <source>V.Dream is an independent project of FODSOFT&amp;trade; and is not affiliated with, endorsed by, or in any way connected to VTech&amp;reg; or any of its subsidiaries or affiliates.</source>
-        <translation>V.Dream est un projet indépendant de FODSOFT&amp;trade; et n'est ni affilié, ni approuvé par VTech&amp;reg; ou l'une de ses filiales, ni lié à elles de quelque manière que ce soit.</translation>
+        <source>VDream Reborn is an independent project and is not affiliated with, endorsed by, or in any way connected to FODSOFT&amp;trade;, VTech&amp;reg; or any of its subsidiaries or affiliates.</source>
+        <translation>VDream Reborn est un projet indépendant. Il n'est ni affilié à FODSOFT&amp;trade;, à VTech&amp;reg; ou à l'une de ses filiales, ni approuvé par eux, ni lié à eux de quelque manière que ce soit.</translation>
     </message>
     <message>
         <source>&amp;copy; 2026 FODSOFT&amp;trade;. N&amp;eacute;o Foder&amp;eacute; de Frutos.</source>
@@ -176,8 +176,8 @@
         <translation>%1 textures différentes utilisées dans la dernière image</translation>
     </message>
     <message>
-        <source>V.Dream Debugger</source>
-        <translation>Débogueur V.Dream</translation>
+        <source>VDream Reborn Debugger</source>
+        <translation>Débogueur VDream Reborn</translation>
     </message>
     <message>
         <source>Disassembly</source>
@@ -1633,35 +1633,35 @@ Laissez vide pour utiliser le nom du fichier :</translation>
         <translation>Autoriser l’accès aux fichiers</translation>
     </message>
     <message>
-        <source>V.Dream needs access to your files to find the games on your storage, SD card or USB drive.</source>
-        <translation>V.Dream a besoin d’accéder à vos fichiers pour trouver les jeux du stockage, de la carte SD ou de la clé USB.</translation>
+        <source>VDream Reborn needs access to your files to find the games on your storage, SD card or USB drive.</source>
+        <translation>VDream Reborn a besoin d’accéder à vos fichiers pour trouver les jeux du stockage, de la carte SD ou de la clé USB.</translation>
     </message>
 </context>
 <context>
     <name>LicensesDialog</name>
     <message>
-        <source>V.Dream License</source>
-        <translation>Licence de V.Dream</translation>
+        <source>VDream Reborn License</source>
+        <translation>Licence de VDream Reborn</translation>
     </message>
     <message>
-        <source>V.Dream is free software under the GNU General Public License, version 3.</source>
-        <translation>V.Dream est un logiciel libre sous licence publique générale GNU, version 3.</translation>
+        <source>VDream Reborn is free software under the GNU General Public License, version 3.</source>
+        <translation>VDream Reborn est un logiciel libre sous licence publique générale GNU, version 3.</translation>
     </message>
     <message>
         <source>Open-source licenses</source>
         <translation>Licences open source</translation>
     </message>
     <message>
-        <source>V.Dream is built with these open-source components. Their licenses follow.</source>
-        <translation>V.Dream est construit avec ces composants open source. Leurs licences suivent.</translation>
+        <source>VDream Reborn is built with these open-source components. Their licenses follow.</source>
+        <translation>VDream Reborn est construit avec ces composants open source. Leurs licences suivent.</translation>
     </message>
     <message>
         <source>
 
-The GNU Lesser General Public License, version 3, supplements the GNU General Public License, version 3, whose text is the V.Dream license.</source>
+The GNU Lesser General Public License, version 3, supplements the GNU General Public License, version 3, whose text is the VDream Reborn license.</source>
         <translation>
 
-La licence publique générale limitée GNU, version 3, complète la licence publique générale GNU, version 3, dont le texte est la licence de V.Dream.</translation>
+La licence publique générale limitée GNU, version 3, complète la licence publique générale GNU, version 3, dont le texte est la licence de VDream Reborn.</translation>
     </message>
 </context>
 <context>
@@ -1682,8 +1682,8 @@ La licence publique générale limitée GNU, version 3, complète la licence pub
         <translation>Langue</translation>
     </message>
     <message>
-        <source>The language will change the next time V.Dream starts.</source>
-        <translation>La langue changera au prochain démarrage de V.Dream.</translation>
+        <source>The language will change the next time VDream Reborn starts.</source>
+        <translation>La langue changera au prochain démarrage de VDream Reborn.</translation>
     </message>
     <message>
         <source>RetroAchievements: %1 - %2 of %3 achievements</source>
@@ -1694,8 +1694,8 @@ La licence publique générale limitée GNU, version 3, complète la licence pub
         <translation>RetroAchievements : %1 n'a pas encore de succès</translation>
     </message>
     <message>
-        <source>V.Dream</source>
-        <translation>V.Dream</translation>
+        <source>VDream Reborn</source>
+        <translation>VDream Reborn</translation>
     </message>
     <message>
         <source>&amp;System</source>
@@ -1814,16 +1814,16 @@ La licence publique générale limitée GNU, version 3, complète la licence pub
         <translation>Licences</translation>
     </message>
     <message>
-        <source>V.Dream License</source>
-        <translation>Licence de V.Dream</translation>
+        <source>VDream Reborn License</source>
+        <translation>Licence de VDream Reborn</translation>
     </message>
     <message>
         <source>Open-source licenses</source>
         <translation>Licences open source</translation>
     </message>
     <message>
-        <source>About V.Dream...</source>
-        <translation>À propos de V.Dream...</translation>
+        <source>About VDream Reborn...</source>
+        <translation>À propos de VDream Reborn...</translation>
     </message>
     <message>
         <source>About Qt...</source>
@@ -1948,12 +1948,12 @@ Compilez-la avec '%2'.</translation>
         <translation>Vérifier l'intégrité</translation>
     </message>
     <message>
-        <source>The integrity manifest (%1) was not found, so there is nothing to compare with. It is created when V.Dream is built.</source>
-        <translation>Le manifeste d'intégrité (%1) est introuvable, il n'y a donc rien à comparer. Il est créé lors de la compilation de V.Dream.</translation>
+        <source>The integrity manifest (%1) was not found, so there is nothing to compare with. It is created when VDream Reborn is built.</source>
+        <translation>Le manifeste d'intégrité (%1) est introuvable, il n'y a donc rien à comparer. Il est créé lors de la compilation de VDream Reborn.</translation>
     </message>
     <message>
-        <source>All %1 files are intact. V.Dream is in good shape.</source>
-        <translation>Les %1 fichiers sont intacts. V.Dream est en bon état.</translation>
+        <source>All %1 files are intact. VDream Reborn is in good shape.</source>
+        <translation>Les %1 fichiers sont intacts. VDream Reborn est en bon état.</translation>
     </message>
     <message>
         <source>Modified: %1</source>
@@ -1964,16 +1964,16 @@ Compilez-la avec '%2'.</translation>
         <translation>Manquant : %1</translation>
     </message>
     <message>
-        <source>%1 modified and %2 missing out of the files V.Dream was built with. The emulator may not work correctly; rebuilding or reinstalling it fixes this.</source>
-        <translation>%1 modifiés et %2 manquants parmi les fichiers avec lesquels V.Dream a été compilé. L'émulateur peut ne pas fonctionner correctement ; le recompiler ou le réinstaller résout le problème.</translation>
+        <source>%1 modified and %2 missing out of the files VDream Reborn was built with. The emulator may not work correctly; rebuilding or reinstalling it fixes this.</source>
+        <translation>%1 modifiés et %2 manquants parmi les fichiers avec lesquels VDream Reborn a été compilé. L'émulateur peut ne pas fonctionner correctement ; le recompiler ou le réinstaller résout le problème.</translation>
     </message>
     <message>
         <source>Your games</source>
         <translation>Vos jeux</translation>
     </message>
     <message>
-        <source>To find the games on your phone, your SD card or a USB drive, V.Dream needs access to your files. It only reads the folders you choose and keeps its own saves.</source>
-        <translation>Pour trouver les jeux de votre téléphone, de la carte SD ou d’une clé USB, V.Dream a besoin d’accéder à vos fichiers. Il ne lit que les dossiers que vous choisissez et conserve ses propres sauvegardes.</translation>
+        <source>To find the games on your phone, your SD card or a USB drive, VDream Reborn needs access to your files. It only reads the folders you choose and keeps its own saves.</source>
+        <translation>Pour trouver les jeux de votre téléphone, de la carte SD ou d’une clé USB, VDream Reborn a besoin d’accéder à vos fichiers. Il ne lit que les dossiers que vous choisissez et conserve ses propres sauvegardes.</translation>
     </message>
     <message>
         <source>Allow access</source>
@@ -2084,8 +2084,8 @@ Compilez-la avec '%2'.</translation>
         <translation>RetroAchievements</translation>
     </message>
     <message>
-        <source>About V.Dream</source>
-        <translation>À propos de V.Dream</translation>
+        <source>About VDream Reborn</source>
+        <translation>À propos de VDream Reborn</translation>
     </message>
     <message>
         <source>Light</source>
@@ -2161,8 +2161,8 @@ Il sera lancé quand même, mais il peut s'agir d'un dump défectueux, d'un jeu 
 %1</translation>
     </message>
     <message>
-        <source>V.Dream</source>
-        <translation>V.Dream</translation>
+        <source>VDream Reborn</source>
+        <translation>VDream Reborn</translation>
     </message>
     <message>
         <source>Running "%1"...</source>
@@ -2389,16 +2389,16 @@ Sans indication de console, elle est déduite du fichier.</translation>
         <translation>Impossible d'écrire %1.</translation>
     </message>
     <message>
-        <source>Android has no separate vdcore program: the core runs inside V.Dream.</source>
-        <translation>Android n'a pas de programme vdcore séparé : le cœur s'exécute dans V.Dream.</translation>
+        <source>Android has no separate vdcore program: the core runs inside VDream Reborn.</source>
+        <translation>Android n'a pas de programme vdcore séparé : le cœur s'exécute dans VDream Reborn.</translation>
     </message>
     <message>
-        <source>vdcore was not found next to V.Dream.</source>
-        <translation>vdcore est introuvable à côté de V.Dream.</translation>
+        <source>vdcore was not found next to VDream Reborn.</source>
+        <translation>vdcore est introuvable à côté de VDream Reborn.</translation>
     </message>
     <message>
-        <source>Launch with V.Dream (the full emulator)</source>
-        <translation>Lancer avec V.Dream (l'émulateur complet)</translation>
+        <source>Launch with VDream Reborn (the full emulator)</source>
+        <translation>Lancer avec VDream Reborn (l'émulateur complet)</translation>
     </message>
     <message>
         <source>Launch with vdcore (the standalone core, no library window)</source>
@@ -2463,8 +2463,8 @@ Sans indication de console, elle est déduite du fichier.</translation>
         <translation>Ouvrir une ROM</translation>
     </message>
     <message>
-        <source>To read the games in that folder V.Dream needs access to your files.</source>
-        <translation>Pour lire les jeux de ce dossier, V.Dream a besoin d’accéder à vos fichiers.</translation>
+        <source>To read the games in that folder VDream Reborn needs access to your files.</source>
+        <translation>Pour lire les jeux de ce dossier, VDream Reborn a besoin d’accéder à vos fichiers.</translation>
     </message>
     <message>
         <source>That place is not on the phone's storage, an SD card or a USB drive, so the games in it cannot be read. Choose a folder from one of them.</source>
@@ -2523,8 +2523,8 @@ Volumes dans /storage : %5</translation>
 %1</translation>
     </message>
     <message>
-        <source>Files can only be saved in a folder of the phone's storage that V.Dream can read. Choose another folder.</source>
-        <translation>Les fichiers ne peuvent être enregistrés que dans un dossier du stockage du téléphone lisible par V.Dream. Choisissez un autre dossier.</translation>
+        <source>Files can only be saved in a folder of the phone's storage that VDream Reborn can read. Choose another folder.</source>
+        <translation>Les fichiers ne peuvent être enregistrés que dans un dossier du stockage du téléphone lisible par VDream Reborn. Choisissez un autre dossier.</translation>
     </message>
     <message>
         <source>Back</source>
@@ -2656,12 +2656,12 @@ Volumes dans /storage : %5</translation>
         <translation>Automatique (langue du système)</translation>
     </message>
     <message>
-        <source>Restart V.Dream to apply the language.</source>
-        <translation>Redémarrez V.Dream pour appliquer la langue.</translation>
+        <source>Restart VDream Reborn to apply the language.</source>
+        <translation>Redémarrez VDream Reborn pour appliquer la langue.</translation>
     </message>
     <message>
-        <source>V.Dream restarts by itself to apply the language.</source>
-        <translation>V.Dream redémarre tout seul pour appliquer la langue.</translation>
+        <source>VDream Reborn restarts by itself to apply the language.</source>
+        <translation>VDream Reborn redémarre tout seul pour appliquer la langue.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2720,8 +2720,8 @@ Volumes dans /storage : %5</translation>
         <translation>Exécuter les jeux :</translation>
     </message>
     <message>
-        <source>Check for updates when V.Dream starts</source>
-        <translation>Rechercher des mises à jour au démarrage de V.Dream</translation>
+        <source>Check for updates when VDream Reborn starts</source>
+        <translation>Rechercher des mises à jour au démarrage de VDream Reborn</translation>
     </message>
     <message>
         <source>Automatic (system)</source>
@@ -3479,8 +3479,8 @@ Volumes dans /storage : %5</translation>
 %1</translation>
     </message>
     <message>
-        <source>V.Dream is up to date (version %1).</source>
-        <translation>V.Dream est à jour (version %1).</translation>
+        <source>VDream Reborn is up to date (version %1).</source>
+        <translation>VDream Reborn est à jour (version %1).</translation>
     </message>
     <message>
         <source>Version %1 is available. You have %2.</source>
@@ -3515,8 +3515,8 @@ but vdupdater was not found next to the program, so it cannot be installed autom
 mais vdupdater est introuvable à côté du programme ; il ne peut donc pas être installé automatiquement.</translation>
     </message>
     <message>
-        <source>Installing: V.Dream will close and reopen.</source>
-        <translation>Installation : V.Dream va se fermer puis se rouvrir.</translation>
+        <source>Installing: VDream Reborn will close and reopen.</source>
+        <translation>Installation : VDream Reborn va se fermer puis se rouvrir.</translation>
     </message>
     <message>
         <source>%1 of %2</source>
@@ -3541,6 +3541,10 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
 </context>
 <context>
     <name>Updater</name>
+    <message>
+        <source>No version of VDream Reborn has been published yet.</source>
+        <translation>Aucune version de VDream Reborn n'a encore été publiée.</translation>
+    </message>
     <message>
         <source>The version server could not be reached.</source>
         <translation>Impossible de joindre le serveur de versions.</translation>
@@ -4194,8 +4198,8 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
         <translation>Impossible de décompresser l'archive. Elle est peut-être endommagée ou protégée par un mot de passe, ou le disque est plein.</translation>
     </message>
     <message>
-        <source>This build of V.Dream was compiled without support for that kind of file.</source>
-        <translation>Cette version de V.Dream a été compilée sans la prise en charge de ce type de fichier.</translation>
+        <source>This build of VDream Reborn was compiled without support for that kind of file.</source>
+        <translation>Cette version de VDream Reborn a été compilée sans la prise en charge de ce type de fichier.</translation>
     </message>
     <message>
         <source>This file is not in the list of known games for this console. It may be a bad dump, a modified game or a different console's game. To run homebrew, use Run Homebrew or the -homebrew flag.</source>
@@ -4226,8 +4230,8 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
         <translation>Impossible de lire ou d'écrire le fichier de sauvegarde</translation>
     </message>
     <message>
-        <source>Not a V.Dream state file</source>
-        <translation>Ce n'est pas une sauvegarde d'état de V.Dream</translation>
+        <source>Not a VDream Reborn state file</source>
+        <translation>Ce n'est pas une sauvegarde d'état de VDream Reborn</translation>
     </message>
     <message>
         <source>The state was made by an incompatible version</source>
@@ -4321,8 +4325,8 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
 <context>
     <name>UpdaterWindow</name>
     <message>
-        <source>V.Dream updater</source>
-        <translation>Mise à jour de V.Dream</translation>
+        <source>VDream Reborn updater</source>
+        <translation>Mise à jour de VDream Reborn</translation>
     </message>
     <message>
         <source>Checking for updates...</source>
@@ -4341,16 +4345,16 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
         <translation>Fermer</translation>
     </message>
     <message>
-        <source>Waiting for V.Dream to close...</source>
-        <translation>En attente de la fermeture de V.Dream...</translation>
+        <source>Waiting for VDream Reborn to close...</source>
+        <translation>En attente de la fermeture de VDream Reborn...</translation>
     </message>
     <message>
         <source>Could not check for updates.</source>
         <translation>Impossible de rechercher les mises à jour.</translation>
     </message>
     <message>
-        <source>V.Dream is up to date (version %1).</source>
-        <translation>V.Dream est à jour (version %1).</translation>
+        <source>VDream Reborn is up to date (version %1).</source>
+        <translation>VDream Reborn est à jour (version %1).</translation>
     </message>
     <message>
         <source>Version %1 is available. You have %2.</source>
@@ -4385,8 +4389,8 @@ mais vdupdater est introuvable à côté du programme ; il ne peut donc pas êtr
         <translation>Impossible d'installer la mise à jour.</translation>
     </message>
     <message>
-        <source>V.Dream is up to date.</source>
-        <translation>V.Dream est à jour.</translation>
+        <source>VDream Reborn is up to date.</source>
+        <translation>VDream Reborn est à jour.</translation>
     </message>
 </context>
 </TS>

@@ -74,7 +74,7 @@
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 {
-	setWindowTitle(tr("V.Dream"));
+	setWindowTitle(tr("VDream Reborn"));
 #ifndef VDREAM_MOBILE_UI
 	resize(1100, 760);
 #endif
@@ -179,7 +179,7 @@ void MainWindow::BuildMenuBar()
 						});
 	helpMenu->addSeparator();
 	QMenu* licensesMenu = helpMenu->addMenu(tr("Licenses"));
-	licensesMenu->addAction(tr("V.Dream License"), this,
+	licensesMenu->addAction(tr("VDream Reborn License"), this,
 							[this]()
 							{
 								LicensesDialog dialog(LicensesDialog::VDream, this);
@@ -192,7 +192,7 @@ void MainWindow::BuildMenuBar()
 								Dialogs::Exec(&dialog);
 							});
 	helpMenu->addSeparator();
-	helpMenu->addAction(tr("About V.Dream..."), this, &MainWindow::OnAbout);
+	helpMenu->addAction(tr("About VDream Reborn..."), this, &MainWindow::OnAbout);
 	helpMenu->addAction(tr("About Qt..."), this, []() { QApplication::aboutQt(); });
 
 	RaClient::Instance().Start();
@@ -224,7 +224,7 @@ void MainWindow::BuildMenuBar()
 					m_raAnnounced = false;
 			});
 	helpMenu->addAction(tr("GitHub repository"), this,
-						[]() { QDesktopServices::openUrl(QUrl("https://github.com/fodsoft/vdream")); });
+						[]() { QDesktopServices::openUrl(QUrl("https://github.com/Felzow47/vdream-reborn")); });
 	helpMenu->addAction(tr("Compatibility"), this,
 						[]() { QDesktopServices::openUrl(QUrl("https://fodsoft.com/vdream/compatibility")); });
 #ifdef VDREAM_HAVE_UPDATER
@@ -276,7 +276,7 @@ void MainWindow::StartAndroid()
 						   store.setValue("AskedForFiles", true);
 
 						   QMessageBox box(QMessageBox::Question, tr("Your games"),
-										   tr("To find the games on your phone, your SD card or a USB drive, V.Dream needs access "
+										   tr("To find the games on your phone, your SD card or a USB drive, VDream Reborn needs access "
 											  "to your files. It only reads the folders you choose and keeps its own saves."),
 										   QMessageBox::NoButton, this);
 						   QPushButton* allow = box.addButton(tr("Allow access"), QMessageBox::AcceptRole);
@@ -447,7 +447,7 @@ void MainWindow::BuildMobileBar(QWidget* parent, QVBoxLayout* layout)
 	bar->setObjectName("MobileTopBar");
 	bar->setAttribute(Qt::WA_StyledBackground, true);
 
-	QLabel* title = new QLabel(tr("V.Dream"), bar);
+	QLabel* title = new QLabel(tr("VDream Reborn"), bar);
 
 	title->setObjectName("MobileTitle");
 
@@ -526,7 +526,7 @@ void MainWindow::BuildMobileBar(QWidget* parent, QVBoxLayout* layout)
 					  true, true},
 					 {QIcon(), tr("Compatibility"),
 					  []() { QDesktopServices::openUrl(QUrl("https://fodsoft.com/vdream/compatibility")); }},
-					 {QIcon(), tr("About V.Dream"), [this]() { OnAbout(); }}});
+					 {QIcon(), tr("About VDream Reborn"), [this]() { OnAbout(); }}});
 			});
 }
 #endif
@@ -687,7 +687,7 @@ void MainWindow::RestartApplication()
 		QTimer::singleShot(0, this, &QWidget::close);
 	else
 		Dialogs::Information(this, tr("Language"),
-								 tr("The language will change the next time V.Dream starts."));
+								 tr("The language will change the next time VDream Reborn starts."));
 #endif
 }
 
@@ -1004,14 +1004,14 @@ void MainWindow::OnCheckIntegrity()
 	{
 		Dialogs::Warning(this, tr("Check integrity"),
 							 tr("The integrity manifest (%1) was not found, so there is nothing to compare with. It is "
-								"created when V.Dream is built.")
+								"created when VDream Reborn is built.")
 								 .arg(QFileInfo(IntegrityCheck::ManifestPath()).fileName()));
 		return;
 	}
 	if (result.modified.isEmpty() && result.missing.isEmpty())
 	{
 		Dialogs::Information(this, tr("Check integrity"),
-								 tr("All %1 files are intact. V.Dream is in good shape.").arg(result.checked));
+								 tr("All %1 files are intact. VDream Reborn is in good shape.").arg(result.checked));
 		return;
 	}
 
@@ -1023,7 +1023,7 @@ void MainWindow::OnCheckIntegrity()
 		lines << tr("Missing: %1").arg(name);
 
 	QMessageBox box(QMessageBox::Warning, tr("Check integrity"),
-					tr("%1 modified and %2 missing out of the files V.Dream was built with. The emulator may not work "
+					tr("%1 modified and %2 missing out of the files VDream Reborn was built with. The emulator may not work "
 					   "correctly; rebuilding or reinstalling it fixes this.")
 						.arg(result.modified.size())
 						.arg(result.missing.size()),
@@ -1086,7 +1086,7 @@ void MainWindow::OnGameStarted(Console console, const QString& path)
 	m_freeCamAction->setEnabled(m_coreBridge->IsEmbeddedGame());
 	UpdateEmulationActions();
 	setWindowTitle(
-		QString("V.Dream[%1]: %2").arg(QString::fromUtf8(Console_Name(console)), QFileInfo(path).fileName()));
+		QString("VDream Reborn[%1]: %2").arg(QString::fromUtf8(Console_Name(console)), QFileInfo(path).fileName()));
 }
 
 void MainWindow::OnGameStopped()
@@ -1100,7 +1100,7 @@ void MainWindow::OnGameStopped()
 	m_raAnnounced = false;
 	RaClient::Instance().UnloadGame();
 	statusBar()->hide();
-	setWindowTitle(tr("V.Dream"));
+	setWindowTitle(tr("VDream Reborn"));
 	m_pages->setCurrentIndex(0);
 	UpdateEmulationActions();
 #ifdef VDREAM_MOBILE_UI

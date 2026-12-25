@@ -672,7 +672,7 @@ static void UpdateTitle(App* app)
 {
 	char title[1400];
 
-	snprintf(title, sizeof(title), "V.Dream[%s]: %s", Console_Name(app->console), BaseName(Core_GetGamePath()));
+	snprintf(title, sizeof(title), "VDream Reborn[%s]: %s", Console_Name(app->console), BaseName(Core_GetGamePath()));
 	SDL_SetWindowTitle(app->window, title);
 }
 
@@ -1290,7 +1290,7 @@ int main(int argc, char** argv)
 		Log_Error("Main", "SDL_Init failed: %s", SDL_GetError());
 		goto done;
 	}
-	app.window = SDL_CreateWindow("V.Dream", BASE_W * DEFAULT_WINDOW_SCALE, BASE_H * DEFAULT_WINDOW_SCALE,
+	app.window = SDL_CreateWindow("VDream Reborn", BASE_W * DEFAULT_WINDOW_SCALE, BASE_H * DEFAULT_WINDOW_SCALE,
 								  SDL_WINDOW_RESIZABLE | (app.cfg.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
 	if (!app.window)
 	{

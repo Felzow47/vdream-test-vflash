@@ -56,7 +56,7 @@ endif()
 # A build folder is a portable copy: its settings, roms and saves stay beside the program. The Windows
 # installer leaves this file out, so an installed copy keeps them in %APPDATA%\VDream instead.
 file(WRITE "${BIN_DIR}/portable.txt"
-	"This file makes this copy of V.Dream portable: settings, roms, bios and saves stay in this folder.\n"
+	"This file makes this copy of VDream Reborn portable: settings, roms, bios and saves stay in this folder.\n"
 	"Delete it to keep them in %APPDATA%\\VDream (Windows) or ~/.local/share/VDream instead.\n")
 file(MAKE_DIRECTORY "${BIN_DIR}/roms" "${BIN_DIR}/bios")
 

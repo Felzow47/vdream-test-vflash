@@ -104,7 +104,7 @@ bool Save(const QString& romPath, const QMap<QString, QString>& values)
 	QTextStream out(&file);
 	QString section;
 
-	out << "; V.Dream per-game settings for " << QFileInfo(romPath).fileName() << "\n";
+	out << "; VDream Reborn per-game settings for " << QFileInfo(romPath).fileName() << "\n";
 	for (auto it = values.constBegin(); it != values.constEnd(); ++it)
 	{
 		const int slash = it.key().indexOf('/');

@@ -137,7 +137,7 @@ int main(int argc, char** argv)
 	if (!LaunchOptions::Parse(arguments, &options, &optionsError))
 	{
 		fprintf(stderr, "%s\n\n%s\n", optionsError.toUtf8().constData(), LaunchOptions::Usage().toUtf8().constData());
-		QMessageBox::critical(nullptr, QObject::tr("V.Dream"), optionsError + "\n\n" + LaunchOptions::Usage());
+		QMessageBox::critical(nullptr, QObject::tr("VDream Reborn"), optionsError + "\n\n" + LaunchOptions::Usage());
 		return (2);
 	}
 	if (options.help)

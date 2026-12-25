@@ -48,7 +48,7 @@ QLabel* ImageLabel(const QString& file, int width, int maxHeight, QWidget* paren
 
 AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 {
-	setWindowTitle(tr("About V.Dream"));
+	setWindowTitle(tr("About VDream Reborn"));
 	setModal(true);
 	setMinimumWidth(640);
 
@@ -67,24 +67,27 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 	layout->setSpacing(14);
 	layout->addWidget(ImageLabel("logo.png", 320, 80, this), 0, Qt::AlignHCenter);
 
-	auto* version = TextLabel(tr("<span style=\"font-size:15pt;font-weight:600\">V.Dream</span> "
+	auto* version = TextLabel(tr("<span style=\"font-size:15pt;font-weight:600\">VDream Reborn</span> "
 								 "<span style=\"font-size:12pt\">v%1</span>")
 								  .arg(QStringLiteral(VDREAM_VERSION)),
 							  this);
 
 	layout->addWidget(version);
 	layout->addWidget(TextLabel(
-		tr("V.Dream is a free and open-source emulator and debugger for the VTech V.Smile family systems: V.Smile "
+		tr("VDream Reborn is a free and open-source emulator and debugger for the VTech V.Smile family systems: V.Smile "
 		   "(2004), V.Smile Baby (2006) and V.Flash / V.Smile Pro (2006). It runs original games and homebrew, "
 		   "either as a core embedded in this window or as an external process, with a library for each system "
-		   "and a settings menu that spares you from editing .ini files. It is developed and published by "
-		   "<b>FODSOFT</b> for Microsoft Windows, GNU/Linux and Android."),
+		   "and a settings menu that spares you from editing .ini files."),
+		this));
+	layout->addWidget(TextLabel(
+		tr("VDream Reborn is a fork by %1, based on %2 by <b>FODSOFT</b> (N&eacute;o Foder&eacute; de Frutos).")
+			.arg(anchor.arg("https://github.com/Felzow47", link, "<b>Felzow47</b>"),
+				 anchor.arg("https://github.com/fodsoft/vdream", link, "<b>V.Dream</b>")),
 		this));
 	layout->addWidget(
-		TextLabel(anchor.arg("https://fodsoft.com", link, tr("Website")) + " &nbsp;|&nbsp; " +
-					  anchor.arg("https://fodsoft.com/vdream/compatibility", link, tr("Compatibility")) + " &nbsp;|&nbsp; " +
-					  anchor.arg("https://github.com/fodsoft/vdream", link, tr("GitHub repository")) + " &nbsp;|&nbsp; " +
-					  anchor.arg("https://github.com/fodsoft/vdream/blob/main/LICENSE", link, tr("License")),
+		TextLabel(anchor.arg("https://fodsoft.com/vdream/compatibility", link, tr("Compatibility")) + " &nbsp;|&nbsp; " +
+					  anchor.arg("https://github.com/Felzow47/vdream-reborn", link, tr("GitHub repository")) + " &nbsp;|&nbsp; " +
+					  anchor.arg("https://github.com/Felzow47/vdream-reborn/blob/main/LICENSE", link, tr("License")),
 				  this));
 
 	auto* line = new QFrame(this);
@@ -95,11 +98,12 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 
 	auto* footer = new QHBoxLayout();
 	auto* credit = new QVBoxLayout();
-	auto* legal	 = TextLabel(tr("V.Dream is an independent project of FODSOFT&trade; and is not affiliated with, "
-								"endorsed by, or in any way connected to VTech&reg; or any of its subsidiaries or "
-								"affiliates."),
+	auto* legal	 = TextLabel(tr("VDream Reborn is an independent project and is not affiliated with, endorsed by, or in any "
+								"way connected to FODSOFT&trade;, VTech&reg; or any of its subsidiaries or affiliates."),
 							 this);
-	auto* rights = TextLabel(tr("&copy; 2026 FODSOFT&trade;. N&eacute;o Foder&eacute; de Frutos."), this);
+	auto* rights = TextLabel(tr("&copy; 2026 FODSOFT&trade;. N&eacute;o Foder&eacute; de Frutos.") +
+								 QStringLiteral("<br>&copy; 2026 Felzow47 (VDream Reborn)."),
+							 this);
 
 	legal->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 	rights->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);

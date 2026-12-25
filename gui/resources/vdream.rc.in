@@ -13,9 +13,9 @@ BEGIN
 		BLOCK "040904B0"
 		BEGIN
 			VALUE "CompanyName", "FODSOFT"
-			VALUE "FileDescription", "V.Dream - VTech V.Smile family emulator"
+			VALUE "FileDescription", "VDream Reborn - VTech V.Smile family emulator"
 			VALUE "FileVersion", "@VDREAM_VERSION@"
-			VALUE "ProductName", "V.Dream"
+			VALUE "ProductName", "VDream Reborn"
 			VALUE "ProductVersion", "@VDREAM_VERSION@"
 			VALUE "OriginalFilename", "vdream.exe"
 		END

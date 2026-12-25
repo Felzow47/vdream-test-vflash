@@ -136,7 +136,7 @@ void RaClient::Send(uint32_t id, const QString& url, const QByteArray& post, con
 	QNetworkRequest request{ QUrl(url) };
 	QNetworkReply* reply;
 
-	request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("V.Dream/%1").arg(QStringLiteral(VDREAM_VERSION)));
+	request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("VDream Reborn/%1").arg(QStringLiteral(VDREAM_VERSION)));
 	request.setTransferTimeout(30000);
 	if (post.isEmpty())
 		reply = m_network->get(request);

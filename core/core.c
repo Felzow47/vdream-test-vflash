@@ -500,7 +500,7 @@ const char* Core_StatusText(CoreStatus status)
 		case CORE_ERR_ARCHIVE:
 			return ("The archive could not be unpacked. It may be damaged, password protected, or the disk is full.");
 		case CORE_ERR_UNSUPPORTED:
-			return ("This build of V.Dream was compiled without support for that kind of file.");
+			return ("This build of VDream Reborn was compiled without support for that kind of file.");
 		case CORE_ERR_UNKNOWN_GAME:
 			return ("This file is not in the list of known games for this console. It may be a bad dump, a modified "
 					"game or a different console's game. To run homebrew, use Run Homebrew or the -homebrew flag.");

@@ -372,7 +372,7 @@ const char* State_ResultText(StateResult result)
 		case STATE_ERR_IO:
 			return ("The state file cannot be read or written");
 		case STATE_ERR_FORMAT:
-			return ("Not a V.Dream state file");
+			return ("Not a VDream Reborn state file");
 		case STATE_ERR_VERSION:
 			return ("The state was made by an incompatible version");
 		case STATE_ERR_CONSOLE:

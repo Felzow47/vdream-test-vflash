@@ -464,7 +464,7 @@ bool Cheat_SaveTable(const char* path)
 
 	if (!f)
 		return (false);
-	fprintf(f, "# V.Dream cheat table: address type frozen value name\n");
+	fprintf(f, "# VDream Reborn cheat table: address type frozen value name\n");
 	for (int i = 0; i < s_tableCount; i++)
 	{
 		const CheatEntry* e = &s_table[i];

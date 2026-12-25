@@ -341,7 +341,7 @@ void LibraryView::UpdateEmptyState()
 		allow->setMinimumWidth(240);
 		connect(allow, &QPushButton::clicked, this, []() { AndroidStorage::RequestAllFilesAccess(); });
 		m_emptyButtonLayout->addWidget(allow);
-		m_emptyText->setText(tr("V.Dream needs access to your files to find the games on your storage, SD card or USB "
+		m_emptyText->setText(tr("VDream Reborn needs access to your files to find the games on your storage, SD card or USB "
 								"drive."));
 	}
 

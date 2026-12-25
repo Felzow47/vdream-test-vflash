@@ -297,13 +297,13 @@ bool TargetAvailable(Target target, QString* reason)
 #ifdef Q_OS_ANDROID
 	if (target == Target::VDCore)
 	{
-		*reason = QObject::tr("Android has no separate vdcore program: the core runs inside V.Dream.");
+		*reason = QObject::tr("Android has no separate vdcore program: the core runs inside VDream Reborn.");
 		return (false);
 	}
 #else
 	if (target == Target::VDCore && !QFile::exists(ExecutablePath(target)))
 	{
-		*reason = QObject::tr("vdcore was not found next to V.Dream.");
+		*reason = QObject::tr("vdcore was not found next to VDream Reborn.");
 		return (false);
 	}
 #endif
@@ -327,7 +327,7 @@ void Run(QWidget* parent, const QString& title, const QString& gamePath, Console
 {
 	QDialog dialog(parent);
 	QVBoxLayout* layout = new QVBoxLayout(&dialog);
-	QRadioButton* full	= new QRadioButton(QObject::tr("Launch with V.Dream (the full emulator)"), &dialog);
+	QRadioButton* full	= new QRadioButton(QObject::tr("Launch with VDream Reborn (the full emulator)"), &dialog);
 	QRadioButton* core =
 		new QRadioButton(QObject::tr("Launch with vdcore (the standalone core, no library window)"), &dialog);
 	QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);

@@ -156,7 +156,7 @@ void UpdateDialog::OnChecked(const UpdateInfo& info)
 	if (!info.updateAvailable)
 	{
 		if (!m_silent)
-			SetState(tr("V.Dream is up to date (version %1).").arg(info.current), QString());
+			SetState(tr("VDream Reborn is up to date (version %1).").arg(info.current), QString());
 		return;
 	}
 	SetState(tr("Version %1 is available. You have %2.").arg(info.latest, info.current), QString());
@@ -208,7 +208,7 @@ void UpdateDialog::OnDownloaded(bool ok, const QString& fileOrError)
 		m_install->setEnabled(true);
 		return;
 	}
-	SetState(tr("Installing: V.Dream will close and reopen."), QString());
+	SetState(tr("Installing: VDream Reborn will close and reopen."), QString());
 	emit QuitForUpdate();
 }
 #endif

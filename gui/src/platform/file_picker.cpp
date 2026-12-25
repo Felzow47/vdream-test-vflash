@@ -26,7 +26,7 @@ void AskForAccess(QWidget* parent)
 		return;
 
 	QMessageBox box(QMessageBox::Question, QObject::tr("Your games"),
-					QObject::tr("To read the games in that folder V.Dream needs access to your files."),
+					QObject::tr("To read the games in that folder VDream Reborn needs access to your files."),
 					QMessageBox::NoButton, parent);
 	QPushButton* allow = box.addButton(QObject::tr("Allow access"), QMessageBox::AcceptRole);
 
@@ -149,7 +149,7 @@ QString Save(QWidget* parent, const QString& title, const QString& suggested, co
 	if (AndroidStorage::IsContent(dir))
 	{
 		Dialogs::Warning(parent, title,
-						 QObject::tr("Files can only be saved in a folder of the phone's storage that V.Dream can "
+						 QObject::tr("Files can only be saved in a folder of the phone's storage that VDream Reborn can "
 									 "read. Choose another folder."));
 		return (QString());
 	}

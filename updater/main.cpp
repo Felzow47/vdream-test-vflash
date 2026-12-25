@@ -53,7 +53,7 @@ static int RunWindow(int argc, char** argv)
 {
 	QApplication app(argc, argv);
 
-	QApplication::setApplicationName("V.Dream updater");
+	QApplication::setApplicationName("VDream Reborn updater");
 	Language::Install();
 	app.setWindowIcon(QIcon(QCoreApplication::applicationDirPath() + "/assets/desktop/icon/vdupdater.ico"));
 
@@ -143,7 +143,7 @@ int main(int argc, char** argv)
 
 	if (!args.contains("--check") && !args.contains("--update"))
 	{
-		out << "V.Dream updater " << Updater::CurrentVersion() << "\n"
+		out << "VDream Reborn updater " << Updater::CurrentVersion() << "\n"
 			<< "  vdupdater --check            look for a newer version\n"
 			<< "  vdupdater --update [--yes]   download and install it\n";
 		return 0;
@@ -161,7 +161,7 @@ int main(int argc, char** argv)
 			out << "Installed: " << info.current << "\nLatest:    " << info.latest << "\n";
 			if (!info.updateAvailable)
 			{
-				out << "V.Dream is up to date.\n";
+				out << "VDream Reborn is up to date.\n";
 				QCoreApplication::exit(0);
 				return;
 			}
@@ -206,7 +206,7 @@ int main(int argc, char** argv)
 							 return;
 						 }
 						 QFile::remove(fileOrError);
-						 out << "Updated. Restart V.Dream to use the new version.\n";
+						 out << "Updated. Restart VDream Reborn to use the new version.\n";
 						 QCoreApplication::exit(0);
 					 });
 	QTimer::singleShot(0, &updater, &Updater::Check);

@@ -55,8 +55,8 @@ LicensesDialog::LicensesDialog(Kind kind, QWidget* parent) : QDialog(parent)
 
 	if (kind == VDream)
 	{
-		setWindowTitle(tr("V.Dream License"));
-		auto* title = new QLabel(tr("V.Dream is free software under the GNU General Public License, version 3."), this);
+		setWindowTitle(tr("VDream Reborn License"));
+		auto* title = new QLabel(tr("VDream Reborn is free software under the GNU General Public License, version 3."), this);
 
 		title->setWordWrap(true);
 		m_text->setPlainText(ReadText(QStringLiteral("vdream")));
@@ -72,7 +72,7 @@ LicensesDialog::LicensesDialog(Kind kind, QWidget* parent) : QDialog(parent)
 		for (const Component& c : kComponents)
 			m_list->addItem(QStringLiteral("%1  (%2)").arg(QString::fromUtf8(c.name), QString::fromUtf8(c.license)));
 
-		auto* intro = new QLabel(tr("V.Dream is built with these open-source components. Their licenses follow."), this);
+		auto* intro = new QLabel(tr("VDream Reborn is built with these open-source components. Their licenses follow."), this);
 		auto* split = new QSplitter(Qt::Horizontal, this);
 
 		intro->setWordWrap(true);
@@ -100,6 +100,6 @@ void LicensesDialog::ShowEntry(int row)
 
 	if (QString::fromUtf8(c.file) == "qt")
 		body += tr("\n\nThe GNU Lesser General Public License, version 3, supplements the GNU General Public License, "
-				   "version 3, whose text is the V.Dream license.");
+				   "version 3, whose text is the VDream Reborn license.");
 	m_text->setPlainText(head + body);
 }

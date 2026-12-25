@@ -524,7 +524,7 @@ bool EmbeddedGameWidget::OpenSdlAudio()
 bool EmbeddedGameWidget::OpenCubebAudio()
 {
 #ifdef VDREAM_GUI_CUBEB
-	if (!s_cubebContext && cubeb_init(&s_cubebContext, "V.Dream", nullptr) != CUBEB_OK)
+	if (!s_cubebContext && cubeb_init(&s_cubebContext, "VDream Reborn", nullptr) != CUBEB_OK)
 		return (false);
 
 	cubeb_stream_params params = {};
@@ -538,7 +538,7 @@ bool EmbeddedGameWidget::OpenCubebAudio()
 	if (cubeb_get_min_latency(s_cubebContext, &params, &latency) != CUBEB_OK)
 		latency = 0;
 	latency = qMax<uint32_t>(latency, params.rate / 20); /* at least 50 ms */
-	if (cubeb_stream_init(s_cubebContext, &m_cubebStream, "V.Dream", nullptr, nullptr, nullptr, &params, latency,
+	if (cubeb_stream_init(s_cubebContext, &m_cubebStream, "VDream Reborn", nullptr, nullptr, nullptr, &params, latency,
 						  &CubebData, &CubebState, nullptr) != CUBEB_OK)
 	{
 		m_cubebStream = nullptr;

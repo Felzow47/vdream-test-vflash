@@ -157,7 +157,7 @@ void CoreBridge::LaunchExternalProcess(Console console, const QString& path, QWi
 	// back control of it from the library without alt-tabbing.
 	m_externalStatusWidget = new QWidget(parentWindow, Qt::Tool | Qt::WindowStaysOnTopHint);
 	m_externalStatusWidget->setObjectName("ExternalRunStatus");
-	m_externalStatusWidget->setWindowTitle(QObject::tr("V.Dream"));
+	m_externalStatusWidget->setWindowTitle(QObject::tr("VDream Reborn"));
 	m_externalStatusWidget->setAttribute(Qt::WA_DeleteOnClose);
 
 	QLabel* label =

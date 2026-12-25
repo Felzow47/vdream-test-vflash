@@ -93,7 +93,7 @@ QString LogHwInfoPanel::BuildHardwareSummary() const
 					"<b>Kernel:</b> %3 %4<br>"
 					"<b>CPU architecture:</b> %5<br>"
 					"<b>Detected SIMD extensions:</b> %6<br>"
-					"<b>Build:</b> V.Dream (VDREAM_API_ABI_VERSION reported by core at runtime)<br>")
+					"<b>Build:</b> VDream Reborn (VDREAM_API_ABI_VERSION reported by core at runtime)<br>")
 				.arg(QSysInfo::prettyProductName())
 				.arg(QSysInfo::productType())
 				.arg(QSysInfo::kernelType())

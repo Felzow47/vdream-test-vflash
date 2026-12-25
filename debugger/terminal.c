@@ -91,7 +91,7 @@ bool Debugger_TerminalStart(void)
 		return (false);
 	pthread_detach(thread);
 #endif
-	fputs("V.Dream debugger. Type 'help' for commands.\n(vdbg) ", stdout);
+	fputs("VDream Reborn debugger. Type 'help' for commands.\n(vdbg) ", stdout);
 	fflush(stdout);
 	return (true);
 }

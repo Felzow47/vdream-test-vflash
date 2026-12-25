@@ -210,7 +210,7 @@ void CoverDownloader::Fetch(const QUrl& url, const std::function<void(const QByt
 {
 	QNetworkRequest request(url);
 
-	request.setHeader(QNetworkRequest::UserAgentHeader, "V.Dream");
+	request.setHeader(QNetworkRequest::UserAgentHeader, "VDream Reborn");
 	request.setTransferTimeout(30000);
 
 	QNetworkReply* reply = m_net->get(request);

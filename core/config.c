@@ -31,7 +31,7 @@ static char s_path[512];
 static bool s_dirty;
 
 static const char s_header[] =
-	"; V.Dream core settings (vdcore). Edit freely; unknown or invalid values fall back to defaults.\n"
+	"; VDream Reborn core settings (vdcore). Edit freely; unknown or invalid values fall back to defaults.\n"
 	"; Sections ending in .VSmile (V.Smile and V.Smile Baby) or .VFlash hold each family's own options.\n"
 	"; Graphics.Backend : opengl | opengles | vulkan | direct3d11 | direct3d12 | metal | software\n"
 	"; Graphics.Filter  : nearest | linear | fxaa | xbrz2 | xbrz3 | xbrz4\n"

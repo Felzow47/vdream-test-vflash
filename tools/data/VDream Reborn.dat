@@ -27,3 +27,23 @@ game (
 	name "Winnie et ses amis dans la Foret des Reves Bleus (France) (V.Smile Baby)"
 	rom ( name "Winnie et ses amis dans la Foret des Reves Bleus (France) (V.Smile Baby).bin" size 8388608 crc 3DFA2ACB md5 F65B6658DDC0177161A9612A18BBA390 sha1 9B3A34DAE5475F0C82187CB0C62183B46344B7AD )
 )
+
+game (
+	name "Bailey Goes To Town (France) (V.Smile Baby)"
+	rom ( name "Bailey Goes To Town (France) (V.Smile Baby).bin" size 8388608 crc 57757602 md5 691BFD5B144E4F1C495B88508F15B930 sha1 A7495E1C6B2EDAEB63BF1C658575689304F15804 )
+)
+
+game (
+	name "Noddy - Detektiv fuer einen Tag (Germany) (Alt 1)"
+	rom ( name "Noddy - Detektiv fuer einen Tag (Germany) (Alt 1).bin" size 8388608 crc 15FA0F87 md5 C7B372CBA7C8EEF9338DDEF0285E57E2 sha1 65F8797D6B963CD872F09827EFC6B7D961334B25 )
+)
+
+game (
+	name "Shrek - Le Rhume De Dragonne (France) (Alt)"
+	rom ( name "Shrek - Le Rhume De Dragonne (France) (Alt).bin" size 8388608 crc 31334442 md5 DBB51944FE7DE1F76A6D6671A66D8EDB sha1 09022C94AC69E362979148BEC9380F36FB6B88BE )
+)
+
+game (
+	name "Superman - A La Rescousse (France) (Alt)"
+	rom ( name "Superman - A La Rescousse (France) (Alt).bin" size 8388608 crc 0E42DEE7 md5 C4DAC0E9E6B1A7643B6FBAD0074CF48F sha1 2AA140B000E702D253CA72E5E54C9087608FE199 )
+)

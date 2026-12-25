@@ -8,6 +8,7 @@
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -204,7 +205,13 @@ QImage CoverStore::Cover(const GameEntry& game, Shape shape)
 	if (QImage* hit = m_cache.object(stamp))
 		return *hit;
 	if (!m_loading.contains(stamp))
+	{
+		/* Wanted again right after it arrived: the pictures on screen do not all fit, and each one
+		 * loaded would push out another for ever. */
+		if (m_delivered.contains(stamp) && QDateTime::currentMSecsSinceEpoch() - m_delivered[stamp] < 10000)
+			m_cache.setMaxCost(m_cache.maxCost() * 3 / 2);
 		StartLoad(stamp, file);
+	}
 	return QImage();
 }
 
@@ -223,6 +230,7 @@ void CoverStore::Deliver(const QString& key, const QImage& image)
 		return;
 	}
 	m_cache.insert(key, new QImage(image), static_cast<int>(image.sizeInBytes() / 1024) + 1);
+	m_delivered[key] = QDateTime::currentMSecsSinceEpoch();
 	emit CoversChanged();
 }
 

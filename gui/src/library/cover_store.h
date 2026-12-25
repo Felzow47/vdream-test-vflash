@@ -80,6 +80,7 @@ class CoverStore : public QObject
 	void StartLoad(const QString& key, const QString& file);
 
 	QCache<QString, QImage> m_cache;
+	QHash<QString, qint64> m_delivered; /* when each picture last arrived, in ms */
 	mutable QHash<QString, QString> m_files; /* answers of FindFile, which the list asks for on every repaint */
 	QSet<QString> m_bad;	 /* "file|mtime" that failed to load */
 	QSet<QString> m_loading; /* cache keys with a job in flight */

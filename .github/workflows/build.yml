@@ -7,7 +7,7 @@ name: build
 #   git tag v3.1.0 && git push origin v3.1.0
 #   or Actions > build > Run workflow, with 3.1.0 as the version (left empty: builds without publishing)
 # That number goes into the program, whatever CMakeLists.txt says. A version already released is never replaced: the run
-# stops at once. The release holds:
+# stops at once. The release page shows that version's section of CHANGELOG.md. The release holds:
 #   vdream-<version>-windows-installer.exe         the Windows installer (Program Files, data in %APPDATA%\VDream)
 #   vdream-<version>-windows-x64-portable.zip      the portable Windows build, settings beside the program
 #   vdream-<version>-linux-x64.AppImage            the Linux build
@@ -65,6 +65,7 @@ jobs:
             echo "::error::Version $version is already released, and a release is never replaced: choose a higher number"
             exit 1
           fi
+          [ "$publish" = false ] || bash .github/scripts/release-notes.sh "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
@@ -482,6 +483,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v7
         with:
           name: vdream-win-x64-portable
@@ -508,13 +510,14 @@ jobs:
         run: |
           tag="v$VERSION"
           (cd release && sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
-          linux=
-          [ ! -f "release/vdream-$VERSION-linux-x64.AppImage" ] || linux="- **vdream-$VERSION-linux-x64.AppImage**: Linux version, make it executable and run it."
-          [ ! -f "release/vdream-$VERSION-linux-x64.flatpak" ] || linux="$linux
-          - **vdream-$VERSION-linux-x64.flatpak**: Linux version, as a Flatpak bundle."
-          gh release create "$tag" release/* --target "$GITHUB_SHA" --title "VDream Reborn $VERSION" \
-            --notes "VDream Reborn $VERSION, build of ${GITHUB_SHA::7}. No game or BIOS is included.
-
-          - **vdream-$VERSION-windows-installer.exe**: Windows installer.
-          - **vdream-$VERSION-windows-x64-portable.zip**: portable version, unzip it and run vdream.exe.
-          $linux"
+          {
+            bash .github/scripts/release-notes.sh "$VERSION"
+            echo
+            echo "**Téléchargements** (aucun jeu ni BIOS n'est fourni) :"
+            echo
+            echo "- **vdream-$VERSION-windows-installer.exe** : installeur Windows."
+            echo "- **vdream-$VERSION-windows-x64-portable.zip** : version portable, à décompresser, puis lancer vdream.exe."
+            [ ! -f "release/vdream-$VERSION-linux-x64.AppImage" ] || echo "- **vdream-$VERSION-linux-x64.AppImage** : version Linux, à rendre exécutable, puis à lancer."
+            [ ! -f "release/vdream-$VERSION-linux-x64.flatpak" ] || echo "- **vdream-$VERSION-linux-x64.flatpak** : version Linux, en paquet Flatpak."
+          } > notes.md
+          gh release create "$tag" release/* --target "$GITHUB_SHA" --title "VDream Reborn $VERSION" --notes-file notes.md

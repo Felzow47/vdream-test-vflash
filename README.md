@@ -216,7 +216,8 @@ git tag v3.1.0
 git push origin v3.1.0
 ```
 
-On peut aussi passer par *Actions › build › Run workflow*. Une version déjà publiée n'est jamais remplacée.
+On peut aussi passer par *Actions › build › Run workflow*. Une version déjà publiée n'est jamais remplacée. Le
+texte de la page vient de [CHANGELOG.md](CHANGELOG.md) : la section du numéro publié, sinon « Prochaine version ».
 
 ---
 

@@ -1,49 +1,60 @@
-### [MEGA UPDATE]
+# Journal des changements
 
-<p align="center">
-  <img width="200" src="https://github.com/user-attachments/assets/2c4c7038-a080-41ae-9cbf-f30a64fa08ab" />
-  <img width="200" src="https://github.com/user-attachments/assets/61a9d771-c9aa-4311-974f-ad28d647dbc8" />
-  <img width="200" src="https://github.com/user-attachments/assets/4b3757eb-f85a-4950-8795-460aef870243" />
-  <img width="200" src="https://github.com/user-attachments/assets/be2cf010-a24d-4d15-98d6-5efbefd72622" />
-</p>
+## Prochaine version
 
-**Fixes and additions:**
-- Compatibility has been expanded to include V.Smile, V.Smile Baby, and V.Flash (V.Smile Pro)
+Premier vrai journal de VDream Reborn : il reprend tout ce que le fork a changé depuis V.Dream 2.0.0, y compris ce qui
+était déjà dans les versions 2.0.0 et 3.0.0 de VDream Reborn.
 
-- Migrated the WPF (C#/XAML) gui to Qt6 (C++).
+**Corrections et nouveautés :**
 
-- A dark theme has been added.
+- Les jeux V.Flash sont devenus jouables : l'émulateur ne sature plus le processeur et la 3D est bien plus rapide. Une course de *Cars* limitée à 2 cœurs passe de 12 à 59 images par seconde.
 
-- An in-game menu has been added.
+- Lancer un jeu V.Flash en `.zip` prend quelques secondes au lieu d'une trentaine, et les chargements en jeu sont plus courts.
 
-- It has been ported to Linux and Android.
+- Un appui bref sur une touche ne compte plus pour deux ou trois dans les menus V.Flash.
 
-- A debugger has been added with several useful features, such as viewing registers and their values, viewing the emulated console's memory, setting breakpoints, viewing loaded sprites and tiles and exporting them, viewing loaded 3D models and exporting them, and a feature designed for cheating in games that allows you to search for and change values, similar to what Cheat Engine does.
+- Les boutons A, B, C et D de la manette V.Flash existent enfin : certaines questions restaient sans réponse possible (touches 1, 2, 3 et 4).
 
-- A free-camera tool has been added to allow for free movement (Works for all three systems).
+- Les portes et les chiffres des camions de *Cars* s'affichent, et le motif rose sur les personnages de *Bratz* a disparu.
 
-- Added a disc filesystem viewer to browse V.Flash game file structures and extract resources.
+- Environ un tiers des jeux V.Smile testés ignoraient la manette (*Wall-E*, *Ratatouille*, *Là-haut*…) : ils répondent maintenant.
 
-- Two test ROMs have been added—one for V.Smile and V.Smile Baby, and another for V.Flash (V.Smile Pro)—to test various features without needing the BIOS, downloading homebrew, or using commercial games.
+- Les cartouches V.Smile de 16 Mo démarrent : *Cars 2*, *Shrek 4*, *Toy Story 3* et *Super WHY!* restaient sur un écran noir.
 
-- Some BIOS files—such as V.Flash or V.Smile Motion—can now be booted without a game, just like turning on the console with no cartridge inserted. (Currently, only V.Flash has a dedicated menu option to do this easily, though it works with all supported BIOS files by loading the BIOS .bin as a game via System > Open ROM).
+- *Freds Zahlen Rallye* ne plante plus au démarrage.
 
-- Support for achievements has been added via RetroAchievements (the platform does not yet have achievements for any of the three systems).
+- Les jeux V.Smile Baby s'ouvrent sur la bonne console, même s'ils sont rangés avec les jeux V.Smile.
 
-- Per-game settings have been added.
+- Le son ne se coupe plus quand le PC est un peu trop lent, et il a moins de retard.
 
-- Several useful configuration options have been added.
+- Un écran de chargement montre la jaquette, le titre et la console, à la place d'une fenêtre noire.
 
-- Changed the project license from proprietary (gui) and MIT (core) to GPLv3 for the entire project, so the project is now completely open-source.
+- Les jaquettes V.Smile et V.Flash se téléchargent toutes seules. Cela se coupe dans les paramètres.
 
-- The core has been completely rewritten; it is no longer based on V.Frown and has been renamed from vdream_core to vdcore.
+- La liste des jeux ne fige plus la fenêtre quand on l'actualise, et les jaquettes ne clignotent plus.
 
+- La page des commandes a été refaite : photo de la V.Smile Baby, et flèches qui visent le bon bouton.
 
-**Known issues and removals:**
-- Performance in most V.Flash (V.Smile Pro) games is still in very early stages, as the emulation core for V.Flash is inspired by recent projects and discoveries by WizzardSK, Sean Hoyt (deadman96385) and other users.
+- Les couleurs des boutons suivent celles d'une manette Xbox, L2 et R2 sont reconnus, et les trois modes de la V.Smile Baby ont une touche.
 
-- The project is still unfinished; several provisional components were AI-assisted and are pending a complete rewrite from scratch.
+- L'interface est entièrement traduite en français et en anglais, et les traductions espagnoles sont complétées.
 
-- The debugger's 3D viewer sometimes displays models that are misoriented and textures that are mapped incorrectly.
+- Le saut d'images et le plein écran au lancement fonctionnent : ces deux réglages ne faisaient rien.
 
-- Many of the translations have been removed due to the significant expansion of the gui to include only English, Spanish, and French. In the future, the translations will be migrated to Crowdin so they can be expanded and improved more easily.
+- La version portable décompresse les jeux dans son propre dossier et efface les restes.
+
+- Le logiciel s'appelle maintenant VDream Reborn et cherche ses mises à jour dans les versions de ce fork.
+
+**Problèmes connus :**
+
+- Un vrai BIOS est obligatoire pour la V.Flash et fortement conseillé pour la V.Smile : sans lui, environ la moitié des jeux V.Smile testés plantent ou n'affichent rien.
+
+- Les boutons Aide et Menu de la V.Flash se règlent, mais n'ont encore aucun effet dans les jeux.
+
+- Sur 2 cœurs, quelques jeux V.Flash restent sous les 60 images par seconde (*Bratz*, *Défis Sports*, *Shrek*).
+
+- Augmenter la résolution ralentit beaucoup les jeux V.Flash.
+
+- Aucune source de jaquettes n'a été trouvée pour la V.Smile Baby, et celles de la V.Flash sont des photos de disques étrangers.
+
+- Les jeux ont été testés automatiquement pendant 1 min 30 à 2 minutes, pas jusqu'à la fin. La version Linux n'a pas été testée avec un jeu.

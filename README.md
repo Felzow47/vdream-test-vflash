@@ -1,23 +1,192 @@
-# V.Dream
-<div align="center">
-  <img src="./assets/img/vritxy.png" width="300" height="auto">
-</div>
+# VDream Reborn - émulateur V.Smile, V.Smile Baby et V.Flash
 
-<br>
+<p align="center"><img src="assets/img/logo.png" width="420" alt="VDream Reborn"></p>
 
-V.Dream is an open-source emulator and debugger for the VTech V.Smile family systems: V.Smile (2004), V.Smile Baby (2006) and V.Flash/V.Smile Pro (2006).
+[English version](README.en.md)
 
-It's being developed by FODSOFT for Microsoft Windows, GNU/Linux and Android.
+Émulateur et débogueur libre pour les consoles éducatives VTech : **V.Smile** (2004), **V.Smile Baby**
+(2006) et **V.Flash / V.Smile Pro** (2006). Le but est de garder jouable ce morceau de patrimoine, y
+compris sur un PC modeste. L'interface est en **français, anglais et espagnol**.
 
-## Emulator features
-- A core (vdcore) capable of running original games from V.Smile, V.Smile Baby, and V.Flash (V.Smile Pro), as well as homebrew for those systems, whether as a core embedded within the emulator gui, as an external process, or as a library. The core has been completely rewritten from previous versions, with the V.Flash support taking inspiration from [VFlashEm by WizzardSK](https://github.com/WizzardSK/flashem-libretro/).
+**VDream Reborn est un fork de [V.Dream](https://github.com/fodsoft/vdream)**, créé par FODSOFT (Néo
+Foderé de Frutos). À la base, je voulais proposer ces corrections en pull request, mais elles sont
+désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
+> [!IMPORTANT]
+> **Aucun jeu ni BIOS n'est fourni.** Il faut utiliser vos propres copies.
 
-- A user-friendly GUI with a separate section for each system, featuring the ability to switch between list mode and cover mode—which lets you add custom covers to games to find them more easily—as well as a settings menu to modify the emulator's configuration without having to mess with .ini files, a debugger launcher, and many other useful features you can discover by trying out the emulator.
+---
 
+## Sommaire
 
-<hr>
+- [Captures](#captures)
+- [État](#état)
+- [Ce que le fork corrige](#ce-que-le-fork-corrige)
+- [Mesures](#mesures)
+- [Limites connues](#limites-connues)
+- [Utilisation](#utilisation)
+- [Compilation](#compilation)
+- [Structure du projet](#structure-du-projet)
+- [Licence et crédits](#licence-et-crédits)
 
-**V.Dream is an independent project of FODSOFT™ and is not affiliated with, endorsed by, or in any way connected to VTech® or any of its subsidiaries or affiliates.**
+---
 
-**© 2026 FODSOFT™. Néo Foderé de Frutos.**
+## Captures
+
+| V.Flash | V.Smile |
+|---|---|
+| ![Commandes V.Flash](assets/captures/controls_vflash_fr.png) | ![Commandes V.Smile](assets/captures/controls_vsmile_fr.png) |
+| **V.Smile Baby** | **À propos** |
+| ![Commandes V.Smile Baby](assets/captures/controls_vsmilebaby_fr.png) | ![À propos](assets/captures/about_fr.png) |
+
+---
+
+## État
+
+| Console | Testé | Résultat |
+|---|---|---|
+| **V.Smile** | 89 jeux, 90 s chacun, avec un vrai BIOS | ✅ tous s'affichent et répondent à la manette |
+| **V.Smile Baby** | 11 jeux, 90 s chacun, avec et sans BIOS | ✅ tous tournent |
+| **V.Flash / V.Smile Pro** | 50 jeux, 2 min chacun, avec un vrai BIOS, avec et sans appui sur les touches | ✅ tous démarrent, répondent aux touches, aucun plantage |
+
+Ce sont des tests automatiques : ils ouvrent chaque jeu, appuient sur les boutons, et vérifient l'image, le
+son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
+
+---
+
+## Ce que le fork corrige
+
+### V.Flash / V.Smile Pro
+
+- **CPU saturé** : l'émulateur lançait un thread par cœur logique, qui tournaient presque tous dans le vide.
+  Le réglage automatique en utilise 4 au maximum.
+- **3D plus rapide** : triangles calculés 4 pixels à la fois, et recompilateur ARM plus direct.
+- **Menus** : ils étaient dessinés 5 à 6 fois par image affichée. Un appui bref comptait donc pour 2 ou 3.
+- **Lancement** : un double-clic lançait le jeu deux fois, et chaque ouverture décompressait le `.zip` 4 fois.
+- **Chargements en jeu** plus courts, et plus de chargement sans fin au-delà de la vitesse de disque 4x.
+- **Cars** : les portes et les chiffres des camions, au moment des questions, étaient transparents.
+- **Fondus entre deux scènes** : ils ne couvraient qu'une partie de l'image. Un motif rose restait sur les
+  personnages de *Bratz*, et l'image de titre de *Défis Sports* n'apparaissait jamais.
+
+### V.Smile et V.Smile Baby
+
+- **Manette ignorée par 29 jeux sur 89** (Wall-E, Ratatouille, Là-haut, Mickey…) : la manette ne se signalait
+  qu'une fois, parfois avant que le jeu ne l'écoute.
+- **Freds Zahlen Rallye** ne plante plus au démarrage.
+- **23 cartouches V.Smile Baby** étaient prises pour des jeux V.Smile : elles s'ouvrent sur la bonne console.
+- **Moins de calcul par image** : générateur aléatoire et recompilateur plus rapides.
+
+### Son
+
+- Plus de coupures quand le PC est un peu trop lent, et moins de retard. Si le jeu ralentit, le son
+  ralentit avec lui et devient un peu plus grave.
+
+### Interface
+
+- **Liste des jeux** : la fenêtre ne se fige plus quand on actualise un dossier de gros `.zip`.
+- **Jaquettes automatiques** pour V.Smile et V.Flash, téléchargées en arrière-plan. Vos propres images ne sont
+  jamais remplacées, et tout se coupe dans *Paramètres › Général*.
+- **Commandes** : la V.Smile Baby a sa photo, et les flèches de la V.Smile ne se croisent plus.
+- **Traductions** complétées en français, en anglais et en espagnol.
+- **Réglages réparés** : le saut d'images et le plein écran au lancement ne faisaient rien.
+- **Version portable** : les jeux se décompressent dans son propre dossier, et les restes sont effacés.
+- **Mises à jour** cherchées dans les versions publiées de ce fork.
+
+---
+
+## Mesures
+
+Sur un PC de bureau puissant (24 threads). « 2 cœurs » veut dire que l'émulateur était limité à 2 cœurs de ce
+PC : **un vrai petit PC sera plus lent**.
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Course de *Cars* (V.Flash), limitée à 2 cœurs | 12 fps | 59 fps |
+| Menu de *Cars*, vitesse maximale sans limite | 59 fps | 196 fps |
+| Ouvrir *Cars* en `.zip` | 34 s | 5 s la première fois, puis 2 s |
+| Charger un niveau de *Cars* | 16 s | 11 s |
+| Actualiser un dossier de 50 `.zip` V.Flash | fenêtre figée environ 150 s en tout | aucun gel mesuré |
+
+Un jeu de chaque série V.Flash (10 en tout), limité à 2 cœurs, sur 2 minutes de jeu automatique : entre 61 et
+142 fps en moyenne. Pour la plupart, les passages les plus lourds descendent entre 40 et 55 fps.
+
+L'outil de mesure est dans le dépôt : `tests/vflash_bench.c`. Il donne le temps de chaque image et une
+empreinte de l'image et du son, pour distinguer un gain de vitesse d'un changement de comportement.
+
+---
+
+## Limites connues
+
+- **V.Smile sans BIOS** : environ la moitié des jeux testés plantent ou n'affichent rien. Utilisez un vrai BIOS.
+- **Langue du BIOS** : le réglage agit sur la V.Smile, pas sur la V.Smile Baby ni sur la V.Flash. Il ne traduit
+  pas les jeux.
+- **Carte graphique** : en résolution x1, c'est le processeur qui dessine tout, donc DirectX, OpenGL et Vulkan
+  ne changent rien. En x2, *Cars* tourne environ deux fois moins vite.
+- **Jaquettes** : pour la V.Flash, ce sont des photos de disques et aucune n'est française. Aucune source trouvée
+  pour la V.Smile Baby.
+- **Fenêtre séparée** : les messages affichés dans le jeu restent en anglais.
+- **V.Flash sur 2 cœurs** : *Bratz* et *Défis Sports* restent autour de 50 fps en jeu, et *Shrek* descend
+  à 41 fps par moments.
+- **Jamais testé ici** : un vrai petit PC, Linux, Android et Windows ARM.
+
+---
+
+## Utilisation
+
+1. Lancez `vdream.exe`.
+2. Dans *Paramètres › Général*, choisissez le dossier de jeux de chaque console et vos fichiers BIOS.
+3. Double-cliquez sur un jeu.
+
+| Console | Jeux | BIOS |
+|---|---|---|
+| V.Smile | `.bin`, `.rom`, `.vsm` | fortement conseillé |
+| V.Smile Baby | `.bin`, `.rom`, `.vsm` | facultatif |
+| V.Flash / V.Smile Pro | `.cue` + `.bin`, `.iso`, `.img`, `.chd` | **obligatoire** (`70004.bin`) |
+
+Les archives (`.zip`, `.7z`, `.rar`…) sont acceptées pour les trois consoles.
+
+**Portable ou installé** : si un fichier `portable.txt` se trouve à côté de `vdream.exe`, les réglages, les
+sauvegardes et les jeux décompressés restent dans ce dossier. Sinon, ils vont dans `%APPDATA%\VDream`.
+
+---
+
+## Compilation
+
+Il faut CMake, Ninja, un compilateur C/C++ et **Qt 6**. Ce fork est compilé et testé sous Windows 11 avec
+Qt 6.10.2 et MinGW 13.1 :
+
+```powershell
+cmake -S . -B build/gui -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.10.2/mingw_64
+cmake --build build/gui --parallel
+```
+
+Le programme est ensuite dans `build/gui/bin/vdream.exe`. `make help` liste les autres cibles (Visual Studio,
+Linux, Android, WebAssembly), héritées du projet d'origine.
+
+---
+
+## Structure du projet
+
+```
+core/        # vdcore : émulation des trois consoles, son, rendu, sauvegardes d'état
+gui/         # interface Qt : bibliothèque, réglages, jaquettes, traductions
+debugger/    # débogueur : registres, mémoire, sprites, modèles 3D
+updater/     # recherche et installation des mises à jour
+installer/   # installeurs Windows et Linux
+tests/       # cartouches de test et outil de mesure V.Flash
+docs/        # documentation du matériel V.Smile et V.Flash
+```
+
+---
+
+## Licence et crédits
+
+Sous licence [GNU GPL v3](LICENSE), comme le projet d'origine.
+
+- **VDream Reborn** : [Felzow47](https://github.com/Felzow47)
+- **V.Dream**, le projet d'origine : © 2026 FODSOFT™, Néo Foderé de Frutos
+- La partie V.Flash de V.Dream s'inspire de [VFlashEm](https://github.com/WizzardSK/flashem-libretro/) de WizzardSK
+- Jaquettes V.Smile : [libretro-thumbnails](https://github.com/libretro-thumbnails/VTech_-_V.Smile)
+- Photos des disques V.Flash : [Internet Archive](https://archive.org/details/VTechVFlashManuals_201710)
+
+VDream Reborn est un projet **indépendant**. Il n'est ni affilié à FODSOFT™ ou à VTech®, ni approuvé par eux.

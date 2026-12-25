@@ -142,10 +142,10 @@ struct Target
 /* vflash.png, 1156 x 665: the direction marks of the stick, the diamond of buttons, OK and
  * the three buttons on the top edge (? = Help, book = Menu, door = Exit), and A to D below. */
 const Target kFlashTargets[] = {
-	{"Up", GroupLeft, 230, 152},	   {"Left", GroupLeft, 105, 268},	  {"Down", GroupLeft, 217, 388},
+	{"Up", GroupLeft, 230, 152},	   {"Left", GroupLeft, 105, 268},	  {"Down", GroupBottom, 219, 388},
 	{"Yellow", GroupRight, 928, 190}, {"Green", GroupRight, 1010, 272}, {"Blue", GroupRight, 930, 355},
 	{"Help", GroupTop, 440, 38},	   {"Enter", GroupTop, 535, 118},	  {"ABC", GroupTop, 586, 22},
-	{"Exit", GroupTop, 725, 38},	   {"Right", GroupBottom, 397, 271}, {"A", GroupBottom, 435, 425},
+	{"Exit", GroupTop, 725, 38},	   {"Right", GroupBottom, 343, 269}, {"A", GroupBottom, 435, 425},
 	{"B", GroupBottom, 530, 438},	   {"C", GroupBottom, 626, 438},	  {"D", GroupBottom, 721, 425},
 	{"Red", GroupBottom, 848, 274},
 };

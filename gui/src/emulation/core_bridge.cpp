@@ -207,6 +207,24 @@ void CoreBridge::EnsureEmbeddedWidget(QWidget* parentWindow)
 					 [this](Console c) { emit GameStarted(c, m_lastPath); });
 }
 
+/* Shows the game page at once, painted before the long work starts. */
+void CoreBridge::ShowLoading(Console console, const QString& path)
+{
+	m_embeddedWidget->ShowLoading(console, path);
+	emit EmbeddedSurfaceReady(m_embeddedWidget);
+	m_embeddedWidget->show();
+	QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+}
+
+/* Back to the library: the game did not start. */
+void CoreBridge::AbortLoading()
+{
+	m_embeddedWidget->StopGame();
+	GameSettings::Deactivate();
+	m_embeddedWidget->hide();
+	emit GameStopped();
+}
+
 /* A game or the BIOS could not be started: say why, and when the BIOS is the
  * problem offer to open the BIOS settings right away. */
 void CoreBridge::ShowStartError(CoreStatus status, const QString& what, QWidget* parentWindow, Console console,
@@ -240,6 +258,7 @@ void CoreBridge::LaunchEmbedded(Console console, const QString& path, QWidget* p
 
 	/* the core reads this game's own options on top of vdcore.ini from here on */
 	GameSettings::Activate(path);
+	ShowLoading(console, path);
 	const CoreStatus status = m_embeddedWidget->StartGame(console, path, homebrew);
 
 	if (status == CORE_ERR_UNKNOWN_GAME && warnUnknown)
@@ -250,12 +269,11 @@ void CoreBridge::LaunchEmbedded(Console console, const QString& path, QWidget* p
 	}
 	if (status != CORE_OK)
 	{
+		AbortLoading();
 		ShowStartError(status, QFileInfo(path).fileName(), parentWindow, console, path, false);
 		return;
 	}
 	emit GameStarted(m_embeddedWidget->ActiveConsole(), path);
-	emit EmbeddedSurfaceReady(m_embeddedWidget);
-	m_embeddedWidget->show();
 	m_embeddedWidget->setFocus();
 }
 
@@ -288,17 +306,17 @@ void CoreBridge::LaunchBootBios(QWidget* parentWindow, const QString& image)
 	EnsureEmbeddedWidget(parentWindow);
 	m_lastPath = image.isEmpty() ? QObject::tr("BIOS menu") : QObject::tr("V.Flash Test ROM");
 	GameSettings::Deactivate();
+	ShowLoading(CONSOLE_VFLASH, m_lastPath);
 
 	const CoreStatus status = m_embeddedWidget->StartBootBios(image);
 
 	if (status != CORE_OK)
 	{
+		AbortLoading();
 		ShowStartError(status, m_lastPath, parentWindow, CONSOLE_VFLASH, QString(), true);
 		return;
 	}
 	emit GameStarted(CONSOLE_VFLASH, m_lastPath);
-	emit EmbeddedSurfaceReady(m_embeddedWidget);
-	m_embeddedWidget->show();
 	m_embeddedWidget->setFocus();
 }
 

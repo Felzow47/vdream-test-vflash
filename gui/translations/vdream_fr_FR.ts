@@ -716,6 +716,10 @@
 <context>
     <name>EmbeddedGameWidget</name>
     <message>
+        <source>Loading...</source>
+        <translation>Chargement...</translation>
+    </message>
+    <message>
         <source>BIOS menu</source>
         <translation>Menu du BIOS</translation>
     </message>

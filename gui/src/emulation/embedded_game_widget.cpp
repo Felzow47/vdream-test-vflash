@@ -38,6 +38,7 @@
 #include <QWheelEvent>
 #include <QTime>
 #include <QTimer>
+#include <algorithm>
 
 #ifdef VDREAM_GUI_GAMEPAD
 #	include <SDL3/SDL.h>
@@ -120,11 +121,19 @@ EmbeddedGameWidget::EmbeddedGameWidget(QWidget* parent) : QWidget(parent)
 	m_timer->setInterval(2);
 	connect(m_timer, &QTimer::timeout, this, &EmbeddedGameWidget::OnTick);
 
+	m_loadingTimer = new QTimer(this);
+	m_loadingTimer->setInterval(33);
+	connect(m_loadingTimer, &QTimer::timeout, this, qOverload<>(&QWidget::update));
+
 	m_scaler = Scaler_Create();
 
 	connect(&CoverStore::Instance(), &CoverStore::CoversChanged, this,
 			[this]()
 			{
+				bool isIcon;
+
+				if (m_loadingTimer->isActive())
+					m_loadingImage = GameImage(&isIcon);
 				if (m_quickMenuOpen)
 				{
 					RefreshMenuCover();
@@ -402,6 +411,7 @@ void EmbeddedGameWidget::ReportFault(const QString& fault)
 	const bool hasBios = Core_HasRealBios() || m_console == CONSOLE_VFLASH;
 	QString text;
 
+	EndLoading();
 	m_faultShown = true;
 	Core_SetPause(true);
 	if (hasBios)
@@ -421,6 +431,7 @@ void EmbeddedGameWidget::ReportFault(const QString& fault)
 
 void EmbeddedGameWidget::StopGame()
 {
+	EndLoading();
 	if (m_console == CONSOLE_NONE)
 		return;
 	m_timer->stop();
@@ -814,6 +825,7 @@ void EmbeddedGameWidget::OnTick()
 			if (st != CORE_OK)
 			{
 				Core_SetPause(true);
+				EndLoading();
 				m_inStartup = false;
 				const bool noBios = st == CORE_ERR_NO_BIOS;
 				QTimer::singleShot(0, this,
@@ -960,6 +972,7 @@ bool EmbeddedGameWidget::GrabFrame()
 {
 	if (Core_GetNullVideo())
 	{
+		EndLoading();
 		m_native = QImage(); /* Null video: nothing is copied, scaled or drawn */
 		return (false);
 	}
@@ -971,6 +984,14 @@ bool EmbeddedGameWidget::GrabFrame()
 		m_native = QImage((int)frame.width, (int)frame.height, QImage::Format_RGBA8888);
 	memcpy(m_native.bits(), frame.pixels, (size_t)frame.width * frame.height * sizeof(uint32_t));
 	m_needsScale = true;
+	if (m_loadingTimer->isActive())
+	{
+		/* a plain colour is the console still starting; past thirty seconds the game is shown whatever it does */
+		const uint32_t* end = frame.pixels + (size_t)frame.width * frame.height;
+
+		if (m_sessionNs > 30000000000 || std::find_if(frame.pixels, end, [&](uint32_t p) { return p != frame.pixels[0]; }) != end)
+			EndLoading();
+	}
 	return (true);
 }
 
@@ -1566,7 +1587,10 @@ void EmbeddedGameWidget::paintEvent(QPaintEvent*)
 	cost.start();
 	QPainter painter(this);
 
-	DrawGame(painter);
+	if (m_loadingTimer->isActive())
+		DrawLoading(painter);
+	else
+		DrawGame(painter);
 	if (m_quickMenuOpen)
 	{
 		DrawQuickMenu(painter);
@@ -1575,6 +1599,66 @@ void EmbeddedGameWidget::paintEvent(QPaintEvent*)
 	}
 	DrawOverlay(painter);
 	m_paintMs += ((double)cost.nsecsElapsed() / 1e6 - m_paintMs) * 0.05;
+}
+
+void EmbeddedGameWidget::ShowLoading(Console console, const QString& path)
+{
+	bool isIcon;
+
+	m_console		= console;
+	m_romPath		= path;
+	m_bootBios		= !QFileInfo::exists(path);
+	m_quickMenuOpen = false;
+	m_native		= QImage();
+	m_loadingImage	= GameImage(&isIcon);
+	m_touch->hide();
+	m_loadingTimer->start();
+	update();
+}
+
+void EmbeddedGameWidget::EndLoading()
+{
+	m_loadingTimer->stop();
+	m_loadingImage = QImage();
+	update();
+}
+
+void EmbeddedGameWidget::DrawLoading(QPainter& painter)
+{
+	const int side = qBound(48, qMin(width(), height()) * 2 / 5, 260);
+	const int ring = qBound(24, side / 5, 44);
+	const int top  = (height() - side - ring - 80) / 2;
+	const QRect box((width() - side) / 2, top, side, side);
+	QFont font = painter.font();
+
+	painter.fillRect(rect(), QColor(10, 14, 24));
+	painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+	if (!m_loadingImage.isNull())
+	{
+		QRect at(QPoint(0, 0), m_loadingImage.size().scaled(box.size(), Qt::KeepAspectRatio));
+
+		at.moveCenter(box.center());
+		painter.drawImage(at, m_loadingImage);
+	}
+	font.setPixelSize(20);
+	font.setBold(true);
+	painter.setFont(font);
+	painter.setPen(Qt::white);
+	painter.drawText(QRect(16, box.bottom() + 12, width() - 32, 30), Qt::AlignCenter,
+					 painter.fontMetrics().elidedText(GameTitle(), Qt::ElideRight, width() - 32));
+	font.setPixelSize(14);
+	font.setBold(false);
+	painter.setFont(font);
+	painter.setPen(QColor(255, 255, 255, 160));
+	painter.drawText(QRect(16, box.bottom() + 42, width() - 32, 22), Qt::AlignCenter, tr("Loading..."));
+
+	const QRect circle((width() - ring) / 2, box.bottom() + 76, ring, ring);
+	const int turn = (int)(QDateTime::currentMSecsSinceEpoch() % 1000 * 360 / 1000);
+
+	painter.setPen(QPen(QColor(255, 255, 255, 40), 4));
+	painter.drawEllipse(circle);
+	painter.setPen(QPen(QColor(90, 170, 255), 4, Qt::SolidLine, Qt::RoundCap));
+	painter.drawArc(circle, -turn * 16, 90 * 16);
 }
 
 /* The picture the game last produced, in the window; the menu is drawn over it. */
@@ -1838,13 +1922,12 @@ void EmbeddedGameWidget::ShowFocusedRow()
 }
 
 /* The game's cover next to its name, or the console's own picture when it has none. */
-void EmbeddedGameWidget::RefreshMenuCover()
+/* The game's cover, or its console's picture. */
+QImage EmbeddedGameWidget::GameImage(bool* isIcon) const
 {
-	const int side	= qMax(16, m_menuHeader.height() * 8 / 10);
-	const qreal dpr = devicePixelRatioF();
 	QImage image;
 
-	m_menuCoverIsIcon = false;
+	*isIcon = false;
 	if (!m_bootBios && !m_romPath.isEmpty())
 	{
 		GameEntry game;
@@ -1863,9 +1946,25 @@ void EmbeddedGameWidget::RefreshMenuCover()
 						   : m_console == CONSOLE_VSMILEBABY ? "vsmilebaby.png"
 															 : "vsmile.png";
 
-		image			  = QImage(AppPaths::AssetDir() + "/img/" + file);
-		m_menuCoverIsIcon = true;
+		image	= QImage(AppPaths::AssetDir() + "/img/" + file);
+		*isIcon = true;
 	}
+	return (image);
+}
+
+QString EmbeddedGameWidget::GameTitle() const
+{
+	const QString custom = m_bootBios ? QString() : SettingsManager::Instance().GameTitle(m_romPath);
+
+	return (m_bootBios ? m_romPath : (custom.isEmpty() ? QFileInfo(m_romPath).completeBaseName() : custom));
+}
+
+void EmbeddedGameWidget::RefreshMenuCover()
+{
+	const int side	   = qMax(16, m_menuHeader.height() * 8 / 10);
+	const qreal dpr	   = devicePixelRatioF();
+	const QImage image = GameImage(&m_menuCoverIsIcon);
+
 	if (image.isNull())
 	{
 		m_menuCover = QPixmap();
@@ -1929,8 +2028,7 @@ void EmbeddedGameWidget::DrawQuickMenu(QPainter& painter)
 					   pad;
 	const int textX		 = box.right() + pad + 4;
 	const int textW		 = qMax(40, hd.right() - textX - rightW - pad * 2);
-	const QString custom = m_bootBios ? QString() : SettingsManager::Instance().GameTitle(m_romPath);
-	const QString title	 = m_bootBios ? m_romPath : (custom.isEmpty() ? QFileInfo(m_romPath).completeBaseName() : custom);
+	const QString title	 = GameTitle();
 	const QString sub	 = (m_bootBios ? QString() : QFileInfo(m_romPath).fileName() + "  -  ") +
 					   QString::fromUtf8(Console_Name(m_console));
 	const int blockH = titleMetrics.height() + subMetrics.height() + 2;

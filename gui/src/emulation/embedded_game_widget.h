@@ -57,6 +57,8 @@ class EmbeddedGameWidget : public QWidget
 	CoreStatus StartGame(Console console, const QString& path, bool homebrew = false);
 	/* V.Flash on its boot ROM with an empty drive: the BIOS shows its menu. */
 	CoreStatus StartBootBios(const QString& image = QString());
+	/* The loading screen: from the click on a game until its first picture. */
+	void ShowLoading(Console console, const QString& path);
 	/* The console actually running (the file may have turned out to be another one). */
 	Console ActiveConsole() const
 	{
@@ -143,6 +145,10 @@ class EmbeddedGameWidget : public QWidget
 	void ScrollMenu(int offset);
 	void ShowFocusedRow();
 	void RefreshMenuCover();
+	QImage GameImage(bool* isIcon) const;
+	QString GameTitle() const;
+	void DrawLoading(class QPainter& painter);
+	void EndLoading();
 	void AddMenuItem(const QString& label, const QString& value, std::function<void(int)> action, bool cycles = false);
 	void BuildMainPage();
 	bool GrabFrame();
@@ -199,6 +205,8 @@ class EmbeddedGameWidget : public QWidget
 	QRect m_menuHeader, m_menuList, m_menuFooter;
 	QPixmap m_menuCover; /* cover art or the console's picture, already scaled */
 	QElapsedTimer m_idlePaint;
+	QTimer* m_loadingTimer = nullptr; /* active while the loading screen shows; turns its ring */
+	QImage m_loadingImage;
 	bool m_messageShown = false;
 	SDL_AudioStream* m_sdlStream = nullptr;
 	cubeb_stream* m_cubebStream	 = nullptr;

@@ -90,6 +90,8 @@ class CoreBridge : public QObject
 						bool warnUnknown = false);
 	void ShowStartError(CoreStatus status, const QString& what, QWidget* parentWindow, Console console,
 						const QString& path, bool bootBios);
+	void ShowLoading(Console console, const QString& path);
+	void AbortLoading();
 	void EnsureEmbeddedWidget(QWidget* parentWindow);
 
 	QProcess* m_externalProcess			 = nullptr;

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0+
 
 cmake_minimum_required(VERSION 3.20)
-project(VDream VERSION 2.0.0 LANGUAGES C)
+project(VDream VERSION 3.0.0 LANGUAGES C)
 set(VDREAM_VERSION "${PROJECT_VERSION}") # shown in About, compared by the updater
 
 # An in-source build scatters thousands of generated files through the repo.

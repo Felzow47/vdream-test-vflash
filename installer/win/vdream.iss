@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: GPL-3.0+
 
 ; V.Dream installer. Build it from this folder with:
-;   iscc /DAppVersion=2.0.0 vdream.iss
+;   iscc /DAppVersion=3.0.0 vdream.iss
 ; Next to this file there must be one folder per architecture holding the build
 ; (the contents of <build>/bin after `cmake --build`):
 ;   vdream-win-x64\   vdream-win-arm64\   vdream-win-x86\
@@ -10,7 +10,7 @@
 ; Result: vdream-<version>-windows-installer.exe
 
 #ifndef AppVersion
-#  define AppVersion "2.0.0"
+#  define AppVersion "3.0.0"
 #endif
 
 [Setup]

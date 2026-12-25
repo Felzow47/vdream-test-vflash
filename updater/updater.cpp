@@ -40,7 +40,7 @@
 #endif
 
 #ifndef VDREAM_VERSION
-#	define VDREAM_VERSION "2.0.0"
+#	define VDREAM_VERSION "3.0.0"
 #endif
 
 namespace

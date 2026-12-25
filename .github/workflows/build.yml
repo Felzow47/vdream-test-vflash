@@ -3,7 +3,7 @@
 
 name: build
 
-# Every push and pull request builds the Windows and Linux versions. A push to main also publishes the
+# Every push and pull request builds the Windows and Linux versions. A push to main, or a run started by hand on main, also publishes the
 # release v<version> (version from CMakeLists.txt): a new version creates a new release, the same version replaces
 # the release with the new build. The release holds:
 #   vdream-<version>-windows-installer.exe         the Windows installer (Program Files, data in %APPDATA%\VDream)
@@ -432,7 +432,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [version, linux, windows, windows-installer, flatpak]
     runs-on: ubuntu-latest
     permissions:

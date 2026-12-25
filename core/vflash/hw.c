@@ -998,6 +998,17 @@ static void PadReport6(HW* hw, int u)
 		y = 0x81;
 	if (in & VFLASH_BTN_ENTER)
 		b |= 1u << 2; /* OK (starts the game from the title) */
+	/* The four buttons under the pad's middle, which answer questions. A and B
+	 * light up the letter of that name in Cars' reverse training; C and D follow
+	 * their order on the pad and are unconfirmed. */
+	if (in & VFLASH_BTN_A)
+		b |= 1u << 4;
+	if (in & VFLASH_BTN_B)
+		b |= 1u << 5;
+	if (in & VFLASH_BTN_C)
+		b |= 1u << 6;
+	if (in & VFLASH_BTN_D)
+		b |= 1u << 7;
 	/* Colour buttons also appear here: Multisports' event briefing takes green
 	 * (bit 12, "Start") and yellow (bit 11, "Anleitung") from this report, not from
 	 * the n = 2 events - found by trying each bit (2026-09-27). Red 10 / blue 13

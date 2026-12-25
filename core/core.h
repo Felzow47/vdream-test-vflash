@@ -101,7 +101,7 @@ extern "C"
 	} Frame;
 
 	/* Button bit positions for Core_SetInput(). V.Smile and V.Flash share one
-	 * layout; V.Smile Baby has its own pad. */
+	 * layout, A to D being on the V.Flash only; V.Smile Baby has its own pad. */
 	enum
 	{
 		INPUT_UP,
@@ -116,6 +116,10 @@ extern "C"
 		INPUT_HELP,
 		INPUT_EXIT,
 		INPUT_ABC,
+		INPUT_A, /* A to D: the V.Flash pad's four answer buttons */
+		INPUT_B,
+		INPUT_C,
+		INPUT_D,
 		NUM_INPUTS
 	};
 

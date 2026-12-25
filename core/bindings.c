@@ -3,7 +3,6 @@
 
 #include "bindings.h"
 
-/* V.Smile and V.Flash share this layout. */
 static const BindingDef s_smile[] = {
 	{"Up", INPUT_UP, "Up", "dpup", ""},
 	{"Down", INPUT_DOWN, "Down", "dpdown", ""},
@@ -17,6 +16,25 @@ static const BindingDef s_smile[] = {
 	{"Help", INPUT_HELP, "H", "leftshoulder", ""},
 	{"Exit", INPUT_EXIT, "Backspace", "back", ""},
 	{"ABC", INPUT_ABC, "A", "rightshoulder", ""},
+};
+
+static const BindingDef s_flash[] = {
+	{"Up", INPUT_UP, "Up", "dpup", ""},
+	{"Down", INPUT_DOWN, "Down", "dpdown", ""},
+	{"Left", INPUT_LEFT, "Left", "dpleft", ""},
+	{"Right", INPUT_RIGHT, "Right", "dpright", ""},
+	{"Red", INPUT_RED, "Z", "a", ""},
+	{"Yellow", INPUT_YELLOW, "X", "b", ""},
+	{"Blue", INPUT_BLUE, "C", "x", ""},
+	{"Green", INPUT_GREEN, "V", "y", ""},
+	{"Enter", INPUT_ENTER, "Return,Keypad Enter", "start", ""},
+	{"Help", INPUT_HELP, "H", "", ""},
+	{"Exit", INPUT_EXIT, "Backspace", "back", ""},
+	{"ABC", INPUT_ABC, "A", "", ""},
+	{"A", INPUT_A, "1", "leftshoulder", ""},
+	{"B", INPUT_B, "2", "rightshoulder", ""},
+	{"C", INPUT_C, "3", "leftstick", ""},
+	{"D", INPUT_D, "4", "rightstick", ""},
 };
 
 static const BindingDef s_baby[] = {
@@ -74,6 +92,11 @@ const BindingDef* Bindings_Get(Console console, int* count)
 	{
 		*count = (int)(sizeof(s_baby) / sizeof(s_baby[0]));
 		return (s_baby);
+	}
+	if (console == CONSOLE_VFLASH)
+	{
+		*count = (int)(sizeof(s_flash) / sizeof(s_flash[0]));
+		return (s_flash);
 	}
 	*count = (int)(sizeof(s_smile) / sizeof(s_smile[0]));
 	return (s_smile);

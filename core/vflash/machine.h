@@ -32,6 +32,10 @@
 #define VFLASH_BTN_GREEN (1 << 6)
 #define VFLASH_BTN_BLUE (1 << 7)
 #define VFLASH_BTN_ENTER (1 << 8)
+#define VFLASH_BTN_A (1 << 9)
+#define VFLASH_BTN_B (1 << 10)
+#define VFLASH_BTN_C (1 << 11)
+#define VFLASH_BTN_D (1 << 12)
 
 typedef struct Machine Machine;
 

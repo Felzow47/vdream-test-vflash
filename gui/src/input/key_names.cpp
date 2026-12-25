@@ -63,6 +63,13 @@ QString KeyNames::FromEvent(const QKeyEvent* event)
 		return (QString(QChar(key)));
 	if (key >= Qt::Key_0 && key <= Qt::Key_9)
 		return (keypad ? QString("Keypad %1").arg(key - Qt::Key_0) : QString::number(key - Qt::Key_0));
+#ifdef Q_OS_WIN
+	/* the row above the letters gives & e " ' without Shift on a French keyboard; '-' stays the speed hotkey */
+	const quint32 vk = event->nativeVirtualKey();
+
+	if (vk >= '0' && vk <= '9' && key != Qt::Key_Minus)
+		return (QString(QChar(vk)));
+#endif
 	if (key >= Qt::Key_F1 && key <= Qt::Key_F12)
 		return (QString("F%1").arg(key - Qt::Key_F1 + 1));
 	if (key == Qt::Key_Enter)

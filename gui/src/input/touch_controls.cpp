@@ -131,6 +131,11 @@ QVector<TouchControls::Control> TouchControls::DefaultLayout(Console console) co
 		icon("menu_button");
 		add("Exit", "", "round", slate, Kind::Button, INPUT_EXIT, 0.57, 0.11, 0.095);
 		icon("exit_button");
+		/* the four answer buttons, under the middle of the pad */
+		add("A", "A", "round", slate, Kind::Button, INPUT_A, 0.72, 0.11, 0.095);
+		add("B", "B", "round", slate, Kind::Button, INPUT_B, 0.79, 0.11, 0.095);
+		add("C", "C", "round", slate, Kind::Button, INPUT_C, 0.86, 0.11, 0.095);
+		add("D", "D", "round", slate, Kind::Button, INPUT_D, 0.93, 0.11, 0.095);
 	}
 	else
 	{

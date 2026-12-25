@@ -44,6 +44,7 @@ bool Bus_LoadState(SaveStateReader read)
 
 void Bus_Reset()
 {
+	this.romBank = 0;
 	GPIO_Reset();
 	Timers_Reset();
 	Misc_Reset();
@@ -81,7 +82,7 @@ static uint16_t* ReadImage(const char* path, size_t words, uint32_t* bytesRead)
 bool Bus_LoadRom(const char* filePath)
 {
 	uint32_t size	= 0;
-	uint16_t* image = ReadImage(filePath, BUS_SIZE, &size);
+	uint16_t* image = ReadImage(filePath, 2 * BUS_SIZE, &size);
 
 	if (!image)
 		return (false);
@@ -153,7 +154,7 @@ uint16_t Bus_Load(uint32_t addr)
 	if ((this.romDecodeMode & 2) && this.sysRomBuffer && (addr >= SYSROM_START) && (addr < BUS_SIZE))
 		return (this.sysRomBuffer[addr - SYSROM_START]);
 	if (this.romBuffer && (addr < BUS_SIZE))
-		return this.romBuffer[addr];
+		return this.romBuffer[addr + this.romBank * BUS_SIZE];
 	return (0x0000);
 }
 
@@ -172,7 +173,7 @@ const uint16_t* Bus_CodePtr(uint32_t addr, uint32_t* words)
 	if (!this.romBuffer)
 		return NULL;
 	*words = BUS_SIZE - addr;
-	return this.romBuffer + addr;
+	return this.romBuffer + addr + this.romBank * BUS_SIZE;
 }
 
 void Bus_Store(uint32_t addr, uint16_t data)
@@ -237,6 +238,16 @@ uint16_t Bus_GetChipSelectMode()
 void Bus_SetChipSelectMode(uint16_t mode)
 {
 	this.chipSelectMode = mode;
+}
+
+uint8_t Bus_GetRomBank()
+{
+	return (this.romBank);
+}
+
+void Bus_SetRomBank(bool upper)
+{
+	this.romBank = upper && this.romSize > BUS_SIZE * sizeof(uint16_t);
 }
 
 uint16_t Bus_GetRamDecode()

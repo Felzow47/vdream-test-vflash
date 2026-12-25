@@ -36,6 +36,7 @@ typedef struct Bus_t
 	uint8_t romDecodeMode;
 	uint8_t ramDecodeMode;
 	uint8_t chipSelectMode;
+	uint8_t romBank; /* sits in the padding: older save states still load */
 } Bus_t;
 
 bool Bus_Init();
@@ -54,6 +55,9 @@ const uint16_t* Bus_CodePtr(uint32_t addr, uint32_t* words);
 void Bus_Store(uint32_t addr, uint16_t data);
 uint16_t Bus_GetChipSelectMode();
 void Bus_SetChipSelectMode(uint16_t data);
+/* A 16 MB cartridge shows one 8 MB half at a time. */
+uint8_t Bus_GetRomBank();
+void Bus_SetRomBank(bool upper);
 uint16_t Bus_GetRamDecode();
 void Bus_SetRamDecode(uint16_t data);
 uint16_t Bus_GetRomDecode();

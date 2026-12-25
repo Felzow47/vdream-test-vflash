@@ -140,6 +140,8 @@ void GPIO_SetIOB(uint16_t data, uint16_t mask)
 {
 	if (mask & 7)
 		Bus_SetChipSelectMode((data & 7));
+	if (mask & 2)
+		Bus_SetRomBank(!(data & 2));
 }
 
 uint16_t GPIO_GetIOC(uint16_t mask)

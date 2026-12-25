@@ -63,7 +63,7 @@ static struct
 	uint8_t* rr;
 	heat_t* heat;
 	bool ready;
-	bool sysrom;
+	uint8_t map;
 	int32_t acc;
 	uint64_t st_blocks;
 	uint64_t st_stepped;
@@ -681,14 +681,15 @@ void UnspJit_FlushCache(void)
 }
 
 /* Blocks are found by address alone, so they go whenever other code appears at the same address:
- * a new image (VSmile_LoadBios, VSmile_Reset) or the BIOS switched in or out. */
+ * a new image (VSmile_LoadBios, VSmile_Reset), the BIOS switched in or out, or the other half of a
+ * 16 MB cartridge. */
 static void flush_if_remapped(void)
 {
-	bool sysrom = (Bus_GetRomDecode() & 2) != 0;
+	uint8_t map = (uint8_t)((Bus_GetRomDecode() & 2) | Bus_GetRomBank());
 
-	if (sysrom == g.sysrom)
+	if (map == g.map)
 		return;
-	g.sysrom = sysrom;
+	g.map = map;
 	UnspJit_FlushCache();
 }
 

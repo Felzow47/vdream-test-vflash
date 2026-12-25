@@ -57,6 +57,10 @@ repository, so the fork now lives its own life.
 | ![Bratz Fashion Pixiez](assets/captures/game_vflash_3.png)<br>*Bratz Fashion Pixiez* | ![Superman](assets/captures/game_vsmile_2.png)<br>*Superman* | ![Un Jour à la Ferme](assets/captures/game_vsmilebaby_3.png)<br>*Un Jour à la Ferme* |
 | ![Cars](assets/captures/game_vflash.png)<br>*Cars* | ![Cars](assets/captures/game_vsmile.png)<br>*Cars* | ![Mickey](assets/captures/game_vsmilebaby.png)<br>*Mickey* |
 
+### Loading
+
+<img src="assets/captures/loading_en.png" width="450" alt="Loading screen">
+
 ### Controls
 
 | V.Flash | V.Smile | V.Smile Baby |
@@ -105,6 +109,7 @@ crashes. **They do not tell whether a game can be finished.**
   only once, sometimes before the game was listening.
 - **Freds Zahlen Rallye** no longer crashes at start.
 - **23 V.Smile Baby cartridges** were taken for V.Smile games: they now open on the right console.
+- **9 good copies added to the list of known games**: they open without a warning.
 - **Less work per frame**: faster random number generator and recompiler.
 
 ### Sound
@@ -115,9 +120,14 @@ crashes. **They do not tell whether a game can be finished.**
 ### Interface
 
 - **Game list**: the window no longer freezes when a folder of large `.zip` files is refreshed.
+- **Loading screen**: the cover, the title and a spinning ring show as soon as a game is started, until its first
+  picture, instead of a black window.
 - **Automatic covers** for V.Smile and V.Flash, downloaded in the background. Your own pictures are never
-  replaced, and it can all be turned off in *Settings › General*.
-- **Controls**: V.Smile Baby has its picture, and the V.Smile arrows no longer cross.
+  replaced, and it can all be turned off in *Settings › General*. The console's logo stays visible with the cover.
+- **Flickering covers**: they reloaded for ever when too many were on screen.
+- **Controls**: V.Smile Baby has its picture, and each arrow points at the right button without crossing another.
+- **Gamepad**: the colours follow those of an Xbox pad (Y yellow, X blue, B red, A green), L2 and R2 are recognised, and
+  the three modes of the V.Smile Baby have a button. It can all be changed in *Settings › Controls*.
 - **Translations** completed in French, English and Spanish.
 - **Repaired settings**: frame skip and full screen at launch did nothing.
 - **Portable copy**: games are unpacked in its own folder, and leftovers are removed.
@@ -155,7 +165,8 @@ fingerprint of the picture and sound, to tell a speed gain from a change of beha
   nothing. At x2, a V.Flash game runs about twice as slow (measured on *Cars*).
 - **Covers**: for V.Flash they are pictures of the discs, none of them French. No source was found for V.Smile
   Baby.
-- **Separate window**: messages shown in the game stay in English.
+- **Separate window**: messages shown in the game stay in English, and there is no loading screen.
+- **V.Flash Help and Menu buttons**: they can be assigned, but have no effect in games yet.
 - **V.Flash on 2 cores**: *Bratz* and *Défis Sports* stay around 50 fps in play, and *Shrek* drops to 41 fps at times.
 - **Never tested here**: a real low-end PC, Linux, Android and Windows on ARM.
 
@@ -191,9 +202,18 @@ cmake -S . -B build/gui -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=O
 cmake --build build/gui --parallel
 ```
 
-The program is then `build/gui/bin/vdream.exe`. Every push is also built on GitHub, and a push to `main` publishes
-a version. `make help` lists the other targets (Visual Studio, Linux,
+The program is then `build/gui/bin/vdream.exe`. `make help` lists the other targets (Visual Studio, Linux,
 Android, WebAssembly), inherited from the original project.
+
+**Publishing a version**: a normal push builds nothing on GitHub. A tag starts the build and publishes it, and its number
+becomes the program's:
+
+```powershell
+git tag v3.1.0
+git push origin v3.1.0
+```
+
+*Actions › build › Run workflow* works too. A version already released is never replaced.
 
 ---
 

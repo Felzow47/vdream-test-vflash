@@ -57,6 +57,10 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 | ![Bratz Fashion Pixiez](assets/captures/game_vflash_3.png)<br>*Bratz Fashion Pixiez* | ![Superman](assets/captures/game_vsmile_2.png)<br>*Superman* | ![Un Jour à la Ferme](assets/captures/game_vsmilebaby_3.png)<br>*Un Jour à la Ferme* |
 | ![Cars](assets/captures/game_vflash.png)<br>*Cars* | ![Cars](assets/captures/game_vsmile.png)<br>*Cars* | ![Mickey](assets/captures/game_vsmilebaby.png)<br>*Mickey* |
 
+### Chargement
+
+<img src="assets/captures/loading_fr.png" width="450" alt="Écran de chargement">
+
 ### Commandes
 
 | V.Flash | V.Smile | V.Smile Baby |
@@ -105,6 +109,7 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
   qu'une fois, parfois avant que le jeu ne l'écoute.
 - **Freds Zahlen Rallye** ne plante plus au démarrage.
 - **23 cartouches V.Smile Baby** étaient prises pour des jeux V.Smile : elles s'ouvrent sur la bonne console.
+- **9 bonnes copies ajoutées à la liste des jeux connus** : elles s'ouvrent sans avertissement.
 - **Moins de calcul par image** : générateur aléatoire et recompilateur plus rapides.
 
 ### Son
@@ -115,9 +120,14 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 ### Interface
 
 - **Liste des jeux** : la fenêtre ne se fige plus quand on actualise un dossier de gros `.zip`.
+- **Écran de chargement** : la jaquette, le titre et une roue s'affichent dès le lancement d'un jeu, jusqu'à sa première
+  image, à la place d'une fenêtre noire.
 - **Jaquettes automatiques** pour V.Smile et V.Flash, téléchargées en arrière-plan. Vos propres images ne sont
-  jamais remplacées, et tout se coupe dans *Paramètres › Général*.
-- **Commandes** : la V.Smile Baby a sa photo, et les flèches de la V.Smile ne se croisent plus.
+  jamais remplacées, et tout se coupe dans *Paramètres › Général*. Le logo de la console reste affiché avec la jaquette.
+- **Jaquettes qui clignotent** : elles se rechargeaient sans fin quand il y en avait trop à l'écran.
+- **Commandes** : la V.Smile Baby a sa photo, et chaque flèche vise le bon bouton sans en croiser une autre.
+- **Manette** : les couleurs suivent celles d'une manette Xbox (Y jaune, X bleu, B rouge, A vert), L2 et R2 sont
+  reconnus, et les trois modes de la V.Smile Baby ont une touche. Tout se change dans *Paramètres › Commandes*.
 - **Traductions** complétées en français, en anglais et en espagnol.
 - **Réglages réparés** : le saut d'images et le plein écran au lancement ne faisaient rien.
 - **Version portable** : les jeux se décompressent dans son propre dossier, et les restes sont effacés.
@@ -156,7 +166,8 @@ empreinte de l'image et du son, pour distinguer un gain de vitesse d'un changeme
   ne changent rien. En x2, un jeu V.Flash tourne environ deux fois moins vite (mesuré sur *Cars*).
 - **Jaquettes** : pour la V.Flash, ce sont des photos de disques et aucune n'est française. Aucune source trouvée
   pour la V.Smile Baby.
-- **Fenêtre séparée** : les messages affichés dans le jeu restent en anglais.
+- **Fenêtre séparée** : les messages affichés dans le jeu restent en anglais, et il n'y a pas d'écran de chargement.
+- **Boutons Aide et Menu de la V.Flash** : ils se règlent, mais n'ont encore aucun effet dans les jeux.
 - **V.Flash sur 2 cœurs** : *Bratz* et *Défis Sports* restent autour de 50 fps en jeu, et *Shrek* descend
   à 41 fps par moments.
 - **Jamais testé ici** : un vrai petit PC, Linux, Android et Windows ARM.
@@ -193,9 +204,18 @@ cmake -S . -B build/gui -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=O
 cmake --build build/gui --parallel
 ```
 
-Le programme est ensuite dans `build/gui/bin/vdream.exe`. Chaque push est aussi compilé sur GitHub, et un push sur
-`main` publie une version. `make help` liste les autres cibles (Visual Studio,
+Le programme est ensuite dans `build/gui/bin/vdream.exe`. `make help` liste les autres cibles (Visual Studio,
 Linux, Android, WebAssembly), héritées du projet d'origine.
+
+**Publier une version** : un push normal ne compile rien sur GitHub. C'est un tag qui lance la compilation et publie, et
+son numéro devient celui du programme :
+
+```powershell
+git tag v3.1.0
+git push origin v3.1.0
+```
+
+On peut aussi passer par *Actions › build › Run workflow*. Une version déjà publiée n'est jamais remplacée.
 
 ---
 

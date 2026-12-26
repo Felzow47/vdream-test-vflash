@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Jeux compatibles avec VDream Reborn" data-en="Games compatible with VDream Reborn">Jeux compatibles avec VDream Reborn</title>
+<meta name="description" content="Jeux V.Smile, V.Smile Baby et V.Flash testés dans VDream Reborn. V.Smile, V.Smile Baby and V.Flash games tested in VDream Reborn.">
+<meta property="og:title" content="Jeux compatibles avec VDream Reborn">
+<meta property="og:description" content="Jeux V.Smile, V.Smile Baby et V.Flash testés dans VDream Reborn. V.Smile, V.Smile Baby and V.Flash games tested in VDream Reborn.">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="img/vdcore.png">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>
+{
+	let lang = null;
+	try { lang = localStorage.getItem("lang"); } catch { }
+	document.documentElement.lang = document.documentElement.dataset.lang = lang || (navigator.language.startsWith("fr") ? "fr" : "en");
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="in">
+	<a class="home" href="./"><img src="img/logo.png" width="512" height="121" alt="VDream Reborn"></a>
+	<nav>
+		<a href="./#new"><span lang="fr">Nouveautés</span><span lang="en">What's new</span></a>
+		<a href="compatibility.html" aria-current="page"><span lang="fr">Compatibilité</span><span lang="en">Compatibility</span></a>
+		<a href="./#guide"><span lang="fr">Guide</span><span lang="en">Guide</span></a>
+		<a href="https://github.com/Felzow47/vdream-reborn">GitHub</a>
+	</nav>
+	<div class="pick" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" aria-label="Français">FR</button><button type="button" data-l="en" aria-label="English">EN</button></div>
+</div></header>
+<main>
+<section class="band"><div class="in">
+	<h1><span lang="fr">Votre jeu marche-t-il ?</span><span lang="en">Does your game work?</span></h1>
+	<p class="lead"><span lang="fr">Chaque jeu a été lancé par un test automatique, avec un vrai BIOS : 1 min 30 sur V.Smile et V.Smile Baby, 2 minutes sur V.Flash. Aucun n'a été joué jusqu'à la fin.</span><span lang="en">Each game was run by an automatic test, with a real BIOS: 1 min 30 on V.Smile and V.Smile Baby, 2 minutes on V.Flash. None was played to the end.</span></p>
+	<dl class="legend">
+		<div><dt><span class="tag starts"><span lang="fr">Démarre et répond</span><span lang="en">Starts and responds</span></span></dt><dd><span lang="fr">Image, son et boutons marchent, sans plantage pendant le test.</span><span lang="en">Picture, sound and buttons work, with no crash during the test.</span></dd></div>
+		<div><dt><span class="tag accessory"><span lang="fr">Accessoire requis</span><span lang="en">Needs an accessory</span></span></dt><dd><span lang="fr">Le jeu démarre, mais il a besoin d'un accessoire non émulé.</span><span lang="en">The game starts, but needs an accessory that is not emulated.</span></dd></div>
+		<div><dt><span class="tag untested"><span lang="fr">Non testé</span><span lang="en">Not tested</span></span></dt><dd><span lang="fr">Aucune copie du jeu n'a pu être essayée.</span><span lang="en">No copy of the game could be tried.</span></dd></div>
+	</dl>
+</div></section>
+<div class="tools"><div class="in">
+	<label for="q"><span lang="fr">Chercher un jeu</span><span lang="en">Find a game</span></label>
+	<input id="q" type="search" autocomplete="off">
+	<div class="chips" role="group" aria-label="Consoles">
+		<button type="button" data-show="" aria-pressed="true"><span lang="fr">Toutes</span><span lang="en">All</span></button>
+		<button type="button" data-show="vsmile" aria-pressed="false">V.Smile</button>
+		<button type="button" data-show="baby" aria-pressed="false">V.Smile Baby</button>
+		<button type="button" data-show="vflash" aria-pressed="false">V.Flash</button>
+	</div>
+</div></div>
+<div class="lists band"><div class="in">
+	<p id="empty" role="status"></p>
+	<div id="lists"></div>
+	<noscript><p>La liste a besoin de JavaScript. / The list needs JavaScript.</p></noscript>
+	<section>
+		<h2><span lang="fr">Accessoires</span><span lang="en">Accessories</span></h2>
+		<p></p>
+		<table><tbody>
+			<tr><th scope="row"><span lang="fr">Manette V.Smile</span><span lang="en">V.Smile controller</span></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Tableau d'activités V.Smile Baby</span><span lang="en">V.Smile Baby activity panel</span></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Tablette de V.Smile Art Studio</span><span lang="en">V.Smile Art Studio tablet</span><small><span lang="fr">Remplacée par la souris du PC.</span><span lang="en">Replaced by the PC mouse.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">PC Pal (Mes premiers clics)</span><span lang="en">PC Pal (PC Pal Island)</span><small><span lang="fr">Remplacé par la souris et le clavier du PC.</span><span lang="en">Replaced by the PC mouse and keyboard.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Clavier Tip Tap</span><span lang="en">Smart Keyboard</span><small><span lang="fr">Remplacé par le clavier du PC.</span><span lang="en">Replaced by the PC keyboard.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Manette V.Flash</span><span lang="en">V.Flash controller</span><small><span lang="fr">Aide et Menu n'ont pas encore d'effet dans les jeux.</span><span lang="en">Help and Menu do nothing in games yet.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Carte mémoire V.Flash</span><span lang="en">V.Flash memory card</span><small><span lang="fr">Les jeux y écrivent leur sauvegarde ; la relecture n'a pas été vérifiée.</span><span lang="en">Games write their saves to it; loading them back was not checked.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Lecteur de CD audio V.Flash</span><span lang="en">V.Flash audio CD player</span><small><span lang="fr">Testé avec un CD d'essai au format .cue.</span><span lang="en">Tested with a trial CD in .cue format.</span></small></th><td><span class="tag yes"><span lang="fr">Pris en charge</span><span lang="en">Supported</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Mouvements de la manette V.Motion</span><span lang="en">V.Motion controller movements</span><small><span lang="fr">Les jeux V.Motion se jouent au stick et aux boutons.</span><span lang="en">V.Motion games are played with the stick and the buttons.</span></small></th><td><span class="tag no"><span lang="fr">Pas encore</span><span lang="en">Not yet</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Tapis de Défi Gym</span><span lang="en">Jammin' Gym Class mat</span></th><td><span class="tag no"><span lang="fr">Pas encore</span><span lang="en">Not yet</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Livre Smartbook</span><span lang="en">Smartbook</span></th><td><span class="tag no"><span lang="fr">Pas encore</span><span lang="en">Not yet</span></span></td></tr>
+			<tr><th scope="row"><span lang="fr">Clé V.Link</span><span lang="en">V.Link key</span></th><td><span class="tag no"><span lang="fr">Pas encore</span><span lang="en">Not yet</span></span></td></tr>
+		</tbody></table>
+	</section>
+	<p class="note"><span lang="fr">La colonne « V.Dream d'origine » reprend les statuts de sa</span><span lang="en">The "Original V.Dream" column gives the statuses of its</span> <a href="https://fodsoft.com/vdream/compatibility"><span lang="fr">liste de compatibilité</span><span lang="en">compatibility list</span></a><span lang="fr">, relevés le 26 décembre 2026.</span><span lang="en">, read on 26 December 2026.</span></p>
+</div></div>
+</main>
+<footer class="band"><div class="in">
+	<img src="img/logo.png" width="512" height="121" alt="">
+	<div>
+		<p><span lang="fr">VDream Reborn est fait par</span><span lang="en">VDream Reborn is made by</span> <a href="https://github.com/Felzow47">Felzow47</a><span lang="fr">, à partir de</span><span lang="en"> and based on</span> <a href="https://github.com/fodsoft/vdream">V.Dream</a> <span lang="fr">de FODSOFT™ (Néo Foderé de Frutos). Logiciel libre sous</span><span lang="en">by FODSOFT™ (Néo Foderé de Frutos). Free software under the</span> <a href="https://github.com/Felzow47/vdream-reborn/blob/main/LICENSE"><span lang="fr">licence GNU GPL v3</span><span lang="en">GNU GPL v3 license</span></a>.</p>
+		<p><span lang="fr">La partie V.Flash de V.Dream s'inspire de</span><span lang="en">The V.Flash part of V.Dream takes inspiration from</span> <a href="https://github.com/WizzardSK/flashem-libretro/">VFlashEm</a> <span lang="fr">de</span><span lang="en">by</span> WizzardSK. <span lang="fr">Jaquettes téléchargées par le logiciel</span><span lang="en">Covers downloaded by the program</span><span lang="fr"> :</span><span lang="en">:</span> <a href="https://github.com/libretro-thumbnails/VTech_-_V.Smile">libretro-thumbnails</a> <span lang="fr">et</span><span lang="en">and</span> <a href="https://archive.org/details/VTechVFlashManuals_201710">Internet Archive</a>.</p>
+		<p><span lang="fr">Projet indépendant, ni affilié à FODSOFT™ ou à VTech®, ni approuvé par eux. Les jeux montrés appartiennent à leurs ayants droit. Aucun jeu ni BIOS n'est fourni.</span><span lang="en">Independent project, neither affiliated with nor endorsed by FODSOFT™ or VTech®. The games shown belong to their owners. No game or BIOS is included.</span></p>
+	</div>
+</div></footer>
+<script src="games.js"></script>
+<script src="site.js"></script>
+<script>
+const CONSOLES = { vsmile: ["V.Smile", "vsmile"], baby: ["V.Smile Baby", "vsmilebaby"], vflash: ["V.Flash / V.Smile Pro", "vflash"] };
+const TEXT = {
+	fr: {
+		starts: "Démarre et répond", accessory: "Accessoire requis", untested: "Non testé", game: "Jeu", original: "V.Dream d'origine",
+		up: { playable: "Jouable", boot: "Démarre seulement", nothing: "Ne démarre pas", untested: "Non testé", none: "Absent de la liste" },
+		tested: "Testé en ", empty: "Aucun jeu ne correspond.", total: (a, b) => `${a} jeux sur ${b} démarrent et répondent.`,
+		langs: { fr: "français", en: "anglais", de: "allemand", es: "espagnol", it: "italien", nl: "néerlandais", sv: "suédois", da: "danois", pt: "portugais" }
+	},
+	en: {
+		starts: "Starts and responds", accessory: "Needs an accessory", untested: "Not tested", game: "Game", original: "Original V.Dream",
+		up: { playable: "Playable", boot: "Only boots", nothing: "Does not start", untested: "Not tested", none: "Not in its list" },
+		tested: "Tested in ", empty: "No game matches.", total: (a, b) => `${a} games out of ${b} start and respond.`,
+		langs: { fr: "French", en: "English", de: "German", es: "Spanish", it: "Italian", nl: "Dutch", sv: "Swedish", da: "Danish", pt: "Portuguese" }
+	}
+};
+const plain = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'").toLowerCase();
+let wantedConsole = "";
+
+function element(tag, text, className = "")
+{
+	const node = document.createElement(tag);
+	node.textContent = text;
+	node.className = className;
+	return node;
+}
+
+function gameRow(game, text)
+{
+	const row = document.createElement("tr");
+	const names = language() === "fr" && game.fr ? [game.fr, game.name] : [game.name, game.fr];
+	const name = element("th", names[0]);
+	name.scope = "row";
+	if (names[1])
+		name.append(element("small", names[1]));
+	if (game.langs)
+		name.append(element("small", text.tested + game.langs.split(" ").map(l => text.langs[l]).join(", ")));
+	if (game.note)
+		name.append(element("small", NOTES[game.note][language()]));
+	const status = document.createElement("td");
+	status.dataset.l = "VDream Reborn";
+	status.append(element("span", text[game.status], "tag " + game.status));
+	const upstream = game.upstream ?? "none";
+	const original = element("td", text.up[upstream], "up-" + upstream);
+	original.dataset.l = text.original;
+	row.append(name, status, original);
+	return row;
+}
+
+function draw()
+{
+	const text = TEXT[language()];
+	const wanted = plain($("#q").value.trim());
+	$("#lists").replaceChildren();
+	for (const [id, [title, icon]] of Object.entries(CONSOLES))
+	{
+		const all = GAMES.filter(g => g.console === id);
+		const games = all.filter(g => plain(g.name + " " + (g.fr ?? "")).includes(wanted));
+		if (!games.length || (wantedConsole && wantedConsole !== id))
+			continue;
+		const label = g => (language() === "fr" && g.fr || g.name).replace(/^(The|Les?|La) /, "");
+		games.sort((a, b) => label(a).localeCompare(label(b), language()));
+		const section = document.createElement("section");
+		const heading = element("h2", title);
+		const image = new Image(128, 128);
+		image.src = `img/${icon}.png`;
+		image.alt = "";
+		heading.prepend(image);
+		const table = document.createElement("table");
+		const head = table.createTHead().insertRow();
+		for (const column of [text.game, "VDream Reborn", text.original])
+		{
+			const cell = element("th", column);
+			cell.scope = "col";
+			head.append(cell);
+		}
+		table.createTBody().append(...games.map(g => gameRow(g, text)));
+		section.append(heading, element("p", text.total(all.filter(g => g.status === "starts").length, all.length)), table);
+		$("#lists").append(section);
+	}
+	$("#empty").textContent = $("#lists").children.length ? "" : text.empty;
+}
+
+$("#q").addEventListener("input", draw);
+for (const button of $$("[data-show]"))
+	button.addEventListener("click", () =>
+	{
+		wantedConsole = button.dataset.show;
+		for (const other of $$("[data-show]"))
+			other.setAttribute("aria-pressed", other === button);
+		draw();
+	});
+$("#q").value = new URLSearchParams(location.search).get("q") ?? "";
+document.addEventListener("languagechange", draw);
+</script>
+</body>
+</html>

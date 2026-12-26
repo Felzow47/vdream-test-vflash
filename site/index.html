@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="VDream Reborn : émulateur V.Smile, V.Smile Baby et V.Flash" data-en="VDream Reborn: V.Smile, V.Smile Baby and V.Flash emulator">VDream Reborn : émulateur V.Smile, V.Smile Baby et V.Flash</title>
+<meta name="description" content="Émulateur libre et gratuit pour V.Smile, V.Smile Baby et V.Flash, sous Windows et Linux. Free V.Smile, V.Smile Baby and V.Flash emulator.">
+<meta property="og:title" content="VDream Reborn : émulateur V.Smile, V.Smile Baby et V.Flash">
+<meta property="og:description" content="Émulateur libre et gratuit pour V.Smile, V.Smile Baby et V.Flash, sous Windows et Linux. Free V.Smile, V.Smile Baby and V.Flash emulator.">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="img/vdcore.png">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>
+{
+	let lang = null;
+	try { lang = localStorage.getItem("lang"); } catch { }
+	document.documentElement.lang = document.documentElement.dataset.lang = lang || (navigator.language.startsWith("fr") ? "fr" : "en");
+}
+</script>
+</head>
+<body>
+<header class="top"><div class="in">
+	<a class="home" href="./"><img src="img/logo.png" width="512" height="121" alt="VDream Reborn"></a>
+	<nav>
+		<a href="./#new"><span lang="fr">Nouveautés</span><span lang="en">What's new</span></a>
+		<a href="compatibility.html"><span lang="fr">Compatibilité</span><span lang="en">Compatibility</span></a>
+		<a href="./#guide"><span lang="fr">Guide</span><span lang="en">Guide</span></a>
+		<a href="https://github.com/Felzow47/vdream-reborn">GitHub</a>
+	</nav>
+	<div class="pick" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" aria-label="Français">FR</button><button type="button" data-l="en" aria-label="English">EN</button></div>
+</div></header>
+<main>
+<section class="hero band" data-c="vsmile"><div class="in">
+	<div class="main">
+	<div>
+		<h1><span lang="fr">Rejouez aux jeux V.Smile sur votre PC</span><span lang="en">Play your V.Smile games again, on your PC</span></h1>
+		<p class="lead"><span lang="fr">VDream Reborn est un émulateur libre et gratuit pour trois consoles VTech : la V.Smile, la V.Smile Baby et la V.Flash. Il est fait pour tourner même sur un PC modeste.</span><span lang="en">VDream Reborn is a free, open-source emulator for three VTech consoles: V.Smile, V.Smile Baby and V.Flash. It is made to run even on a modest PC.</span></p>
+		<div class="btns">
+			<a class="btn" data-file="installer.exe" href="https://github.com/Felzow47/vdream-reborn/releases/latest"><span lang="fr">Télécharger pour Windows</span><span lang="en">Download for Windows</span></a>
+			<a href="#get"><span lang="fr">Autres versions</span><span lang="en">Other versions</span></a>
+		</div>
+		<small><span id="version"></span><span lang="fr">Interface en français, anglais et espagnol. Jeux et BIOS non fournis.</span><span lang="en">Interface in French, English and Spanish. Games and BIOS not included.</span></small>
+	</div>
+	<div class="set">
+		<div class="tv"><img id="screen" src="img/game_vsmile_3.webp" width="640" height="480" alt=""><p id="game"></p></div>
+		<img class="pad" id="pad" src="img/pad_vsmile.webp" width="760" height="464" alt="">
+	</div>
+	</div>
+	<div class="tabs" role="group" aria-label="Consoles">
+		<button type="button" data-console="vsmile" aria-pressed="true"><img src="img/vsmile.png" width="128" height="128" alt=""><span>V.Smile<small><span lang="fr">2004, avec les jeux V.Smile Motion</span><span lang="en">2004, V.Smile Motion games included</span></small></span></button>
+		<button type="button" data-console="vsmilebaby" aria-pressed="false"><img src="img/vsmilebaby.png" width="128" height="128" alt=""><span>V.Smile Baby<small><span lang="fr">2006, pour les tout-petits</span><span lang="en">2006, for the youngest</span></small></span></button>
+		<button type="button" data-console="vflash" aria-pressed="false"><img src="img/vflash.png" width="128" height="128" alt=""><span>V.Flash<small><span lang="fr">2006, en 3D, ou V.Smile Pro</span><span lang="en">2006, in 3D, or V.Smile Pro</span></small></span></button>
+	</div>
+</div></section>
+
+<section class="band"><div class="in split">
+	<h2><span data-total="fr" lang="fr"></span><span data-total="en" lang="en"></span></h2>
+	<div>
+		<p><span lang="fr">Le vôtre est-il dedans ? La liste donne le résultat de chaque jeu, et les langues essayées.</span><span lang="en">Is yours one of them? The list gives the result of each game, and the languages tried.</span></p>
+		<form class="find" action="compatibility.html"><label for="q"><span lang="fr">Nom du jeu</span><span lang="en">Name of the game</span></label><input id="q" name="q" type="search" autocomplete="off"><button class="btn"><span lang="fr">Chercher</span><span lang="en">Search</span></button></form>
+		<p class="note"><span id="counts"></span> <span lang="fr">Ce sont des tests automatiques de 1 min 30 à 2 minutes par jeu, avec un vrai BIOS. Aucun jeu n'a été joué jusqu'à la fin.</span><span lang="en">These are automatic tests of 1 min 30 to 2 minutes per game, with a real BIOS. No game was played to the end.</span></p>
+	</div>
+</div></section>
+
+<section class="band" id="new"><div class="in">
+	<h2><span lang="fr">Sur V.Flash, la course de Cars passe de 12 à 59 images par seconde</span><span lang="en">On V.Flash, the Cars race goes from 12 to 59 frames per second</span></h2>
+	<div class="race">
+		<div><span><span lang="fr">V.Dream d'origine</span><span lang="en">Original V.Dream</span></span><b style="--w:20.3">12 fps</b></div>
+		<div class="new"><span>VDream Reborn</span><b style="--w:100">59 fps</b></div>
+	</div>
+	<table class="num">
+		<thead><tr><th scope="col"><span lang="fr">Autres mesures sur Cars</span><span lang="en">Other measurements on Cars</span></th><th scope="col"><span lang="fr">Avant</span><span lang="en">Before</span></th><th scope="col"><span lang="fr">Après</span><span lang="en">After</span></th></tr></thead>
+		<tbody>
+			<tr><th scope="row"><span lang="fr">Menu, vitesse maximale</span><span lang="en">Menu, top speed</span></th><td>59 fps</td><td>196 fps</td></tr>
+			<tr><th scope="row"><span lang="fr">Ouvrir le jeu en .zip, la première fois</span><span lang="en">Opening the game from a .zip, the first time</span></th><td>34 s</td><td>5 s</td></tr>
+			<tr><th scope="row"><span lang="fr">Charger un niveau</span><span lang="en">Loading a level</span></th><td>16 s</td><td>11 s</td></tr>
+		</tbody>
+	</table>
+	<p class="note"><span lang="fr">Mesuré sur un PC de bureau puissant, limité à 2 cœurs pour la course. Un vrai petit PC sera plus lent.</span><span lang="en">Measured on a powerful desktop PC, limited to 2 cores for the race. A real low-end PC will be slower.</span></p>
+</div></section>
+
+<section class="band"><div class="in">
+	<h2><span lang="fr">Les corrections, console par console</span><span lang="en">The fixes, console by console</span></h2>
+	<div class="fix"><h3>V.Smile</h3><ul>
+		<li><span lang="fr">29 des 89 premiers jeux testés ignoraient la manette, dont Wall-E et Ratatouille. Ils y répondent maintenant.</span><span lang="en">29 of the first 89 games tested ignored the controller, Wall-E and Ratatouille among them. They now respond to it.</span></li>
+		<li><span lang="fr">Cars 2, Shrek 4, Toy Story 3 et Super WHY! restaient sur un écran noir. Ils s'affichent.</span><span lang="en">Cars 2, Shrek Forever After, Toy Story 3 and Super WHY! stayed on a black screen. They now display.</span></li>
+		<li><span lang="fr">Learnin' Wheels plantait au démarrage. Il se lance.</span><span lang="en">Learnin' Wheels crashed at start. It now runs.</span></li></ul>
+		<figure><img class="shot" src="img/game_vsmile_2.webp" width="640" height="480" loading="lazy" alt=""><figcaption>Superman</figcaption></figure></div>
+	<div class="fix"><h3>V.Smile Baby</h3><ul>
+		<li><span lang="fr">23 cartouches étaient prises pour des jeux V.Smile. Elles s'ouvrent sur la bonne console.</span><span lang="en">23 cartridges were taken for V.Smile games. They now open on the right console.</span></li>
+		<li><span lang="fr">Les trois modes de la console ont une touche sur la manette du PC.</span><span lang="en">The console's three modes each have a button on the PC gamepad.</span></li></ul>
+		<figure><img class="shot" src="img/game_vsmilebaby_2.webp" width="640" height="480" loading="lazy" alt=""><figcaption><span lang="fr">L'Arche de Noé</span><span lang="en">Noah's Ark (French version)</span></figcaption></figure></div>
+	<div class="fix"><h3>V.Flash</h3><ul>
+		<li><span lang="fr">Les boutons A, B, C et D manquaient, et certaines questions restaient sans réponse possible. Ce sont les touches 1, 2, 3 et 4.</span><span lang="en">The A, B, C and D buttons were missing, so some questions could not be answered. They are the 1, 2, 3 and 4 keys.</span></li>
+		<li><span lang="fr">Un appui bref dans un menu comptait pour deux ou trois. Il compte pour un.</span><span lang="en">A short press in a menu counted as two or three. It now counts as one.</span></li>
+		<li><span lang="fr">Le son ne se coupe plus quand le PC est un peu trop lent.</span><span lang="en">The sound no longer breaks up when the PC is slightly too slow.</span></li></ul>
+		<figure><img class="shot" src="img/game_vflash_2.webp" width="640" height="480" loading="lazy" alt=""><figcaption><span lang="fr">Shrek le Troisième</span><span lang="en">Shrek the Third (French version)</span></figcaption></figure></div>
+	<p><a href="https://github.com/Felzow47/vdream-reborn/blob/main/CHANGELOG.md"><span lang="fr">Lire la liste complète des changements</span><span lang="en">Read the full list of changes</span></a></p>
+</div></section>
+
+<section class="band"><div class="in">
+	<h2><span lang="fr">Vos jeux rangés avec leurs jaquettes</span><span lang="en">Your games together, with their covers</span></h2>
+	<p class="lead"><span lang="fr">Les jaquettes V.Smile et V.Flash se téléchargent en arrière-plan. Vos propres images ne sont jamais remplacées.</span><span lang="en">V.Smile and V.Flash covers download in the background. Your own pictures are never replaced.</span></p>
+	<div class="shots">
+		<figure><img lang="fr" src="img/library_covers_fr.webp" width="1184" height="821" loading="lazy" alt="Liste des jeux en jaquettes"><img lang="en" src="img/library_covers_en.webp" width="1184" height="821" loading="lazy" alt="Game list shown as covers"></figure>
+		<figure><img lang="fr" src="img/controls_vsmile_fr.webp" width="1149" height="811" loading="lazy" alt="Réglage des commandes de la V.Smile"><img lang="en" src="img/controls_vsmile_en.webp" width="1149" height="811" loading="lazy" alt="V.Smile controls settings"><figcaption><span lang="fr">Les commandes se règlent sur la photo de la vraie manette</span><span lang="en">Controls are set on a picture of the real controller</span></figcaption></figure>
+		<figure><img lang="fr" src="img/loading_fr.webp" width="900" height="640" loading="lazy" alt="Écran de chargement"><img lang="en" src="img/loading_en.webp" width="900" height="640" loading="lazy" alt="Loading screen"><figcaption><span lang="fr">La jaquette reste affichée pendant le chargement</span><span lang="en">The cover stays on screen while the game loads</span></figcaption></figure>
+	</div>
+</div></section>
+
+<section class="band" id="guide"><div class="in split">
+	<div>
+		<h2 style="margin-bottom:32px"><span lang="fr">Pour commencer</span><span lang="en">Getting started</span></h2>
+		<ol class="steps">
+			<li><h3><span lang="fr">Installez le logiciel</span><span lang="en">Install the program</span></h3><p><span lang="fr">La version portable garde tout dans son dossier.</span><span lang="en">The portable version keeps everything in its own folder.</span></p></li>
+			<li><h3><span lang="fr">Indiquez vos dossiers</span><span lang="en">Choose your folders</span></h3><p><span lang="fr">Paramètres › Général : les jeux de chaque console et vos fichiers BIOS.</span><span lang="en">Settings › General: the games of each console and your BIOS files.</span></p></li>
+			<li><h3><span lang="fr">Double-cliquez sur un jeu</span><span lang="en">Double-click a game</span></h3><p><span lang="fr">Il se joue au clavier ou à la manette.</span><span lang="en">It plays with the keyboard or a gamepad.</span></p></li>
+		</ol>
+	</div>
+	<div>
+		<h3 style="margin-bottom:12px"><span lang="fr">Les fichiers qu'il vous faut</span><span lang="en">The files you need</span></h3>
+		<table>
+			<thead><tr><th scope="col">Console</th><th scope="col"><span lang="fr">Jeux</span><span lang="en">Games</span></th><th scope="col">BIOS</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">V.Smile</th><td><code>.bin .rom .vsm</code></td><td><span lang="fr">Fortement conseillé</span><span lang="en">Strongly recommended</span></td></tr>
+				<tr><th scope="row">V.Smile Baby</th><td><code>.bin .rom .vsm</code></td><td><span lang="fr">Facultatif</span><span lang="en">Optional</span></td></tr>
+				<tr><th scope="row">V.Flash</th><td><code>.cue + .bin .iso .img .chd</code></td><td><span lang="fr">Obligatoire</span><span lang="en">Required</span></td></tr>
+			</tbody>
+		</table>
+		<p class="note"><span lang="fr">Les archives .zip, .7z et .rar marchent aussi. Utilisez vos propres copies : aucun jeu ni BIOS n'est fourni.</span><span lang="en">.zip, .7z and .rar archives work too. Use your own copies: no game or BIOS is included.</span></p>
+	</div>
+</div></section>
+
+<section class="band"><div class="in split">
+	<h2><span lang="fr">Questions et problèmes connus</span><span lang="en">Questions and known problems</span></h2>
+	<div>
+	<details><summary><span lang="fr">Un jeu V.Smile plante ou n'affiche rien</span><span lang="en">A V.Smile game crashes or shows nothing</span></summary><p><span lang="fr">Vérifiez votre BIOS : sans un vrai BIOS, environ la moitié des jeux V.Smile testés ne marchent pas. Regardez aussi si le jeu demande un accessoire dans la</span><span lang="en">Check your BIOS: without a real one, about half of the tested V.Smile games do not work. Also see whether the game needs an accessory in the</span> <a href="compatibility.html"><span lang="fr">liste de compatibilité</span><span lang="en">compatibility list</span></a>.</p></details>
+	<details><summary><span lang="fr">Un jeu V.Flash ralentit</span><span lang="en">A V.Flash game slows down</span></summary><p><span lang="fr">Gardez la résolution x1 : en x2, un jeu V.Flash tourne environ deux fois moins vite. Sur 2 cœurs, Bratz et Défis Sports restent vers 50 fps, et Shrek descend à 41 par moments.</span><span lang="en">Keep the x1 resolution: at x2, a V.Flash game runs about twice as slow. On 2 cores, Bratz and Multisports stay around 50 fps, and Shrek drops to 41 at times.</span></p></details>
+	<details><summary><span lang="fr">Où sont mes sauvegardes ?</span><span lang="en">Where are my saves?</span></summary><p><span lang="fr">Avec la version portable, dans le dossier du logiciel. Avec l'installeur, dans</span><span lang="en">With the portable version, in the program's folder. With the installer, in</span> <code>%APPDATA%\VDream</code>.</p></details>
+	<details><summary><span lang="fr">Ce qui ne marche pas encore</span><span lang="en">What does not work yet</span></summary><ul>
+		<li><span lang="fr">Les boutons Aide et Menu de la V.Flash se règlent, mais n'ont aucun effet dans les jeux.</span><span lang="en">The V.Flash Help and Menu buttons can be assigned, but do nothing in games.</span></li>
+		<li><span lang="fr">La langue du BIOS se règle seulement pour la V.Smile, et ne traduit pas les jeux.</span><span lang="en">The BIOS language can only be set for V.Smile, and does not translate games.</span></li>
+		<li><span lang="fr">Aucune jaquette n'a été trouvée pour la V.Smile Baby. Celles de la V.Flash sont des photos de disques étrangers.</span><span lang="en">No covers were found for V.Smile Baby. Those of V.Flash are pictures of discs.</span></li>
+		<li><span lang="fr">En fenêtre séparée, les messages dans le jeu restent en anglais et il n'y a pas d'écran de chargement.</span><span lang="en">In a separate window, in-game messages stay in English and there is no loading screen.</span></li>
+		<li><span lang="fr">La version Linux n'a pas été testée avec un jeu.</span><span lang="en">The Linux version has not been tested with a game.</span></li></ul></details>
+	<details><summary><span lang="fr">Pourquoi un fork de V.Dream ?</span><span lang="en">Why a fork of V.Dream?</span></summary><p><span lang="fr">À la base, je voulais proposer ces corrections au projet d'origine, mais les pull requests y sont désactivées. Le fork vit donc sa propre vie.</span><span lang="en">I first wanted to offer these fixes to the original project, but pull requests are disabled there. So the fork now lives its own life.</span></p></details>
+	<details><summary><span lang="fr">Usage d'IA</span><span lang="en">AI usage</span></summary><p><span lang="fr">Les changements de ce fork ont été écrits en grande partie avec l'aide d'outils d'IA. Il peut rester des bugs ou des choix discutables :</span><span lang="en">Most of the changes in this fork were written with the help of AI tools. There may be bugs or debatable choices left:</span> <a href="https://github.com/Felzow47/vdream-reborn"><span lang="fr">vos retours sont les bienvenus sur GitHub</span><span lang="en">feedback is welcome on GitHub</span></a>.</p></details>
+	<details><summary><span lang="fr">Compiler le logiciel soi-même</span><span lang="en">Building it yourself</span></summary><p><span lang="fr">Il faut CMake, Ninja, un compilateur C/C++ et Qt 6. Exemple sous Windows avec MinGW :</span><span lang="en">You need CMake, Ninja, a C/C++ compiler and Qt 6. Example on Windows with MinGW:</span></p><pre><code>cmake -S . -B build/gui -G Ninja -DCMAKE_BUILD_TYPE=Release -DVDREAM_BUILD_GUI=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.10.2/mingw_64
+cmake --build build/gui --parallel</code></pre></details>
+	</div>
+</div></section>
+
+<section class="band" id="get"><div class="in split">
+	<div><h2><span lang="fr">Télécharger</span><span lang="en">Download</span> VDream Reborn</h2><p class="note"><span id="version2"></span><a href="https://github.com/Felzow47/vdream-reborn/releases"><span lang="fr">Versions précédentes et empreintes</span><span lang="en">Previous versions and checksums</span></a></p></div>
+	<table class="files"><tbody>
+		<tr><td>Windows</td><td><span lang="fr">Installeur</span><span lang="en">Installer</span></td><td class="size"></td><td><a data-file="installer.exe" href="https://github.com/Felzow47/vdream-reborn/releases/latest" aria-label="Windows"><span lang="fr">Télécharger</span><span lang="en">Download</span></a></td></tr>
+		<tr><td>Windows portable</td><td><span lang="fr">Sans installation</span><span lang="en">No installation</span></td><td class="size"></td><td><a data-file="portable.zip" href="https://github.com/Felzow47/vdream-reborn/releases/latest" aria-label="Windows portable"><span lang="fr">Télécharger</span><span lang="en">Download</span></a></td></tr>
+		<tr><td>Linux AppImage</td><td><span lang="fr">Un seul fichier</span><span lang="en">A single file</span></td><td class="size"></td><td><a data-file=".AppImage" href="https://github.com/Felzow47/vdream-reborn/releases/latest" aria-label="Linux AppImage"><span lang="fr">Télécharger</span><span lang="en">Download</span></a></td></tr>
+		<tr><td>Linux Flatpak</td><td><span lang="fr">Paquet</span><span lang="en">Package</span></td><td class="size"></td><td><a data-file=".flatpak" href="https://github.com/Felzow47/vdream-reborn/releases/latest" aria-label="Linux Flatpak"><span lang="fr">Télécharger</span><span lang="en">Download</span></a></td></tr>
+	</tbody></table>
+</div></section>
+</main>
+<footer class="band"><div class="in">
+	<img src="img/logo.png" width="512" height="121" alt="">
+	<div>
+		<p><span lang="fr">VDream Reborn est fait par</span><span lang="en">VDream Reborn is made by</span> <a href="https://github.com/Felzow47">Felzow47</a><span lang="fr">, à partir de</span><span lang="en"> and based on</span> <a href="https://github.com/fodsoft/vdream">V.Dream</a> <span lang="fr">de FODSOFT™ (Néo Foderé de Frutos). Logiciel libre sous</span><span lang="en">by FODSOFT™ (Néo Foderé de Frutos). Free software under the</span> <a href="https://github.com/Felzow47/vdream-reborn/blob/main/LICENSE"><span lang="fr">licence GNU GPL v3</span><span lang="en">GNU GPL v3 license</span></a>.</p>
+		<p><span lang="fr">La partie V.Flash de V.Dream s'inspire de</span><span lang="en">The V.Flash part of V.Dream takes inspiration from</span> <a href="https://github.com/WizzardSK/flashem-libretro/">VFlashEm</a> <span lang="fr">de</span><span lang="en">by</span> WizzardSK. <span lang="fr">Jaquettes téléchargées par le logiciel</span><span lang="en">Covers downloaded by the program</span><span lang="fr"> :</span><span lang="en">:</span> <a href="https://github.com/libretro-thumbnails/VTech_-_V.Smile">libretro-thumbnails</a> <span lang="fr">et</span><span lang="en">and</span> <a href="https://archive.org/details/VTechVFlashManuals_201710">Internet Archive</a>.</p>
+		<p><span lang="fr">Projet indépendant, ni affilié à FODSOFT™ ou à VTech®, ni approuvé par eux. Les jeux montrés appartiennent à leurs ayants droit. Aucun jeu ni BIOS n'est fourni.</span><span lang="en">Independent project, neither affiliated with nor endorsed by FODSOFT™ or VTech®. The games shown belong to their owners. No game or BIOS is included.</span></p>
+	</div>
+</div></footer>
+<script src="games.js"></script>
+<script src="site.js"></script>
+<script>
+const SHOWN = {
+	vsmile: ["game_vsmile_3", { fr: "La Petite Sirène", en: "The Little Mermaid" }, 464],
+	vsmilebaby: ["game_vsmilebaby_3", { fr: "Un jour à la ferme", en: "A Day on the Farm" }, 538],
+	vflash: ["game_vflash", { fr: "Cars", en: "Cars" }, 437]
+};
+
+function show()
+{
+	const id = $(".hero").dataset.c;
+	const [picture, title, height] = SHOWN[id];
+	$("#screen").src = `img/${picture}.webp`;
+	$("#screen").alt = $("#game").textContent = title[language()];
+	$("#pad").src = `img/pad_${id}.webp`;
+	$("#pad").height = height;
+	for (const button of $$("[data-console]"))
+		button.setAttribute("aria-pressed", button.dataset.console === id);
+}
+
+for (const button of $$("[data-console]"))
+	button.addEventListener("click", () =>
+	{
+		$(".hero").dataset.c = button.dataset.console;
+		show();
+	});
+document.addEventListener("languagechange", show);
+
+const starts = GAMES.filter(g => g.status === "starts");
+$("[data-total=fr]").textContent = `${starts.length} jeux sur ${GAMES.length} démarrent et répondent à la manette`;
+$("[data-total=en]").textContent = `${starts.length} of ${GAMES.length} games start and respond to the controller`;
+$("#counts").textContent = [["V.Smile", "vsmile"], ["V.Smile Baby", "baby"], ["V.Flash", "vflash"]].map(([name, id]) =>
+	`${name} ${starts.filter(g => g.console === id).length}/${GAMES.filter(g => g.console === id).length}`).join(", ") + ".";
+
+// Without an answer from GitHub, the links keep pointing at the latest release's page.
+fetch("https://api.github.com/repos/Felzow47/vdream-reborn/releases/latest").then(r => r.ok ? r.json() : Promise.reject()).then(release =>
+{
+	$("#version").textContent = $("#version2").textContent = `Version ${release.tag_name.replace("v", "")}. `;
+	for (const link of $$("[data-file]"))
+	{
+		const file = release.assets.find(a => a.name.endsWith(link.dataset.file));
+		if (!file)
+			continue;
+		link.href = file.browser_download_url;
+		const row = link.closest("tr");
+		if (row)
+			$(".size", row).textContent = `${Math.round(file.size / 1e6)} Mo / MB`;
+	}
+}).catch(() => { });
+</script>
+</body>
+</html>

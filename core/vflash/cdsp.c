@@ -277,6 +277,8 @@ void Cdsp_Command(CDSP* d, uint64_t now, uint32_t bits, uint64_t data)
 			}
 			break;
 		case 0xA:
+			if (bits >= 16 && !(d1 & ~2)) /* a lone byte only selects SENS, the other $AX are extended commands */
+				d->muted = d1 >> 1;
 			if (bits >= 32 && (data >> (bits - 24)) == 0xAE0011)
 				d->clock_config = (uint8_t)(data >> (bits - 32));
 			break;

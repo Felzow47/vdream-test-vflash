@@ -28,6 +28,7 @@ typedef struct CDSP
 	uint8_t velocity;	  /* $DX data 2/3: VP7..0 */
 	uint8_t velocity_mul; /* $DX data 4: VPCTL1..0 */
 	uint8_t clock_config; /* extended $AE0011xx clock configuration */
+	uint8_t muted;		  /* $A2: audio output silent, $A0: on */
 	int focused;		  /* FOK */
 	int busy;			  /* auto sequence running (XBUSY low) */
 	uint64_t busy_until;  /* µs */

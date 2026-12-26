@@ -1472,8 +1472,10 @@ static void CdDeliver(HW* hw, int32_t lba)
 	/* Every sector must carry the header the target register expects - it
 	 * advances with each one taken, so a Transfer only continues in order
 	 * and resumes by itself when the pickup comes round again after a
-	 * pause. Bit 4 only marks the first match after the search is armed. */
-	if (!(s[0x1C >> 2] & 0x1000000) && (s[0x1C >> 2] & 0xFFFFFF) != Msf)
+	 * pause. Bit 4 only marks the first match after the search is armed.
+	 * Audio sectors carry no header: once started they are taken as they come,
+	 * and the ROM's CD player moves the pickup without a new target. */
+	if (!(cdda && hw->cd_xfer) && !(s[0x1C >> 2] & 0x1000000) && (s[0x1C >> 2] & 0xFFFFFF) != Msf)
 		return;
 	if (!hw->cd_xfer)
 	{
@@ -1498,6 +1500,8 @@ static void CdDeliver(HW* hw, int32_t lba)
 		uint8_t raw[2352];
 		if (!Cdrom_ReadRaw(hw->cd, (uint32_t)lba, raw))
 			return;
+		if (hw->dsp.muted) /* a paused CD player keeps going over the same ten sectors */
+			memset(raw, 0, sizeof raw);
 		ptr		   = s[0x24 / 4];
 		int result = CddaDma_Sector(s, raw, hw->ram, RAM_SIZE, RAM_BASE);
 		ArmJit_Modified();
@@ -1674,11 +1678,13 @@ static uint64_t CdTimerUnitUs(HW* hw)
  * game kernel's driver can pause the pickup ahead of an unfinished stream
  * and relies on bit 14 to notice (0x10A0BAF8 stops the decoder and the
  * request is re-issued). The search before the first sector is not timed -
- * the ROM arms reads eight sectors early at single speed (107 ms). */
+ * the ROM arms reads eight sectors early at single speed (107 ms).
+ * Audio is left out: the ROM's CD player changes track with the decoder still
+ * running, and takes bit 14 during that seek for a disc that is gone. */
 static int CdDecoding(HW* hw)
 {
 	uint32_t ctl = hw->ser[0x40 / 4];
-	return (ctl & 4) && ((ctl & 0x18) || (ctl & 0x78) == 0x60) && hw->cd_xfer;
+	return (ctl & 4) && (ctl & 0x18) && hw->cd_xfer;
 }
 
 /* A sector taken restarts both timers: the timeout (bits 31-24) too, as the

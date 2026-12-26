@@ -12,6 +12,8 @@
 
 - Dans ces jeux à clavier, les lettres et les chiffres ne servent plus de raccourcis de l'émulateur, sauf avec Ctrl.
 
+- Lecteur de CD audio de la V.Flash : piste suivante, avance rapide et choix d'une piste dans la liste ne ramènent plus au menu de la console, et la pause coupe bien le son. Un CD audio (.cue) s'ouvre avec *Système > Exécuter un homebrew...*.
+
 **Problèmes connus :**
 
 - *Mes premiers clics* et les jeux du *Clavier Tip Tap* ont besoin d'un vrai BIOS V.Smile : sans lui, ils plantent ou se bloquent.

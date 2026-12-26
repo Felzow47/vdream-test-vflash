@@ -260,6 +260,9 @@ void Controller_TxComplete(uint8_t ctrlNum)
 	Controller_t* this = &controllers[ctrlNum];
 	uint32_t held	   = this->held;
 
+	if (!this->active && ctrlNum == 0)
+		Accessory_Awake();
+
 	if (this->stale & (STALE_UPDOWN | STALE_LEFTRIGHT))
 	{
 		this->sent = (this->sent & ~INPUT_DIRECTIONS) | (held & INPUT_DIRECTIONS);

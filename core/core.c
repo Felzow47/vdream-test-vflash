@@ -567,18 +567,26 @@ void Core_SetAutoSkipIntro(bool enable)
 /* The games are known by their checksum; the rest of the library keeps the plain pad. */
 static void SelectAccessory(void)
 {
+	static const char* const pc[] = {"PC Pal Island", "Mes premiers clics", "Mein erster Mausklick", "V.Smile - PC ("};
 	const char* name = s_console == CONSOLE_VSMILE ? Validate_GameName(s_console, s_gameSha1, false, 0) : NULL;
 	Accessory kind	 = ACCESSORY_NONE;
+	char layout		 = 0;
 	char save[1200]	 = "";
 
 	if (name && strstr(name, "(V.Smile Art Studio)"))
 		kind = ACCESSORY_TABLET;
+	for (size_t i = 0; name && i < sizeof(pc) / sizeof(pc[0]); i++)
+		if (strstr(name, pc[i]))
+		{
+			kind   = ACCESSORY_PC;
+			layout = "\0fg\0"[i];
+		}
 	if (kind == ACCESSORY_TABLET && s_saveDir[0])
 	{
 		MakeDirs(s_saveDir);
 		snprintf(save, sizeof(save), "%s/%s.sav", s_saveDir, s_gameSha1);
 	}
-	Accessory_Select(kind, save);
+	Accessory_Select(kind, layout, save);
 }
 
 CoreStatus Core_OpenGame(const char* path, const char* bios, bool useBios)
@@ -984,6 +992,12 @@ void Core_SetPointer(int x, int y, bool down)
 {
 	if (Core_GetAccessory() != ACCESSORY_NONE)
 		Accessory_SetPointer(x, y, down);
+}
+
+void Core_TypeKey(uint8_t key, bool down)
+{
+	if (Core_GetAccessory() != ACCESSORY_NONE)
+		Accessory_Key(key, down);
 }
 
 void Core_SetCpuMode(CpuMode mode)

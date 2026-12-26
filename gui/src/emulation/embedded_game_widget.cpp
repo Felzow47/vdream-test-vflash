@@ -10,6 +10,7 @@
 #include "busy_pump.h"
 #include "debugger.h"
 #include "input/gamepad_poller.h"
+#include "input/key_names.h"
 #include "input/touch_controls.h"
 #include "library/cover_store.h"
 #include "library/library_model.h"
@@ -1353,17 +1354,66 @@ void EmbeddedGameWidget::keyPressEvent(QKeyEvent* event)
 				break;
 		}
 	}
-	if (!event->isAutoRepeat())
+	if (!event->isAutoRepeat() && !TypeKey(event, true))
 		m_input.Key(event, true);
 }
 
 void EmbeddedGameWidget::keyReleaseEvent(QKeyEvent* event)
 {
 	if (!event->isAutoRepeat())
+	{
+		TypeKey(event, false);
 		m_input.Key(event, false);
+	}
 }
 
-/* The mouse is the tablet's pen, at the same place on the picture. */
+/* What the V.Smile's keyboard would call this key, 0 if it has none. */
+static uchar TypedKey(const QKeyEvent* event)
+{
+	const QString name = KeyNames::FromEvent(event);
+
+	switch (event->key())
+	{
+		case Qt::Key_Space:
+			return (' ');
+		case Qt::Key_Backspace:
+			return (KEY_BACKSPACE);
+		case Qt::Key_Return:
+		case Qt::Key_Enter:
+			return ('\r');
+		case Qt::Key_Left:
+			return (KEY_LEFT);
+		case Qt::Key_Right:
+			return (KEY_RIGHT);
+		case Qt::Key_Up:
+			return (KEY_UP);
+		case Qt::Key_Down:
+			return (KEY_DOWN);
+		default:
+			break;
+	}
+	if ((name.size() == 1 || name.startsWith("Keypad ")) && isalnum((uchar)name.back().toLatin1()))
+		return ((uchar)name.back().toLatin1());
+	return (0);
+}
+
+/* PC Pal Island is typed on: that must not also press pad buttons or hotkeys. With Ctrl the
+ * keys do what they do everywhere else: Ctrl+H is the pad's Help, Ctrl+Backspace its Exit. */
+bool EmbeddedGameWidget::TypeKey(const QKeyEvent* event, bool down)
+{
+	const uchar key = Core_GetAccessory() == ACCESSORY_PC ? TypedKey(event) : 0;
+
+	if (!key || (down && (event->modifiers() & (Qt::ControlModifier | Qt::AltModifier))))
+		return (false);
+	if (down)
+		m_typed.insert(key);
+	else if (!m_typed.remove(key))
+		return (false);
+	Core_TypeKey(key, down);
+	return (true);
+}
+
+/* The mouse is the tablet's pen or the V.Smile's own mouse, at the same place on the picture. */
 bool EmbeddedGameWidget::Point(const QPoint& pos, bool down)
 {
 	const QRect picture = PictureRect();
@@ -1380,6 +1430,9 @@ bool EmbeddedGameWidget::Point(const QPoint& pos, bool down)
 void EmbeddedGameWidget::ReleaseInput()
 {
 	m_input.ReleaseAll();
+	for (uchar key : std::as_const(m_typed))
+		Core_TypeKey(key, false);
+	m_typed.clear();
 	if (m_penDown)
 		Point(m_penAt, false);
 }
@@ -1652,9 +1705,11 @@ void EmbeddedGameWidget::EndLoading()
 {
 	m_loadingTimer->stop();
 	m_loadingImage = QImage();
-	/* it ignores the pad: say so before the player looks for the right button */
+	/* these ignore the pad: say so before the player looks for the right button */
 	if (Core_GetAccessory() == ACCESSORY_TABLET)
 		Message(tr("Play with the mouse: it is the drawing tablet's pen"));
+	else if (Core_GetAccessory() == ACCESSORY_PC)
+		Message(tr("Play with the mouse and the keyboard"));
 	update();
 }
 

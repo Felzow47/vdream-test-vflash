@@ -79,7 +79,7 @@ void VSmile_Cleanup()
 	SPU_Cleanup();
 	CPU_Cleanup();
 	Bus_Cleanup();
-	Accessory_Select(ACCESSORY_NONE, NULL);
+	Accessory_Select(ACCESSORY_NONE, 0, NULL);
 }
 
 /* Runs the CPU for one scanline's worth of cycles. */

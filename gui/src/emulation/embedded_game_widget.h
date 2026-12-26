@@ -160,6 +160,7 @@ class EmbeddedGameWidget : public QWidget
 	void MenuMove(int delta);
 	void DrawOverlay(class QPainter& painter);
 	QRect PictureRect() const;
+	bool TypeKey(const QKeyEvent* event, bool down);
 	bool Point(const QPoint& pos, bool down);
 	void ReleaseInput();
 
@@ -184,6 +185,7 @@ class EmbeddedGameWidget : public QWidget
 	bool m_looking		 = false;
 	bool m_penDown		 = false;
 	QPoint m_penAt;
+	QSet<uchar> m_typed; /* keys the game believes held */
 
 	QImage m_native; /* the machine's frame, as last produced */
 	QImage m_shown;	 /* what is drawn: m_native or the scaler's output (not owned) */

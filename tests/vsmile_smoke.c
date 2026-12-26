@@ -17,13 +17,13 @@ static bool AlbumIsKept(void)
 	bool kept;
 
 	remove(path);
-	Accessory_Select(ACCESSORY_TABLET, path);
+	Accessory_Select(ACCESSORY_TABLET, 0, path);
 	Accessory_CartStore(0x8000, 0x1234);
 	Accessory_CartStore(CART_RAM_SIZE - 1, 0x5678);
-	Accessory_Select(ACCESSORY_NONE, NULL);
-	Accessory_Select(ACCESSORY_TABLET, path);
+	Accessory_Select(ACCESSORY_NONE, 0, NULL);
+	Accessory_Select(ACCESSORY_TABLET, 0, path);
 	kept = g_cartRam && g_cartRam[0x8000] == 0x1234 && g_cartRam[CART_RAM_SIZE - 1] == 0x5678;
-	Accessory_Select(ACCESSORY_NONE, NULL);
+	Accessory_Select(ACCESSORY_NONE, 0, NULL);
 	remove(path);
 	return kept;
 }

@@ -868,6 +868,10 @@ Il a peut-être besoin du BIOS réel de la console, qui n'est pas configuré : a
         <translation>Jouez à la souris : elle remplace le stylet de la tablette</translation>
     </message>
     <message>
+        <source>Play with the mouse and the keyboard</source>
+        <translation>Jouez avec la souris et le clavier</translation>
+    </message>
+    <message>
         <source>Free camera off</source>
         <translation>Caméra libre désactivée</translation>
     </message>

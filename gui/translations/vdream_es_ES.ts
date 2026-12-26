@@ -868,6 +868,10 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
         <translation>Juega con el ratón: es el lápiz de la tableta</translation>
     </message>
     <message>
+        <source>Play with the mouse and the keyboard</source>
+        <translation>Juega con el ratón y el teclado</translation>
+    </message>
+    <message>
         <source>Free camera off</source>
         <translation>Cámara libre desactivada</translation>
     </message>

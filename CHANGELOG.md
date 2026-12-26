@@ -6,6 +6,14 @@
 
 - *V.Smile Art Studio* est jouable : la souris remplace le stylet de la tablette, et les dessins rangés dans l'album sont gardés d'une partie à l'autre.
 
+- *Mes premiers clics* (*PC Pal Island*) est jouable dans ses versions française, anglaise, allemande et espagnole : la souris et le clavier du PC remplacent ceux du jeu. Les flèches déplacent aussi le curseur, Entrée et Espace cliquent, Retour arrière ouvre « Quitter ? » pendant une activité.
+
+- Dans ce jeu, les lettres et les chiffres ne servent plus de raccourcis de l'émulateur, sauf avec Ctrl.
+
+**Problèmes connus :**
+
+- *Mes premiers clics* a besoin d'un vrai BIOS V.Smile : sans lui, le jeu plante au démarrage.
+
 ## 3.1.0
 
 **Corrections et nouveautés :**

@@ -864,6 +864,10 @@ Il a peut-être besoin du BIOS réel de la console, qui n'est pas configuré : a
         <translation>Caméra libre activée : déplacez l'image avec I/J/K/L ou le bouton droit de la souris</translation>
     </message>
     <message>
+        <source>Play with the mouse: it is the drawing tablet's pen</source>
+        <translation>Jouez à la souris : elle remplace le stylet de la tablette</translation>
+    </message>
+    <message>
         <source>Free camera off</source>
         <translation>Caméra libre désactivée</translation>
     </message>

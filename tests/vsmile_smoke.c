@@ -5,9 +5,28 @@
 #include "core.h"
 #include "log.h"
 #include "threads.h"
+#include "vsmile/accessory.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* A drawing kept in the album must be there the next time the cartridge is opened. */
+static bool AlbumIsKept(void)
+{
+	static const char path[] = "vsmile_smoke.sav";
+	bool kept;
+
+	remove(path);
+	Accessory_Select(ACCESSORY_TABLET, path);
+	Accessory_CartStore(0x8000, 0x1234);
+	Accessory_CartStore(CART_RAM_SIZE - 1, 0x5678);
+	Accessory_Select(ACCESSORY_NONE, NULL);
+	Accessory_Select(ACCESSORY_TABLET, path);
+	kept = g_cartRam && g_cartRam[0x8000] == 0x1234 && g_cartRam[CART_RAM_SIZE - 1] == 0x5678;
+	Accessory_Select(ACCESSORY_NONE, NULL);
+	remove(path);
+	return kept;
+}
 
 int main(int argc, char** argv)
 {
@@ -22,6 +41,11 @@ int main(int argc, char** argv)
 		return 2;
 	}
 	Log_Init();
+	if (!AlbumIsKept())
+	{
+		fprintf(stderr, "the cartridge's memory is not kept\n");
+		return 1;
+	}
 	Core_Init(CONSOLE_VSMILE);
 	Core_SetHomebrew(true);
 	Threads_Init(0);

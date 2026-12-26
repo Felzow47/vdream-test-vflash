@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "bus.h"
+#include "accessory.h"
 
 static Bus_t this;
 
@@ -153,6 +154,8 @@ uint16_t Bus_Load(uint32_t addr)
 		return (0x0000);
 	if ((this.romDecodeMode & 2) && this.sysRomBuffer && (addr >= SYSROM_START) && (addr < BUS_SIZE))
 		return (this.sysRomBuffer[addr - SYSROM_START]);
+	if (g_cartRam && addr >= CART_RAM_START && addr < CART_RAM_START + CART_RAM_SIZE)
+		return (g_cartRam[addr - CART_RAM_START]);
 	if (this.romBuffer && (addr < BUS_SIZE))
 		return this.romBuffer[addr + this.romBank * BUS_SIZE];
 	return (0x0000);
@@ -164,6 +167,8 @@ uint16_t Bus_Load(uint32_t addr)
 const uint16_t* Bus_CodePtr(uint32_t addr, uint32_t* words)
 {
 	if (addr < 0x4000 || addr >= BUS_SIZE)
+		return NULL;
+	if (g_cartRam && addr >= CART_RAM_START && addr < CART_RAM_START + CART_RAM_SIZE)
 		return NULL;
 	if ((this.romDecodeMode & 2) && this.sysRomBuffer && addr >= SYSROM_START)
 	{
@@ -178,6 +183,11 @@ const uint16_t* Bus_CodePtr(uint32_t addr, uint32_t* words)
 
 void Bus_Store(uint32_t addr, uint16_t data)
 {
+	if (g_cartRam && addr >= CART_RAM_START && addr < CART_RAM_START + CART_RAM_SIZE)
+	{
+		Accessory_CartStore(addr - CART_RAM_START, data);
+		return;
+	}
 	if ((addr & 0xffff) < 0x4000)
 		addr &= 0x3fff;
 	if (addr < RAM_START + RAM_SIZE)

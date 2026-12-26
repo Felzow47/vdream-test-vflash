@@ -15,6 +15,7 @@
 #include "video.h"
 #include "vflash/gpu_ge.h"
 #include "vflash/vflash.h"
+#include "vsmile/accessory.h"
 #include "vsmile/vsmile.h"
 #include "vsmile/ppu.h"
 #include <stdio.h>
@@ -369,6 +370,7 @@ bool Core_GetHomebrew(void)
 }
 
 static char s_dataDir[1100];
+static char s_saveDir[1100]; /* <dir>/saves, "" for none */
 
 const char* Core_GetDataDir(void)
 {
@@ -460,17 +462,16 @@ void Core_ResolveDataDir(const char* installDir, char* out, size_t size)
 
 void Core_SetDataDir(const char* dir)
 {
-	char saves[1100];
 	size_t n = dir ? strlen(dir) : 0;
 
 	snprintf(s_dataDir, sizeof(s_dataDir), "%s", dir ? dir : "");
 	Validate_SetDataDir(dir);
-	/* the V.Flash's memory card and system flash live in <dir>/saves */
-	if (n && n < sizeof(saves) - 8)
-		snprintf(saves, sizeof(saves), "%s%ssaves", dir, dir[n - 1] == '/' || dir[n - 1] == '\\' ? "" : "/");
+	/* the V.Flash's memory card and system flash, and Art Studio's album, live in <dir>/saves */
+	if (n && n < sizeof(s_saveDir) - 8)
+		snprintf(s_saveDir, sizeof(s_saveDir), "%s%ssaves", dir, dir[n - 1] == '/' || dir[n - 1] == '\\' ? "" : "/");
 	else
-		saves[0] = 0;
-	VFlash_SetSaveDir(saves);
+		s_saveDir[0] = 0;
+	VFlash_SetSaveDir(s_saveDir);
 }
 
 const char* Core_GetGameSha1(void)
@@ -563,6 +564,23 @@ void Core_SetAutoSkipIntro(bool enable)
 	VFlash_SetAutoSkipIntro(enable);
 }
 
+/* The games are known by their checksum; the rest of the library keeps the plain pad. */
+static void SelectAccessory(void)
+{
+	const char* name = s_console == CONSOLE_VSMILE ? Validate_GameName(s_console, s_gameSha1, false, 0) : NULL;
+	Accessory kind	 = ACCESSORY_NONE;
+	char save[1200]	 = "";
+
+	if (name && strstr(name, "(V.Smile Art Studio)"))
+		kind = ACCESSORY_TABLET;
+	if (kind == ACCESSORY_TABLET && s_saveDir[0])
+	{
+		MakeDirs(s_saveDir);
+		snprintf(save, sizeof(save), "%s/%s.sav", s_saveDir, s_gameSha1);
+	}
+	Accessory_Select(kind, save);
+}
+
 CoreStatus Core_OpenGame(const char* path, const char* bios, bool useBios)
 {
 	s_bootBios = false;
@@ -613,6 +631,7 @@ CoreStatus Core_OpenGame(const char* path, const char* bios, bool useBios)
 			return (CORE_ERR_NO_BIOS);
 		}
 	}
+	SelectAccessory();
 	if (!Core_LoadRom(s_tempPath, bios, useBios))
 	{
 		Media_Cleanup();
@@ -954,6 +973,17 @@ void Core_SetPortConnected(uint32_t port, bool connected)
 {
 	if (IsSmile(s_console))
 		VSmile_SetPortConnected(port, connected);
+}
+
+Accessory Core_GetAccessory(void)
+{
+	return (s_console == CONSOLE_VSMILE && s_loaded ? Accessory_Get() : ACCESSORY_NONE);
+}
+
+void Core_SetPointer(int x, int y, bool down)
+{
+	if (Core_GetAccessory() != ACCESSORY_NONE)
+		Accessory_SetPointer(x, y, down);
 }
 
 void Core_SetCpuMode(CpuMode mode)

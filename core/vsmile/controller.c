@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "controller.h"
+#include "accessory.h"
 #include "video.h"
 #include "sound.h"
 #include "baby.h"
@@ -224,6 +225,12 @@ void Controller_SetSelect(uint8_t ctrlNum, bool select)
 bool Controller_GetSelect(uint8_t ctrlNum)
 {
 	return (controllers[ctrlNum].select);
+}
+
+bool Controller_IsFree(uint8_t ctrlNum)
+{
+	Controller_t* this = &controllers[ctrlNum];
+	return (this->connected && this->active && this->txEmpty);
 }
 
 bool Controller_QueueTx(uint8_t ctrlNum, uint8_t data)

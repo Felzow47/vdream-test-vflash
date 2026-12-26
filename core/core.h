@@ -314,6 +314,16 @@ extern "C"
 	void Core_SetInput(uint32_t mask); /* port 0 */
 	void Core_SetPortConnected(uint32_t port, bool connected);
 
+	/* A few V.Smile cartridges are not played with the pad. The pointer is in game pixels (320 x 240). */
+	typedef enum
+	{
+		ACCESSORY_NONE = 0,
+		ACCESSORY_TABLET /* Art Studio */
+	} Accessory;
+
+	Accessory Core_GetAccessory(void);
+	void Core_SetPointer(int x, int y, bool down);
+
 	/* CPUMODE_JIT is the "fast path" on both machines: the V.Smile one compiles
 	 * busy-wait loops to native code, the V.Flash one skips passes over idle
 	 * loops. Neither translates general instructions, so results are identical

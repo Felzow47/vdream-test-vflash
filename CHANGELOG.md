@@ -2,8 +2,11 @@
 
 ## Prochaine version
 
-Premier vrai journal de VDream Reborn : il reprend tout ce que le fork a changé depuis V.Dream 2.0.0, y compris ce qui
-était déjà dans les versions 2.0.0 et 3.0.0 de VDream Reborn.
+**Corrections et nouveautés :**
+
+- *V.Smile Art Studio* est jouable : la souris remplace le stylet de la tablette, et les dessins rangés dans l'album sont gardés d'une partie à l'autre.
+
+## 3.1.0
 
 **Corrections et nouveautés :**
 

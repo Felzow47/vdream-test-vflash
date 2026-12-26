@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 #include "vsmile.h"
+#include "accessory.h"
 #include "baby.h"
 #include "core.h"
 #include "config.h"
@@ -78,6 +79,7 @@ void VSmile_Cleanup()
 	SPU_Cleanup();
 	CPU_Cleanup();
 	Bus_Cleanup();
+	Accessory_Select(ACCESSORY_NONE, NULL);
 }
 
 /* Runs the CPU for one scanline's worth of cycles. */
@@ -136,6 +138,7 @@ void VSmile_RunFrame()
 
 	s_breakSkip	  = s_breakResume;
 	s_breakResume = false;
+	Accessory_Frame();
 	Video_BeginFrame();
 	while (true)
 	{
@@ -161,6 +164,7 @@ void VSmile_Reset()
 	PPU_Reset();
 	if (g_console == CONSOLE_VSMILEBABY)
 		Baby_Reset();
+	Accessory_Reset();
 	UnspJit_FlushCache();
 	this.cyclesLeft = 0;
 	this.isHalted	= false;
@@ -179,6 +183,7 @@ void VSmile_SaveState(SaveStateWriter write)
 	Misc_SaveState(write);
 	UART_SaveState(write);
 	DMA_SaveState(write);
+	Accessory_SaveState(write);
 }
 
 /* Host-side flags (pause, loaded ROM) stay as they are: a state restores
@@ -196,7 +201,7 @@ bool VSmile_LoadState(SaveStateReader read)
 	this.isHalted	= false;
 	ok				= ok && Bus_LoadState(read) && CPU_LoadState(read) && PPU_LoadState(read) && SPU_LoadState(read) &&
 		 Controller_LoadState(read) && GPIO_LoadState(read) && Timers_LoadState(read) && Misc_LoadState(read) &&
-		 UART_LoadState(read) && DMA_LoadState(read);
+		 UART_LoadState(read) && DMA_LoadState(read) && Accessory_LoadState(read);
 	UnspJit_FlushCache();
 	return (ok);
 }

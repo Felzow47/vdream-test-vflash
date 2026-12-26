@@ -58,6 +58,7 @@ void Controller_SetSelect(uint8_t ctrlNum, bool select);
 bool Controller_GetSelect(uint8_t ctrlNum);
 bool Controller_PushTx(uint8_t ctrlNum, uint8_t data);
 uint8_t Controller_PopTx(uint8_t ctrlNum);
+bool Controller_IsFree(uint8_t ctrlNum); /* awake and with nothing left to send */
 bool Controller_QueueTx(uint8_t ctrlNum, uint8_t data);
 void Controller_TxComplete(uint8_t ctrlNum);
 void Controller_TxTimeout(uint8_t ctrlNum);

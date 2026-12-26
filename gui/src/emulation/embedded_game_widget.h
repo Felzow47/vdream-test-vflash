@@ -160,6 +160,8 @@ class EmbeddedGameWidget : public QWidget
 	void MenuMove(int delta);
 	void DrawOverlay(class QPainter& painter);
 	QRect PictureRect() const;
+	bool Point(const QPoint& pos, bool down);
+	void ReleaseInput();
 
 	QTimer* m_timer			 = nullptr;
 	QAudioSink* m_audioSink	 = nullptr;
@@ -180,6 +182,8 @@ class EmbeddedGameWidget : public QWidget
 	bool m_inStartup	 = false; /* the fallback window of the auto-open is running */
 	QPoint m_lastMouse;
 	bool m_looking		 = false;
+	bool m_penDown		 = false;
+	QPoint m_penAt;
 
 	QImage m_native; /* the machine's frame, as last produced */
 	QImage m_shown;	 /* what is drawn: m_native or the scaler's output (not owned) */

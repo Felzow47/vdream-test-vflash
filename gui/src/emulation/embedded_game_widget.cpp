@@ -1112,7 +1112,7 @@ void EmbeddedGameWidget::SetQuickMenu(bool open)
 		unsetCursor();
 		m_lastNs = m_clock.nsecsElapsed();
 	}
-	m_input.ReleaseAll();
+	ReleaseInput();
 	EmitStatus(true);
 	/* The on-screen pad would swallow the menu's taps. */
 	if (m_touch && TouchControls::ShouldBeShown())
@@ -1363,10 +1363,31 @@ void EmbeddedGameWidget::keyReleaseEvent(QKeyEvent* event)
 		m_input.Key(event, false);
 }
 
+/* The mouse is the tablet's pen, at the same place on the picture. */
+bool EmbeddedGameWidget::Point(const QPoint& pos, bool down)
+{
+	const QRect picture = PictureRect();
+
+	if (Core_GetAccessory() == ACCESSORY_NONE || picture.isEmpty())
+		return (false);
+	m_penDown = down;
+	m_penAt	  = pos;
+	Core_SetPointer((pos.x() - picture.x()) * 320 / picture.width(), (pos.y() - picture.y()) * 240 / picture.height(), down);
+	return (true);
+}
+
+/* Nothing stays held when the menu opens or another window takes over. */
+void EmbeddedGameWidget::ReleaseInput()
+{
+	m_input.ReleaseAll();
+	if (m_penDown)
+		Point(m_penAt, false);
+}
+
 /* A key released while another window had focus never reaches us. */
 void EmbeddedGameWidget::focusOutEvent(QFocusEvent* event)
 {
-	m_input.ReleaseAll();
+	ReleaseInput();
 	if (m_pauseOnFocusLoss && !Core_GetPaused())
 	{
 		m_pausedByFocus = true;
@@ -1402,7 +1423,8 @@ void EmbeddedGameWidget::mousePressEvent(QMouseEvent* event)
 			m_lastMouse = event->pos();
 			return;
 		}
-		m_input.MouseButton(event->button(), true);
+		if (event->button() != Qt::LeftButton || !Point(event->pos(), true))
+			m_input.MouseButton(event->button(), true);
 		return;
 	}
 	if (event->button() == Qt::RightButton)
@@ -1464,6 +1486,8 @@ void EmbeddedGameWidget::mouseReleaseEvent(QMouseEvent* event)
 		m_looking = false;
 		return;
 	}
+	if (event->button() == Qt::LeftButton && m_penDown)
+		Point(event->pos(), false);
 	m_input.MouseButton(event->button(), false);
 }
 
@@ -1510,6 +1534,7 @@ void EmbeddedGameWidget::mouseMoveEvent(QMouseEvent* event)
 			Core_FreeCamMove(qBound(-1.0f, -d.x() / 4.0f, 1.0f), qBound(-1.0f, d.y() / 4.0f, 1.0f), 0);
 		return;
 	}
+	Point(event->pos(), m_penDown);
 	QWidget::mouseMoveEvent(event);
 }
 
@@ -1627,6 +1652,9 @@ void EmbeddedGameWidget::EndLoading()
 {
 	m_loadingTimer->stop();
 	m_loadingImage = QImage();
+	/* it ignores the pad: say so before the player looks for the right button */
+	if (Core_GetAccessory() == ACCESSORY_TABLET)
+		Message(tr("Play with the mouse: it is the drawing tablet's pen"));
 	update();
 }
 

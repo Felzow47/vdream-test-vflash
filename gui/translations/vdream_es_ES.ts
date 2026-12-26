@@ -864,6 +864,10 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
         <translation>Cámara libre activada: mueve la imagen con I/J/K/L o el botón derecho del ratón</translation>
     </message>
     <message>
+        <source>Play with the mouse: it is the drawing tablet's pen</source>
+        <translation>Juega con el ratón: es el lápiz de la tableta</translation>
+    </message>
+    <message>
         <source>Free camera off</source>
         <translation>Cámara libre desactivada</translation>
     </message>

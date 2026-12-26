@@ -30,9 +30,9 @@ repository, so the fork now lives its own life.
 ## Contents
 
 - [Screenshots](#screenshots)
+- [Features](#features)
+- [Differences from V.Dream](#differences-from-vdream)
 - [Status](#status)
-- [What the fork fixes](#what-the-fork-fixes)
-- [Measurements](#measurements)
 - [Known limits](#known-limits)
 - [Usage](#usage)
 - [Building](#building)
@@ -73,6 +73,65 @@ repository, so the fork now lives its own life.
 
 ---
 
+## Features
+
+- **Three consoles in one program**: V.Smile (V.Smile Motion games included), V.Smile Baby and V.Flash / V.Smile Pro.
+- **Game list** as a list or as covers, with V.Smile and V.Flash covers downloaded by themselves. Your own pictures are
+  never replaced, and it can all be turned off in *Settings › General*.
+- **Loading screen** with the cover, the title and the console, until the game's first picture.
+- **Keyboard and gamepad**, with a picture of each console's controller in *Settings › Controls*. On an Xbox pad, each
+  colour of the console falls on the button of the same colour.
+- **Accessory games** playable with the PC's mouse and keyboard:
+  - ***V.Smile Art Studio***: the mouse replaces the tablet's pen, and the album keeps the drawings.
+  - ***PC Pal Island***: the mouse and keyboard replace the game's own. The arrow keys move the pointer too, Enter and
+    Space click.
+  - ***Smart Keyboard*** (*Clavier Tip Tap*, *Teclado Interactivo*): Player 1 and Player 2 are on Home and End, the
+    colours on keypad 1, 2, 3 and 4, and Ctrl+Backspace exits.
+- **V.Flash audio CD player**: open a `.cue` with *System › Run homebrew...*.
+- **Save states**, rewind, slow motion and fast forward.
+- **Portable version**: settings, saves and unpacked games stay in its folder.
+- **Debugger**: registers, memory, sprites and 3D models.
+
+---
+
+## Differences from V.Dream
+
+| | Original V.Dream (2.0.0) | VDream Reborn |
+|---|---|---|
+| **Speed of V.Flash games** | saturated processor, 12 fps in a *Cars* race on 2 cores | 59 fps in the same race |
+| **Starting a V.Flash game from a `.zip`** | 34 s for *Cars* | 5 s the first time, then 2 s |
+| **V.Flash menus** | one press counts as 2 or 3 | one press counts as one |
+| **V.Flash A, B, C, D buttons** | missing, some questions cannot be answered | 1, 2, 3 and 4 keys, or the gamepad |
+| **V.Flash picture** | missing doors and numbers in *Cars*, pink pattern in *Bratz* | drawn correctly |
+| **Audio CDs on V.Flash** | changing track goes back to the console's menu | every button of the player works |
+| **V.Smile controller** | ignored by about a third of the tested games (*Wall-E*, *Ratatouille*, *Up*…) | recognised |
+| **Large V.Smile cartridges** | black screen (*Cars 2*, *Shrek Forever After*, *Toy Story 3*, *Super WHY!*) | they start |
+| **Art Studio, PC Pal Island, Smart Keyboard** | stuck without their accessory | playable with the mouse and keyboard |
+| **Sound** | breaks when the PC is too slow | no more breaks: the sound slows down with the game |
+| **Folder of large `.zip` files** | the window freezes while refreshing | it stays smooth |
+| **When a game starts** | black window | loading screen |
+| **Covers** | added by hand | downloaded by themselves for V.Smile and V.Flash |
+
+The details of each version are in the [changelog](CHANGELOG.md) (in French).
+
+### Measurements
+
+On a powerful desktop PC (24 threads). "2 cores" means the emulator was limited to 2 cores of that PC: **a real
+low-end PC will be slower**.
+
+| Measurement | Original V.Dream | VDream Reborn |
+|---|---|---|
+| *Cars* race (V.Flash), limited to 2 cores | 12 fps | 59 fps |
+| *Cars* menu, top speed without a limit | 59 fps | 196 fps |
+| Opening *Cars* from a `.zip` | 34 s | 5 s the first time, then 2 s |
+| Loading a *Cars* level | 16 s | 11 s |
+| Refreshing a folder of 50 V.Flash `.zip` files | window frozen for about 150 s in total | no freeze measured |
+
+One game of each V.Flash series (10 in all), limited to 2 cores, over 2 minutes of automatic play: 61 to 142 fps
+on average. For most of them, the heaviest passages drop to between 40 and 55 fps.
+
+---
+
 ## Status
 
 | Console | Tested | Result |
@@ -86,80 +145,14 @@ crashes. **They do not tell whether a game can be finished.**
 
 ---
 
-## What the fork fixes
-
-### V.Flash / V.Smile Pro
-
-- **Saturated CPU**: the emulator started one thread per logical core, nearly all of them spinning for nothing.
-  The automatic setting now uses 4 at most.
-- **Faster 3D**: triangles are computed 4 pixels at a time, and the ARM recompiler is more direct.
-- **Menus** were drawn 5 to 6 times per displayed frame, so a short press counted as 2 or 3.
-- **Starting a game**: a double click started it twice, and each start unpacked the `.zip` 4 times.
-- **In-game loading** is shorter, and no longer endless with a disc speed above 4x.
-- **A, B, C and D buttons** of the pad: they did not exist, so some questions could not be answered. They are the
-  1, 2, 3 and 4 keys, and can be changed in *Settings › Controls*.
-- **Transparent objects**: for example the doors and numbers of the trucks in *Cars*.
-- **Fades between two scenes** covered only part of the picture. A pink pattern stayed on the characters of
-  *Bratz*, and the white fades of *Défis Sports* were missing.
-
-### V.Smile and V.Smile Baby
-
-- **16 MB cartridges**: *Cars 2*, *Shrek Forever After*, *Toy Story 3* and *Super WHY!* stayed on a black screen.
-- **Controller ignored by 29 of the first 89 games tested** (Wall-E, Ratatouille, Up, Mickey…): the pad signalled itself
-  only once, sometimes before the game was listening.
-- **Freds Zahlen Rallye** no longer crashes at start.
-- **23 V.Smile Baby cartridges** were taken for V.Smile games: they now open on the right console.
-- **9 good copies added to the list of known games**: they open without a warning.
-- **Less work per frame**: faster random number generator and recompiler.
-
-### Sound
-
-- No more breaks when the PC is slightly too slow, and less delay. If the game slows down, the sound slows
-  down with it and gets slightly lower.
-
-### Interface
-
-- **Game list**: the window no longer freezes when a folder of large `.zip` files is refreshed.
-- **Loading screen**: the cover, the title and a spinning ring show as soon as a game is started, until its first
-  picture, instead of a black window.
-- **Automatic covers** for V.Smile and V.Flash, downloaded in the background. Your own pictures are never
-  replaced, and it can all be turned off in *Settings › General*. The console's logo stays visible with the cover.
-- **Flickering covers**: they reloaded for ever when too many were on screen.
-- **Controls**: V.Smile Baby has its picture, and each arrow points at the right button.
-- **Gamepad**: the colours follow those of an Xbox pad (Y yellow, X blue, B red, A green), L2 and R2 are recognised, and
-  the three modes of the V.Smile Baby have a button. It can all be changed in *Settings › Controls*.
-- **Translations** completed in French, English and Spanish.
-- **Repaired settings**: frame skip and full screen at launch did nothing.
-- **Portable copy**: games are unpacked in its own folder, and leftovers are removed.
-- **Updates** are looked for in the releases of this fork.
-
----
-
-## Measurements
-
-On a powerful desktop PC (24 threads). "2 cores" means the emulator was limited to 2 cores of that PC: **a real
-low-end PC will be slower**. *Cars* is the example because the work started with it; the same
-fixes serve every V.Flash game.
-
-| Measurement | Before | After |
-|---|---|---|
-| *Cars* race (V.Flash), limited to 2 cores | 12 fps | 59 fps |
-| *Cars* menu, top speed without a limit | 59 fps | 196 fps |
-| Opening *Cars* from a `.zip` | 34 s | 5 s the first time, then 2 s |
-| Loading a *Cars* level | 16 s | 11 s |
-| Refreshing a folder of 50 V.Flash `.zip` files | window frozen for about 150 s in total | no freeze measured |
-
-One game of each V.Flash series (10 in all), limited to 2 cores, over 2 minutes of automatic play: 61 to 142 fps
-on average. For most of them, the heaviest passages drop to between 40 and 55 fps.
-
-The measuring tool is in the repository: `tests/vflash_bench.c`. It gives the time of each frame and a
-fingerprint of the picture and sound, to tell a speed gain from a change of behaviour.
-
----
-
 ## Known limits
 
 - **V.Smile without a BIOS**: about half of the tested games crash or show nothing. Use a real BIOS.
+  *PC Pal Island* and the *Smart Keyboard* do not work without one.
+- **V.Smile Motion**: the V.Motion games are played with the stick and the buttons. Moving the controller is not
+  supported yet.
+- **V.Smile accessories not emulated**: the *Jammin' Gym Class* mat, the Smartbook and the V.Link.
+- **Smart Keyboard**: the German version (*Schreibspass*) could not be tried.
 - **BIOS language**: the setting works on V.Smile, not on V.Smile Baby or V.Flash. It does not translate games.
 - **Graphics card**: at x1 resolution the processor draws everything, so DirectX, OpenGL and Vulkan change
   nothing. At x2, a V.Flash game runs about twice as slow (measured on *Cars*).
@@ -210,12 +203,12 @@ becomes the program's:
 
 ```powershell
 git push origin main
-git tag v3.1.0
-git push origin v3.1.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 *Actions › build › Run workflow* works too. A version already released is never replaced. The
-page's text comes from [CHANGELOG.md](CHANGELOG.md): the section of that number, or else "Prochaine version".
+page's text comes from [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

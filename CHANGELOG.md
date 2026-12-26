@@ -18,19 +18,21 @@
 
 - La version allemande du *Clavier Tip Tap* (*Schreibspass*) n'a pas pu être essayée.
 
+- Les jeux *V.Motion* se jouent au stick et aux boutons : les mouvements de la manette ne sont pas encore pris en charge.
+
 ## 3.1.0
 
 **Corrections et nouveautés :**
 
 - Les jeux V.Flash sont devenus jouables : l'émulateur ne sature plus le processeur et la 3D est bien plus rapide. Une course de *Cars* limitée à 2 cœurs passe de 12 à 59 images par seconde.
 
-- Lancer un jeu V.Flash en `.zip` prend quelques secondes au lieu d'une trentaine, et les chargements en jeu sont plus courts.
+- Lancer un jeu V.Flash en `.zip` prend quelques secondes au lieu d'une trentaine, et les chargements en jeu sont plus courts. Ils ne tournent plus sans fin quand la vitesse du disque est réglée au-delà de 4x.
 
 - Un appui bref sur une touche ne compte plus pour deux ou trois dans les menus V.Flash.
 
 - Les boutons A, B, C et D de la manette V.Flash existent enfin : certaines questions restaient sans réponse possible (touches 1, 2, 3 et 4).
 
-- Les portes et les chiffres des camions de *Cars* s'affichent, et le motif rose sur les personnages de *Bratz* a disparu.
+- Les portes et les chiffres des camions de *Cars* s'affichent, et le motif rose sur les personnages de *Bratz* a disparu. Les fondus au blanc de *Défis Sports* sont revenus.
 
 - Environ un tiers des jeux V.Smile testés ignoraient la manette (*Wall-E*, *Ratatouille*, *Là-haut*…) : ils répondent maintenant.
 
@@ -39,6 +41,8 @@
 - *Freds Zahlen Rallye* ne plante plus au démarrage.
 
 - Les jeux V.Smile Baby s'ouvrent sur la bonne console, même s'ils sont rangés avec les jeux V.Smile.
+
+- 9 bonnes copies ont été ajoutées à la liste des jeux connus : elles s'ouvrent sans avertissement.
 
 - Le son ne se coupe plus quand le PC est un peu trop lent, et il a moins de retard.
 

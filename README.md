@@ -30,9 +30,9 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 ## Sommaire
 
 - [Captures](#captures)
+- [Fonctions](#fonctions)
+- [Différences avec V.Dream](#différences-avec-vdream)
 - [État](#état)
-- [Ce que le fork corrige](#ce-que-le-fork-corrige)
-- [Mesures](#mesures)
 - [Limites connues](#limites-connues)
 - [Utilisation](#utilisation)
 - [Compilation](#compilation)
@@ -73,6 +73,65 @@ désactivées sur le dépôt d'origine : le fork vit donc sa propre vie.
 
 ---
 
+## Fonctions
+
+- **Trois consoles dans un seul logiciel** : V.Smile (jeux V.Smile Motion compris), V.Smile Baby et V.Flash / V.Smile Pro.
+- **Liste des jeux** en mode Liste ou Jaquettes, avec les jaquettes V.Smile et V.Flash téléchargées toutes seules. Vos
+  propres images ne sont jamais remplacées, et tout se coupe dans *Paramètres › Général*.
+- **Écran de chargement** avec la jaquette, le titre et la console, jusqu'à la première image du jeu.
+- **Clavier et manette**, avec la photo de la manette de chaque console dans *Paramètres › Commandes*. Sur une manette
+  Xbox, chaque couleur de la console tombe sur le bouton de la même couleur.
+- **Jeux à accessoire** jouables avec la souris et le clavier du PC :
+  - ***V.Smile Art Studio*** : la souris remplace le stylet de la tablette, et l'album garde les dessins.
+  - ***Mes premiers clics*** (*PC Pal Island*) : la souris et le clavier remplacent ceux du jeu. Les flèches déplacent
+    aussi le curseur, Entrée et Espace cliquent.
+  - ***Clavier Tip Tap*** (*Smart Keyboard*, *Teclado Interactivo*) : Joueur 1 et Joueur 2 sont sur Origine et Fin, les
+    couleurs sur 1, 2, 3 et 4 du pavé numérique, et Ctrl+Retour arrière quitte.
+- **Lecteur de CD audio de la V.Flash** : ouvrez un `.cue` avec *Système › Exécuter un homebrew...*.
+- **Sauvegardes d'état**, retour en arrière, ralenti et avance rapide.
+- **Version portable** : réglages, sauvegardes et jeux décompressés restent dans son dossier.
+- **Débogueur** : registres, mémoire, sprites et modèles 3D.
+
+---
+
+## Différences avec V.Dream
+
+| | V.Dream d'origine (2.0.0) | VDream Reborn |
+|---|---|---|
+| **Vitesse des jeux V.Flash** | processeur saturé, 12 fps dans une course de *Cars* sur 2 cœurs | 59 fps dans la même course |
+| **Lancer un jeu V.Flash en `.zip`** | 34 s pour *Cars* | 5 s la première fois, puis 2 s |
+| **Menus V.Flash** | un appui compte pour 2 ou 3 | un appui compte pour un |
+| **Boutons A, B, C, D de la V.Flash** | absents, certaines questions restent sans réponse possible | touches 1, 2, 3 et 4, ou la manette |
+| **Image V.Flash** | portes et chiffres manquants dans *Cars*, motif rose dans *Bratz* | affichage corrigé |
+| **CD audio sur V.Flash** | changer de piste ramène au menu de la console | tous les boutons du lecteur marchent |
+| **Manette V.Smile** | ignorée par environ un tiers des jeux testés (*Wall-E*, *Ratatouille*, *Là-haut*…) | reconnue |
+| **Grosses cartouches V.Smile** | écran noir (*Cars 2*, *Shrek 4*, *Toy Story 3*, *Super WHY!*) | elles démarrent |
+| **Art Studio, Mes premiers clics, Clavier Tip Tap** | bloqués sans leur accessoire | jouables à la souris et au clavier |
+| **Son** | coupures quand le PC est trop lent | plus de coupures : le son ralentit avec le jeu |
+| **Dossier de gros `.zip`** | la fenêtre se fige pendant l'actualisation | elle reste fluide |
+| **Au lancement d'un jeu** | fenêtre noire | écran de chargement |
+| **Jaquettes** | à ajouter à la main | téléchargées toutes seules pour V.Smile et V.Flash |
+
+Le détail de chaque version est dans le [journal des changements](CHANGELOG.md).
+
+### Mesures
+
+Sur un PC de bureau puissant (24 threads). « 2 cœurs » veut dire que l'émulateur était limité à 2 cœurs de ce
+PC : **un vrai petit PC sera plus lent**.
+
+| Mesure | V.Dream d'origine | VDream Reborn |
+|---|---|---|
+| Course de *Cars* (V.Flash), limitée à 2 cœurs | 12 fps | 59 fps |
+| Menu de *Cars*, vitesse maximale sans limite | 59 fps | 196 fps |
+| Ouvrir *Cars* en `.zip` | 34 s | 5 s la première fois, puis 2 s |
+| Charger un niveau de *Cars* | 16 s | 11 s |
+| Actualiser un dossier de 50 `.zip` V.Flash | fenêtre figée environ 150 s en tout | aucun gel mesuré |
+
+Un jeu de chaque série V.Flash (10 en tout), limité à 2 cœurs, sur 2 minutes de jeu automatique : entre 61 et
+142 fps en moyenne. Pour la plupart, les passages les plus lourds descendent entre 40 et 55 fps.
+
+---
+
 ## État
 
 | Console | Testé | Résultat |
@@ -86,80 +145,14 @@ son et les plantages. **Ils ne disent pas qu'un jeu se termine.**
 
 ---
 
-## Ce que le fork corrige
-
-### V.Flash / V.Smile Pro
-
-- **CPU saturé** : l'émulateur lançait un thread par cœur logique, qui tournaient presque tous dans le vide.
-  Le réglage automatique en utilise 4 au maximum.
-- **3D plus rapide** : triangles calculés 4 pixels à la fois, et recompilateur ARM plus direct.
-- **Menus** : ils étaient dessinés 5 à 6 fois par image affichée. Un appui bref comptait donc pour 2 ou 3.
-- **Lancement** : un double-clic lançait le jeu deux fois, et chaque ouverture décompressait le `.zip` 4 fois.
-- **Chargements en jeu** plus courts, et plus de chargement sans fin au-delà de la vitesse de disque 4x.
-- **Boutons A, B, C et D** de la manette : ils n'existaient pas, donc certaines questions restaient sans réponse
-  possible. Ce sont les touches 1, 2, 3 et 4, modifiables dans *Paramètres › Commandes*.
-- **Objets transparents** : par exemple les portes et les chiffres des camions dans *Cars*.
-- **Fondus entre deux scènes** : ils ne couvraient qu'une partie de l'image. Un motif rose restait sur les
-  personnages de *Bratz*, et les fondus au blanc de *Défis Sports* manquaient.
-
-### V.Smile et V.Smile Baby
-
-- **Cartouches de 16 Mo** : *Cars 2*, *Shrek 4*, *Toy Story 3* et *Super WHY!* restaient sur un écran noir.
-- **Manette ignorée par 29 des 89 premiers jeux testés** (Wall-E, Ratatouille, Là-haut, Mickey…) : la manette ne se signalait
-  qu'une fois, parfois avant que le jeu ne l'écoute.
-- **Freds Zahlen Rallye** ne plante plus au démarrage.
-- **23 cartouches V.Smile Baby** étaient prises pour des jeux V.Smile : elles s'ouvrent sur la bonne console.
-- **9 bonnes copies ajoutées à la liste des jeux connus** : elles s'ouvrent sans avertissement.
-- **Moins de calcul par image** : générateur aléatoire et recompilateur plus rapides.
-
-### Son
-
-- Plus de coupures quand le PC est un peu trop lent, et moins de retard. Si le jeu ralentit, le son
-  ralentit avec lui et devient un peu plus grave.
-
-### Interface
-
-- **Liste des jeux** : la fenêtre ne se fige plus quand on actualise un dossier de gros `.zip`.
-- **Écran de chargement** : la jaquette, le titre et une roue s'affichent dès le lancement d'un jeu, jusqu'à sa première
-  image, à la place d'une fenêtre noire.
-- **Jaquettes automatiques** pour V.Smile et V.Flash, téléchargées en arrière-plan. Vos propres images ne sont
-  jamais remplacées, et tout se coupe dans *Paramètres › Général*. Le logo de la console reste affiché avec la jaquette.
-- **Jaquettes qui clignotent** : elles se rechargeaient sans fin quand il y en avait trop à l'écran.
-- **Commandes** : la V.Smile Baby a sa photo, et chaque flèche vise le bon bouton.
-- **Manette** : les couleurs suivent celles d'une manette Xbox (Y jaune, X bleu, B rouge, A vert), L2 et R2 sont
-  reconnus, et les trois modes de la V.Smile Baby ont une touche. Tout se change dans *Paramètres › Commandes*.
-- **Traductions** complétées en français, en anglais et en espagnol.
-- **Réglages réparés** : le saut d'images et le plein écran au lancement ne faisaient rien.
-- **Version portable** : les jeux se décompressent dans son propre dossier, et les restes sont effacés.
-- **Mises à jour** cherchées dans les versions publiées de ce fork.
-
----
-
-## Mesures
-
-Sur un PC de bureau puissant (24 threads). « 2 cœurs » veut dire que l'émulateur était limité à 2 cœurs de ce
-PC : **un vrai petit PC sera plus lent**. *Cars* sert d'exemple, car le travail a
-commencé avec lui ; les mêmes corrections servent à tous les jeux V.Flash.
-
-| Mesure | Avant | Après |
-|---|---|---|
-| Course de *Cars* (V.Flash), limitée à 2 cœurs | 12 fps | 59 fps |
-| Menu de *Cars*, vitesse maximale sans limite | 59 fps | 196 fps |
-| Ouvrir *Cars* en `.zip` | 34 s | 5 s la première fois, puis 2 s |
-| Charger un niveau de *Cars* | 16 s | 11 s |
-| Actualiser un dossier de 50 `.zip` V.Flash | fenêtre figée environ 150 s en tout | aucun gel mesuré |
-
-Un jeu de chaque série V.Flash (10 en tout), limité à 2 cœurs, sur 2 minutes de jeu automatique : entre 61 et
-142 fps en moyenne. Pour la plupart, les passages les plus lourds descendent entre 40 et 55 fps.
-
-L'outil de mesure est dans le dépôt : `tests/vflash_bench.c`. Il donne le temps de chaque image et une
-empreinte de l'image et du son, pour distinguer un gain de vitesse d'un changement de comportement.
-
----
-
 ## Limites connues
 
 - **V.Smile sans BIOS** : environ la moitié des jeux testés plantent ou n'affichent rien. Utilisez un vrai BIOS.
+  *Mes premiers clics* et le *Clavier Tip Tap* ne marchent pas sans lui.
+- **V.Smile Motion** : les jeux V.Motion se jouent au stick et aux boutons. Les mouvements de la manette ne sont pas
+  encore pris en charge.
+- **Accessoires V.Smile non émulés** : le tapis de *Défi Gym* (*Jammin' Gym Class*), le livre Smartbook et le V.Link.
+- **Clavier Tip Tap** : la version allemande (*Schreibspass*) n'a pas pu être essayée.
 - **Langue du BIOS** : le réglage agit sur la V.Smile, pas sur la V.Smile Baby ni sur la V.Flash. Il ne traduit
   pas les jeux.
 - **Carte graphique** : en résolution x1, c'est le processeur qui dessine tout, donc DirectX, OpenGL et Vulkan
@@ -212,12 +205,12 @@ son numéro devient celui du programme :
 
 ```powershell
 git push origin main
-git tag v3.1.0
-git push origin v3.1.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 On peut aussi passer par *Actions › build › Run workflow*. Une version déjà publiée n'est jamais remplacée. Le
-texte de la page vient de [CHANGELOG.md](CHANGELOG.md) : la section du numéro publié, sinon « Prochaine version ».
+texte de la page vient de [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

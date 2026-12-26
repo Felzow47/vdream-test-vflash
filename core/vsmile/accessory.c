@@ -12,6 +12,7 @@
 #define ALBUM_INDEX (CART_RAM_SIZE - 0x1000)
 #define SAVE_DELAY 60
 #define EVENTS 128
+#define HEARD_ALL 5
 
 typedef struct
 {
@@ -32,6 +33,7 @@ static int s_hold;
 static int s_x, s_y, s_sentX, s_sentY;
 static bool s_down, s_sentDown;
 static uint8_t s_arrows; /* PC Pal Island: one bit per KEY_ arrow held */
+static int s_heard; /* what the game has answered to the Smart Keyboard's hello */
 
 static void WriteCart(void)
 {
@@ -84,6 +86,7 @@ void Accessory_Reset(void)
 	s_y = s_sentY = 120;
 	s_down = s_sentDown = false;
 	s_arrows = 0;
+	s_heard = 0;
 }
 
 void Accessory_CartStore(uint32_t offset, uint16_t data)
@@ -102,7 +105,29 @@ void Accessory_SaveState(SaveStateWriter write)
 bool Accessory_LoadState(SaveStateReader read)
 {
 	Accessory_Reset();
+	s_heard = HEARD_ALL; /* a state is taken once the game runs */
 	return (!g_cartRam || read(g_cartRam, CART_RAM_SIZE * sizeof(uint16_t)));
+}
+
+bool Accessory_Greeting(void)
+{
+	return (s_kind == ACCESSORY_KEYBOARD && s_heard < HEARD_ALL);
+}
+
+/* The Smart Keyboard's side of the talk is the one MAME's keyboard device documents. */
+void Accessory_Hello(void)
+{
+	s_heard = 0;
+	for (int i = 0; i < 3; i++)
+		Controller_QueueTx(0, 0x52);
+}
+
+/* 02 02 e6 d6 60, then it wants to know which country's keyboard this is. */
+void Accessory_Receive(uint8_t data)
+{
+	(void)data;
+	if (++s_heard == HEARD_ALL)
+		Controller_QueueTx(0, s_layout == 'f' ? 0x42 : s_layout == 's' ? 0x43 : s_layout == 'g' ? 0x44 : 0x40);
 }
 
 void Accessory_Awake(void)
@@ -155,8 +180,9 @@ void Accessory_Frame(void)
 		{
 			const uint8_t code = (uint8_t)(e.key - 1);
 
-			Controller_QueueTx(0, 0x43);
-			Controller_QueueTx(0, e.down ? code : code | 0xc0);
+			if (s_kind == ACCESSORY_PC)
+				Controller_QueueTx(0, 0x43);
+			Controller_QueueTx(0, e.down ? code : code == 0xa9 ? 0xaa : code >= 0x90 ? 0x90 : code | 0xc0);
 		}
 		else
 			SendPointer(e.x, e.y, e.down);
@@ -174,11 +200,74 @@ static void Push(Event e)
 
 void Accessory_SetPointer(int x, int y, bool down)
 {
+	if (s_kind == ACCESSORY_KEYBOARD)
+		return;
 	s_x = x < 0 ? 0 : x > 319 ? 319 : x;
 	s_y = y < 0 ? 0 : y > 239 ? 239 : y;
 	if (down != s_down)
 		Push((Event){(int16_t)s_x, (int16_t)s_y, down, 0});
 	s_down = down;
+}
+
+/* What each key says, by its place: the rows of the Smart Keyboard's own letters, for each country. */
+static int KeyboardCode(uint8_t key)
+{
+	static const uint8_t codes[] = {0x33, 0x34, 0x35, 0x37, 0x36, 0x30, 0x31, 0x3e, 0x3f, 0x38, 0x29, 0x23, 0x24, 0x25,
+									0x27, 0x26, 0x20, 0x21, 0x3a, 0x3b, 0x3c, 0x2a, 0x1b, 0x1c, 0x1d, 0x1f, 0x1e, 0x18,
+									0x19, 0x0a, 0x0b, 0x01, 0x13, 0x14, 0x15, 0x17, 0x16, 0x08, 0x11, 0x0c, 0x2f};
+	static const char us[]		 = "1234567890-QWERTYUIOP'ASDFGHJKL;ZXCVBNM,.";
+	static const char french[]	 = "1234567890)AZERTYUIOP^QSDFGHJKLMWXCVBN,;:";
+	static const char german[]	 = "1234567890\xdfQWERTZUIOP\xdc" "ASDFGHJKL\xd6YXCVBNM.\xc4";
+	static const char spanish[]	 = "1234567890-QWERTYUIOP\xb4" "ASDFGHJKL\xd1ZXCVBNM,.";
+	static const char signs[]	 = "&\xc9\"'(-\xc8_\xc7\xc0";
+	const char* rows = s_layout == 'f' ? french : s_layout == 'g' ? german : s_layout == 's' ? spanish : us;
+	const char* at;
+
+	if (key >= 0xe0 && key != 0xf7 && key != 0xff)
+		key -= 0x20; /* accented letters, upper case like the others */
+	/* a French keyboard has these on its digits */
+	at = s_layout == 'f' && key ? strchr(signs, (char)key) : NULL;
+	if (at)
+		key = (uint8_t)"1234567890"[at - signs];
+	at = strchr(rows, (char)key);
+
+	switch (key)
+	{
+		case KEY_LEFT:
+			return (0x06);
+		case KEY_RIGHT:
+			return (0x0d);
+		case KEY_UP:
+			return (0x12);
+		case KEY_DOWN:
+			return (0x0f);
+		case KEY_BACKSPACE:
+			return (0x39);
+		case KEY_TAB:
+			return (0x22);
+		case KEY_CAPS:
+			return (0x1a);
+		case KEY_SHIFT:
+			return (0xa9);
+		case ' ':
+			return (0x05);
+		case KEY_PLAYER1:
+			return (0x04);
+		case KEY_PLAYER2:
+			return (0x0e);
+		case KEY_SYMBOL:
+			return (0x2c);
+		case KEY_RED:
+			return (0x98);
+		case KEY_YELLOW:
+			return (0x94);
+		case KEY_BLUE:
+			return (0x92);
+		case KEY_GREEN:
+			return (0x91);
+		default:
+			return (key && at ? codes[at - rows] : -1);
+	}
 }
 
 /* Letters (upper case) and digits. A code is a place on the keyboard: the table is the
@@ -206,7 +295,7 @@ static int PcCode(uint8_t key)
 
 void Accessory_Key(uint8_t key, bool down)
 {
-	const int code = s_kind == ACCESSORY_PC ? PcCode(key) : -1;
+	const int code = s_kind == ACCESSORY_KEYBOARD ? KeyboardCode(key) : s_kind == ACCESSORY_PC ? PcCode(key) : -1;
 
 	/* PC Pal Island ignores Enter, Space and the arrows: they stand in for the mouse instead. */
 	if (s_kind == ACCESSORY_PC && (key == ' ' || key == '\r'))

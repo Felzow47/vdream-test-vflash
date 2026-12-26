@@ -19,6 +19,10 @@ void Accessory_Select(Accessory kind, char layout, const char* savePath);
 Accessory Accessory_Get(void);
 void Accessory_Reset(void);
 void Accessory_Awake(void); /* the pad just reached the game: say what is plugged in */
+/* The Smart Keyboard is asked who it is before anything else. True while that lasts: the pad must stay quiet. */
+bool Accessory_Greeting(void);
+void Accessory_Hello(void);
+void Accessory_Receive(uint8_t data);
 void Accessory_Frame(void);
 void Accessory_CartStore(uint32_t offset, uint16_t data);
 void Accessory_SaveState(SaveStateWriter write);

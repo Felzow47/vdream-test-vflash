@@ -28,6 +28,22 @@ static bool AlbumIsKept(void)
 	return kept;
 }
 
+/* The Smart Keyboard says who it is, waits for the game's five bytes, then gives its country. */
+static bool KeyboardIsKnown(void)
+{
+	bool known;
+
+	Accessory_Select(ACCESSORY_KEYBOARD, 'f', NULL);
+	known = Accessory_Greeting();
+	for (int i = 0; i < 4; i++)
+		Accessory_Receive(0x02);
+	known = known && Accessory_Greeting();
+	Accessory_Receive(0x60);
+	known = known && !Accessory_Greeting();
+	Accessory_Select(ACCESSORY_NONE, 0, NULL);
+	return known && !Accessory_Greeting();
+}
+
 int main(int argc, char** argv)
 {
 	uint32_t* before = NULL;
@@ -66,6 +82,11 @@ int main(int argc, char** argv)
 		if (!before)
 			return 1;
 		memcpy(before, f.pixels, pixels * sizeof(*before));
+	}
+	if (!KeyboardIsKnown())
+	{
+		fprintf(stderr, "the Smart Keyboard is not recognised\n");
+		return 1;
 	}
 	if (Core_GetFault())
 	{

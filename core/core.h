@@ -315,21 +315,33 @@ extern "C"
 	void Core_SetPortConnected(uint32_t port, bool connected);
 
 	/* A few V.Smile cartridges are not played with the pad. The pointer is in game pixels (320 x 240); keys
-	 * are 'A'-'Z', '0'-'9', KEY_*, ' ' and '\r'. */
+	 * are 'A'-'Z' and '0'-'9'; both also have KEY_*, ' ' and '\r', and the
+	 * Smart Keyboard the signs of its own layout, unshifted (Latin-1). */
 	enum
 	{
 		KEY_LEFT = 1,
 		KEY_RIGHT,
 		KEY_UP,
 		KEY_DOWN,
-		KEY_BACKSPACE = 8
+		KEY_BACKSPACE = 8,
+		KEY_TAB		  = 9, /* the typing lessons */
+		KEY_SHIFT	  = 14,
+		KEY_CAPS	  = 15,
+		KEY_PLAYER1	  = 16, /* the quiz: who answers, then the answer's colour */
+		KEY_PLAYER2,
+		KEY_SYMBOL,
+		KEY_RED,
+		KEY_YELLOW,
+		KEY_BLUE,
+		KEY_GREEN
 	};
 
 	typedef enum
 	{
 		ACCESSORY_NONE = 0,
 		ACCESSORY_TABLET, /* Art Studio */
-		ACCESSORY_PC	  /* PC Pal Island: mouse and keyboard */
+		ACCESSORY_PC,	  /* PC Pal Island: mouse and keyboard */
+		ACCESSORY_KEYBOARD /* the Smart Keyboard (Clavier Tip Tap), which has a joystick and pad buttons too */
 	} Accessory;
 
 	Accessory Core_GetAccessory(void);

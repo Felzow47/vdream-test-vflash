@@ -575,12 +575,14 @@ static void SelectAccessory(void)
 
 	if (name && strstr(name, "(V.Smile Art Studio)"))
 		kind = ACCESSORY_TABLET;
-	for (size_t i = 0; name && i < sizeof(pc) / sizeof(pc[0]); i++)
-		if (strstr(name, pc[i]))
-		{
-			kind   = ACCESSORY_PC;
-			layout = "\0fg\0"[i];
-		}
+	else if (name && strstr(name, "(Smart Keyboard)"))
+	{
+		kind   = ACCESSORY_KEYBOARD;
+		layout = strstr(name, "(France)") ? 'f' : strstr(name, "(Germany)") ? 'g' : strstr(name, "(Spain)") ? 's' : 0;
+		for (size_t i = 0; i < sizeof(pc) / sizeof(pc[0]); i++)
+			if (strstr(name, pc[i]))
+				kind = ACCESSORY_PC;
+	}
 	if (kind == ACCESSORY_TABLET && s_saveDir[0])
 	{
 		MakeDirs(s_saveDir);

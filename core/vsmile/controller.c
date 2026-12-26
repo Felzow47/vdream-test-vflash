@@ -23,16 +23,23 @@ static uint8_t UpDownCode(uint32_t held)
 	return (0x80);
 }
 
-static uint8_t LeftRightCode(uint32_t held)
+static bool IsKeyboard(uint8_t ctrlNum)
 {
+	return (ctrlNum == 0 && Accessory_Get() == ACCESSORY_KEYBOARD);
+}
+
+/* On the Smart Keyboard 0xc0 and up are keys let go, so its joystick says this another way. */
+static uint8_t LeftRightCode(uint8_t ctrlNum, uint32_t held)
+{
+	const uint8_t base = IsKeyboard(ctrlNum) ? 0x70 : 0xc0;
 	bool left  = (held & (1u << INPUT_LEFT)) != 0;
 	bool right = (held & (1u << INPUT_RIGHT)) != 0;
 
 	if (left)
-		return (0xcf);
+		return (base | 0x0f);
 	if (right)
-		return (0xc7);
-	return (0xc0);
+		return (base | 0x07);
+	return (base);
 }
 
 static uint8_t ColorsCode(uint32_t held)
@@ -260,6 +267,8 @@ void Controller_TxComplete(uint8_t ctrlNum)
 	Controller_t* this = &controllers[ctrlNum];
 	uint32_t held	   = this->held;
 
+	if (ctrlNum == 0 && Accessory_Greeting())
+		return;
 	if (!this->active && ctrlNum == 0)
 		Accessory_Awake();
 
@@ -269,7 +278,7 @@ void Controller_TxComplete(uint8_t ctrlNum)
 		if (this->stale & STALE_UPDOWN)
 			Controller_QueueTx(ctrlNum, UpDownCode(held));
 		if (this->stale & STALE_LEFTRIGHT)
-			Controller_QueueTx(ctrlNum, LeftRightCode(held));
+			Controller_QueueTx(ctrlNum, LeftRightCode(ctrlNum, held));
 	}
 	if (this->stale & STALE_COLORS)
 	{
@@ -294,10 +303,24 @@ void Controller_TxComplete(uint8_t ctrlNum)
 	this->stale	 = 0;
 	Alarm_Reset(this->idleTimer);
 }
+static void Controller_SayHello(uint8_t ctrlNum)
+{
+	if (ctrlNum == 0 && Accessory_Greeting())
+		Accessory_Hello();
+	else
+		Controller_QueueTx(ctrlNum, 0x55);
+}
+
 static void Controller_RxComplete(uint8_t ctrlNum)
 {
 	Controller_t* this = &controllers[ctrlNum];
 	uint8_t data	   = this->rxBuffer;
+
+	if (ctrlNum == 0 && Accessory_Greeting())
+	{
+		Accessory_Receive(data);
+		return;
+	}
 	if (((data & 0xf0) == 0x70) || ((data & 0xf0) == 0xb0))
 	{
 		this->pastBytes[0] = ((data & 0xf0) == 0x70) ? 0x00 : this->pastBytes[1];
@@ -322,7 +345,7 @@ void Controller_TxTimeout(uint8_t ctrlNum)
 		this->pastBytes[1] = 0x00;
 		this->stale		   = STALE_ALL;
 	}
-	Controller_QueueTx(ctrlNum, 0x55);
+	Controller_SayHello(ctrlNum);
 	Alarm_Reset(this->txTimer);
 }
 
@@ -371,7 +394,7 @@ void Controller_IdleExpired(uint8_t ctrlNum)
 {
 	if (g_console == CONSOLE_VSMILEBABY)
 		return;
-	Controller_QueueTx(ctrlNum, 0x55);
+	Controller_SayHello(ctrlNum);
 	Alarm_Reset(controllers[ctrlNum].idleTimer);
 }
 
@@ -414,7 +437,7 @@ void Controller_SetButtons(uint8_t ctrlNum, uint32_t buttons)
 	if (flags & STALE_UPDOWN)
 		Controller_QueueTx(ctrlNum, UpDownCode(buttons));
 	if (flags & STALE_LEFTRIGHT)
-		Controller_QueueTx(ctrlNum, LeftRightCode(buttons));
+		Controller_QueueTx(ctrlNum, LeftRightCode(ctrlNum, buttons));
 	if (flags & STALE_COLORS)
 		Controller_QueueTx(ctrlNum, ColorsCode(buttons));
 	if (flags & STALE_BUTTONS)

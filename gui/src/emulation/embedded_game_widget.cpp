@@ -1370,6 +1370,7 @@ void EmbeddedGameWidget::keyReleaseEvent(QKeyEvent* event)
 /* What the V.Smile's keyboard would call this key, 0 if it has none. */
 static uchar TypedKey(const QKeyEvent* event)
 {
+	const bool pc	   = Core_GetAccessory() == ACCESSORY_PC;
 	const QString name = KeyNames::FromEvent(event);
 
 	switch (event->key())
@@ -1378,30 +1379,57 @@ static uchar TypedKey(const QKeyEvent* event)
 			return (' ');
 		case Qt::Key_Backspace:
 			return (KEY_BACKSPACE);
+		case Qt::Key_Tab:
+		case Qt::Key_Backtab:
+			return (pc ? 0 : KEY_TAB);
+		case Qt::Key_Shift:
+			return (pc ? 0 : KEY_SHIFT);
+		case Qt::Key_CapsLock:
+			return (pc ? 0 : KEY_CAPS);
+		case Qt::Key_Home:
+			return (pc ? 0 : KEY_PLAYER1);
+		case Qt::Key_End:
+			return (pc ? 0 : KEY_PLAYER2);
+		case Qt::Key_Insert:
+			return (pc ? 0 : KEY_SYMBOL);
+		/* the Smart Keyboard has its own OK button and joystick: the pad's keys are those */
 		case Qt::Key_Return:
 		case Qt::Key_Enter:
-			return ('\r');
+			return (pc ? '\r' : 0);
 		case Qt::Key_Left:
-			return (KEY_LEFT);
+			return (pc ? KEY_LEFT : 0);
 		case Qt::Key_Right:
-			return (KEY_RIGHT);
+			return (pc ? KEY_RIGHT : 0);
 		case Qt::Key_Up:
-			return (KEY_UP);
+			return (pc ? KEY_UP : 0);
 		case Qt::Key_Down:
-			return (KEY_DOWN);
+			return (pc ? KEY_DOWN : 0);
 		default:
 			break;
 	}
+	if (!pc && name.size() == 8 && name >= QLatin1String("Keypad 1") && name <= QLatin1String("Keypad 4"))
+		return (KEY_RED + name.back().digitValue() - 1);
 	if ((name.size() == 1 || name.startsWith("Keypad ")) && isalnum((uchar)name.back().toLatin1()))
 		return ((uchar)name.back().toLatin1());
-	return (0);
+	if (event->modifiers() & Qt::KeypadModifier)
+		return (0);
+#ifdef Q_OS_WIN
+	const quint32 vk = event->nativeVirtualKey();
+	/* the sign printed on the key, whatever Shift makes of it; a dead key (^) has the top bit set */
+	const UINT sign = vk >= '0' && vk <= '9' ? vk : MapVirtualKeyW(vk, MAPVK_VK_TO_CHAR) & 0xffff;
+#else
+	/* shortcut: a sign typed with Shift is not found here, read the key map if Linux players need it */
+	const int sign = event->key();
+#endif
+	return (sign > ' ' && sign < 0x100 && (!pc || isalnum((int)sign)) ? (uchar)sign : 0);
 }
 
-/* PC Pal Island is typed on: that must not also press pad buttons or hotkeys. With Ctrl the
+/* On the games played with a keyboard, typing must not also press pad buttons or hotkeys. With Ctrl the
  * keys do what they do everywhere else: Ctrl+H is the pad's Help, Ctrl+Backspace its Exit. */
 bool EmbeddedGameWidget::TypeKey(const QKeyEvent* event, bool down)
 {
-	const uchar key = Core_GetAccessory() == ACCESSORY_PC ? TypedKey(event) : 0;
+	const Accessory kind = Core_GetAccessory();
+	const uchar key		 = kind == ACCESSORY_PC || kind == ACCESSORY_KEYBOARD ? TypedKey(event) : 0;
 
 	if (!key || (down && (event->modifiers() & (Qt::ControlModifier | Qt::AltModifier))))
 		return (false);
@@ -1416,9 +1444,10 @@ bool EmbeddedGameWidget::TypeKey(const QKeyEvent* event, bool down)
 /* The mouse is the tablet's pen or the V.Smile's own mouse, at the same place on the picture. */
 bool EmbeddedGameWidget::Point(const QPoint& pos, bool down)
 {
-	const QRect picture = PictureRect();
+	const QRect picture	 = PictureRect();
+	const Accessory kind = Core_GetAccessory();
 
-	if (Core_GetAccessory() == ACCESSORY_NONE || picture.isEmpty())
+	if ((kind != ACCESSORY_TABLET && kind != ACCESSORY_PC) || picture.isEmpty())
 		return (false);
 	m_penDown = down;
 	m_penAt	  = pos;
@@ -1710,6 +1739,8 @@ void EmbeddedGameWidget::EndLoading()
 		Message(tr("Play with the mouse: it is the drawing tablet's pen"));
 	else if (Core_GetAccessory() == ACCESSORY_PC)
 		Message(tr("Play with the mouse and the keyboard"));
+	else if (Core_GetAccessory() == ACCESSORY_KEYBOARD)
+		Message(tr("Play with the keyboard. Home/End: player 1/2, keypad 1-4: colours, Ctrl+Backspace: Exit"));
 	update();
 }
 

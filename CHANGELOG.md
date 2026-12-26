@@ -8,11 +8,15 @@
 
 - *Mes premiers clics* (*PC Pal Island*) est jouable dans ses versions française, anglaise, allemande et espagnole : la souris et le clavier du PC remplacent ceux du jeu. Les flèches déplacent aussi le curseur, Entrée et Espace cliquent, Retour arrière ouvre « Quitter ? » pendant une activité.
 
-- Dans ce jeu, les lettres et les chiffres ne servent plus de raccourcis de l'émulateur, sauf avec Ctrl.
+- Les jeux du *Clavier Tip Tap* (*Smart Keyboard*, *Teclado Interactivo*) sont jouables avec le clavier du PC. Les boutons Joueur 1 et Joueur 2 sont sur Origine et Fin, les couleurs sur 1, 2, 3 et 4 du pavé numérique (ou Ctrl avec les touches de couleur de la manette), et Ctrl+Retour arrière quitte.
+
+- Dans ces jeux à clavier, les lettres et les chiffres ne servent plus de raccourcis de l'émulateur, sauf avec Ctrl.
 
 **Problèmes connus :**
 
-- *Mes premiers clics* a besoin d'un vrai BIOS V.Smile : sans lui, le jeu plante au démarrage.
+- *Mes premiers clics* et les jeux du *Clavier Tip Tap* ont besoin d'un vrai BIOS V.Smile : sans lui, ils plantent ou se bloquent.
+
+- La version allemande du *Clavier Tip Tap* (*Schreibspass*) n'a pas pu être essayée.
 
 ## 3.1.0
 

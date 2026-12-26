@@ -868,6 +868,10 @@ Puede que necesite la BIOS real de la consola, que no está configurada: añáde
         <translation>Juega con el ratón: es el lápiz de la tableta</translation>
     </message>
     <message>
+        <source>Play with the keyboard. Home/End: player 1/2, keypad 1-4: colours, Ctrl+Backspace: Exit</source>
+        <translation>Juega con el teclado. Inicio/Fin: jugador 1/2, teclado numérico 1-4: colores, Ctrl+Retroceso: Salir</translation>
+    </message>
+    <message>
         <source>Play with the mouse and the keyboard</source>
         <translation>Juega con el ratón y el teclado</translation>
     </message>

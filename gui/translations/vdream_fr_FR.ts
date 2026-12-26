@@ -868,6 +868,10 @@ Il a peut-être besoin du BIOS réel de la console, qui n'est pas configuré : a
         <translation>Jouez à la souris : elle remplace le stylet de la tablette</translation>
     </message>
     <message>
+        <source>Play with the keyboard. Home/End: player 1/2, keypad 1-4: colours, Ctrl+Backspace: Exit</source>
+        <translation>Jouez avec le clavier. Origine/Fin : joueur 1/2, pavé numérique 1-4 : couleurs, Ctrl+Retour arrière : Quitter</translation>
+    </message>
+    <message>
         <source>Play with the mouse and the keyboard</source>
         <translation>Jouez avec la souris et le clavier</translation>
     </message>
